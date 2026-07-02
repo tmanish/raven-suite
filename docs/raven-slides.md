@@ -29,11 +29,16 @@ Common workflow:
 - Imports real `.pptx` decks and exports standard `.pptx`.
 - Light and dark themes.
 
+- Font choice from 13 options including the most popular web fonts (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins) alongside classic system fonts.
+- PDF export: one page per slide at the slide's exact size, rendered crisply at 2×.
+
 ## Limitations
 
 - **`.pptx` import covers common content** — text, basic shapes, images, and notes. Animations, slide transitions, embedded audio/video, SmartArt, charts, and complex master‑slide effects are not fully supported.
 - **Export fidelity is bounded by the export library.** Decks are written through PptxGenJS, so exported files reflect its feature set; very elaborate visual effects may render differently in PowerPoint.
 - No real‑time collaboration and no cross‑session autosave (export to save).
+
+- **PDF export is rasterized** — each slide becomes a high‑resolution image on a PDF page, not selectable text. Text set in a Google font may fall back to a system font in the PDF (the rendering step is sandboxed from webfonts); classic fonts (Arial, Georgia, Times, etc.) export exactly.
 
 ## Technology
 

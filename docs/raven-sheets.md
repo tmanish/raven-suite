@@ -14,7 +14,7 @@ Common workflow:
 
 - Enter data or formulas (start a formula with `=`).
 - Insert/delete rows and columns, resize columns, and sort ranges.
-- Style cells (fonts, colours, alignment, number presentation).
+- Style cells: 12 popular fonts (Arial, Helvetica, Verdana, Georgia, Times New Roman, Courier New, Inter, Roboto, Open Sans, Lato, Montserrat, Poppins), bold/italic/underline, colours, alignment, and number presentation.
 - Use multiple sheets via the tabs.
 - Copy/paste to and from other apps as TSV.
 - Open `.xlsx`/`.csv`, or export `.xlsx`/`.csv`.
@@ -22,7 +22,7 @@ Common workflow:
 ## Features
 
 - Grid of 60 rows × 26 columns per sheet, with multi‑sheet tabs.
-- A formula engine with roughly 35 functions, a recursive‑descent parser, and circular‑reference detection.
+- A formula engine with 50+ functions, a recursive‑descent parser, and circular‑reference detection — including the Excel staples **VLOOKUP, INDEX, MATCH, IFERROR, SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS, MEDIAN, SMALL/LARGE, SUBSTITUTE, FIND/SEARCH, TEXTJOIN, RAND/RANDBETWEEN**.
 - Cell styling, insert/delete of rows and columns (with reference remapping), column resizing, and range sort.
 - Undo / redo and TSV copy/paste (interoperates with Excel, Google Sheets, etc.).
 - Open and export common spreadsheet formats.
@@ -30,7 +30,7 @@ Common workflow:
 
 ## Limitations
 
-- **A practical subset of Excel's functions** (~35 common ones), not the full library.
+- **A practical subset of Excel's functions** (50+ common ones), not the full library. Approximate‑match VLOOKUP/MATCH assume sorted data, as in Excel.
 - **No charts and no pivot tables.**
 - Advanced features such as array/spill formulas, named ranges, data validation, and conditional formatting are limited or unavailable.
 - On import, values and supported formulas come through; complex workbook formatting, macros (VBA), and unusual function calls may not survive the round trip.
@@ -40,7 +40,7 @@ Common workflow:
 
 - **SheetJS (xlsx) 0.18.5** — reads and writes `.xlsx`/`.xls`/`.csv`/`.tsv`.
 - A custom in‑app formula parser/evaluator (recursive descent, with dependency and cycle handling).
-- System font stack (no external fonts loaded).
+- System font stack for the interface; the six web fonts in the cell-font picker load from Google Fonts.
 
 ## Security & privacy
 

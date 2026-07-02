@@ -20,7 +20,7 @@ Common workflow:
 
 ## Features
 
-- Familiar formatting: bold, italic, underline, strikethrough, superscript/subscript, text colour, and highlight.
+- Familiar formatting: bold, italic, underline, strikethrough, superscript/subscript, text colour, and highlight — with 18 fonts including the most popular web fonts (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins).
 - Paragraph control: alignment (left/centre/right/justify), ordered and unordered lists, checklists (click a box to tick it off), indent/outdent, line spacing, and paragraph styles (headings, quotes, body).
 - Insert links, images, tables (with a grid picker), horizontal rules, page breaks, and the current date.
 - Find & replace (⌘/Ctrl+F), and change case (UPPERCASE, lowercase, Title Case, Sentence case) on any selection.

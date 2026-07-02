@@ -98,7 +98,7 @@ Auto layout behaves like the equivalent feature in mainstream design tools:
 - **JSZip 3.10.1** — unpacks the `.fig` archive to recover an embedded preview.
 - PNG/JPG export rasterises the SVG via an offscreen Canvas at the chosen scale (JPG on a white background at 0.92 quality). PDF export embeds the rendered image in a PDF page sized to the selection (via pdf‑lib, loaded on demand from the CDN the first time you use it); it is a raster PDF, not editable vector — use SVG for vectors.
 - Exported prototypes are a single self‑contained HTML file with inline screens, transparent navigation hotspots, and a small embedded script.
-- Web fonts (Google Fonts): Inter and Roboto.
+- Web fonts (Google Fonts): Inter, Roboto, Open Sans, Lato, Montserrat, and Poppins — 12 fonts total in the text panel alongside the classic system fonts.
 
 ## Security & privacy
 
