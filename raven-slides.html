@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Raven Slides — Raven Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto:ital,wght@0,400;0,700;1,400&family=Open+Sans:ital,wght@0,400;0,700;1,400&family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,700;1,400&family=Poppins:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTIiIHJ5PSIxMiIgZmlsbD0id2hpdGUiLz4KICA8dGV4dCB4PSIzMiIgeT0iNDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSInSW50ZXInLCAnT3BlbiBTYW5zJywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyOSI+UjwvdGV4dD4KPC9zdmc+Cg==">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.min.js"></script>
@@ -229,6 +231,10 @@
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 10l5 5 5-5M5 17v2a2 2 0 002 2h10a2 2 0 002-2v-2"/></svg>
       Export .pptx
     </button>
+    <button class="tb-btn" id="pdfBtn" title="Export slides as a PDF">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z"/><path d="M11 13h2a1.5 1.5 0 010 3h-2zM11 13v6"/></svg>
+      PDF
+    </button>
     <button class="tb-btn primary" id="presentBtn">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 5v14l11-7z"/></svg>
       Present
@@ -251,6 +257,13 @@
     <select class="tool-select" id="fontSel" title="Font" style="width:100px">
       <option value="-apple-system,Segoe UI,Arial,sans-serif" selected>System</option>
       <option value="Arial,sans-serif">Arial</option>
+      <option value="Helvetica,Arial,sans-serif">Helvetica</option>
+      <option value="'Inter',Arial,sans-serif">Inter</option>
+      <option value="'Roboto',Arial,sans-serif">Roboto</option>
+      <option value="'Open Sans',Arial,sans-serif">Open Sans</option>
+      <option value="'Lato',Arial,sans-serif">Lato</option>
+      <option value="'Montserrat',Arial,sans-serif">Montserrat</option>
+      <option value="'Poppins',Arial,sans-serif">Poppins</option>
       <option value="Georgia,serif">Georgia</option>
       <option value="'Times New Roman',serif">Times</option>
       <option value="'Courier New',monospace">Courier</option>
@@ -818,6 +831,85 @@
     }catch(err){ console.error(err); toast('Export failed — see console'); }
   }
   $('exportBtn').onclick=exportPptx;
+
+  /* ── export PDF ── */
+  function slideToSVG(s){
+    const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    const parts=[`<rect x="0" y="0" width="${SLIDE_W}" height="${SLIDE_H}" fill="${esc(s.bg||'#ffffff')}"/>`];
+    for(const e of s.els){
+      const rot=e.rot? ` transform="rotate(${e.rot} ${e.x+e.w/2} ${e.y+e.h/2})"` : '';
+      if(e.type==='text'){
+        const host=document.createElement('div'); host.innerHTML=e.html||'';
+        const xhtml=new XMLSerializer().serializeToString(host)
+          .replace(/^<div xmlns="http:\/\/www\.w3\.org\/1999\/xhtml">/,'').replace(/<\/div>$/,'');
+        const va=e.valign==='middle'?'display:flex;flex-direction:column;justify-content:center;':'';
+        const bgFill=e.fill?`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="${esc(e.fill)}"/>`:'';
+        parts.push(`<g${rot}>${bgFill}<foreignObject x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}">`+
+          `<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;overflow:hidden;word-wrap:break-word;line-height:1.28;`+
+          `font-size:${e.size}px;color:${esc(e.color)};text-align:${e.align};font-family:${esc((e.font||'sans-serif').replace(/"/g,"'"))};font-weight:${e.bold?700:400};${va}">${xhtml}</div></foreignObject></g>`);
+      } else if(e.type==='image'){
+        parts.push(`<image x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" preserveAspectRatio="none" href="${e.dataUrl}"${rot}/>`);
+      } else if(e.type==='ellipse'){
+        parts.push(`<ellipse cx="${e.x+e.w/2}" cy="${e.y+e.h/2}" rx="${Math.max(1,e.w/2-(e.strokeW||0))}" ry="${Math.max(1,e.h/2-(e.strokeW||0))}" fill="${esc(e.fill||'none')}" stroke="${esc(e.stroke||'none')}" stroke-width="${e.strokeW||0}"${rot}/>`);
+      } else if(e.type==='line'){
+        parts.push(`<line x1="${e.x}" y1="${e.y+e.h/2}" x2="${e.x+e.w}" y2="${e.y+e.h/2}" stroke="${esc(e.stroke||'#0d0d12')}" stroke-width="${Math.max(2,e.strokeW||2)}"${rot}/>`);
+      } else {
+        const rx=e.type==='roundRect'? ` rx="${Math.min(e.w,e.h)*.16}"` : '';
+        parts.push(`<rect x="${e.x+(e.strokeW||0)/2}" y="${e.y+(e.strokeW||0)/2}" width="${Math.max(1,e.w-(e.strokeW||0))}" height="${Math.max(1,e.h-(e.strokeW||0))}"${rx} fill="${esc(e.fill||'none')}" stroke="${esc(e.stroke||'none')}" stroke-width="${e.strokeW||0}"${rot}/>`);
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${SLIDE_W}" height="${SLIDE_H}" viewBox="0 0 ${SLIDE_W} ${SLIDE_H}">${parts.join('')}</svg>`;
+  }
+  function svgToPng(svg, scale){
+    return new Promise((res,rej)=>{
+      const img=new Image();
+      img.onload=()=>{
+        const cv=document.createElement('canvas');
+        cv.width=SLIDE_W*scale; cv.height=SLIDE_H*scale;
+        const ctx=cv.getContext('2d');
+        ctx.scale(scale,scale); ctx.drawImage(img,0,0,SLIDE_W,SLIDE_H);
+        try{ res(Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]),c=>c.charCodeAt(0))); }
+        catch(err){ rej(err); }
+      };
+      img.onerror=()=>rej(new Error('slide raster failed'));
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    });
+  }
+  let _pdfLibP=null;
+  function ensurePdfLib(){
+    if (window.PDFLib) return Promise.resolve();
+    if (_pdfLibP) return _pdfLibP;
+    _pdfLibP=new Promise((res,rej)=>{
+      const s=document.createElement('script');
+      s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+      s.onload=res; s.onerror=()=>{ _pdfLibP=null; rej(new Error('pdf-lib failed to load')); };
+      document.head.appendChild(s);
+    });
+    return _pdfLibP;
+  }
+  async function exportPDF(){
+    commitTextEdits && commitTextEdits();
+    toast('Building PDF…');
+    try{
+      await ensurePdfLib();
+      const {PDFDocument}=window.PDFLib;
+      const doc=await PDFDocument.create();
+      for(const s of DOC.slides){
+        const png=await svgToPng(slideToSVG(s), 2);
+        const im=await doc.embedPng(png);
+        const pg=doc.addPage([SLIDE_W,SLIDE_H]);
+        pg.drawImage(im,{x:0,y:0,width:SLIDE_W,height:SLIDE_H});
+      }
+      const bytes=await doc.save();
+      const blob=new Blob([bytes],{type:'application/pdf'});
+      const u=URL.createObjectURL(blob); const a=document.createElement('a');
+      a.href=u; a.download=($('docTitle').value.trim()||'presentation')+'.pdf'; a.click();
+      setTimeout(()=>URL.revokeObjectURL(u),2500);
+      toast('Exported PDF — '+DOC.slides.length+' slide'+(DOC.slides.length>1?'s':''));
+    }catch(err){ console.error(err); toast('PDF export failed — see console'); }
+  }
+  $('pdfBtn').onclick=exportPDF;
+  window.__slides={ DOC, slideToSVG, get SLIDE_W(){return SLIDE_W}, get SLIDE_H(){return SLIDE_H} };
 
   /* ───────── pptx import ───────── */
   $('openBtn').onclick=()=>$('openInput').click();

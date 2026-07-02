@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Raven Sheets — Raven Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto:ital,wght@0,400;0,700;1,400&family=Open+Sans:ital,wght@0,400;0,700;1,400&family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,700;1,400&family=Poppins:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTIiIHJ5PSIxMiIgZmlsbD0id2hpdGUiLz4KICA8dGV4dCB4PSIzMiIgeT0iNDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSInSW50ZXInLCAnT3BlbiBTYW5zJywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyOSI+UjwvdGV4dD4KPC9zdmc+Cg==">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
@@ -228,6 +230,13 @@
     <button class="tool" id="undoBtn" title="Undo (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14H4V9"/><path d="M4 14c2.5-4.5 7-6.5 11-5 3.2 1.2 5 4 5 7"/></svg></button>
     <button class="tool" id="redoBtn" title="Redo (⇧⌘Z)"><svg viewBox="0 0 24 24"><path d="M15 14h5V9"/><path d="M20 14c-2.5-4.5-7-6.5-11-5-3.2 1.2-5 4-5 7"/></svg></button>
     <div class="tool-sep"></div>
+    <select class="tool-select" id="fontSel" title="Font" style="width:118px">
+      <option value="">Default</option>
+      <option>Arial</option><option>Helvetica</option><option>Verdana</option>
+      <option>Georgia</option><option>Times New Roman</option><option>Courier New</option>
+      <option>Inter</option><option>Roboto</option><option>Open Sans</option>
+      <option>Lato</option><option>Montserrat</option><option>Poppins</option>
+    </select>
     <button class="tool" data-style="b" title="Bold (⌘B)"><svg viewBox="0 0 24 24" stroke-width="2.4"><path d="M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z"/></svg></button>
     <button class="tool" data-style="i" title="Italic (⌘I)"><svg viewBox="0 0 24 24"><path d="M19 4h-9M14 20H5M15 4L9 20"/></svg></button>
     <button class="tool" data-style="u" title="Underline (⌘U)"><svg viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0012 0V4M4 21h16"/></svg></button>
@@ -309,6 +318,12 @@
   <button class="menu-item" data-fn="IF">IF — condition, then, else</button>
   <button class="menu-item" data-fn="ROUND">ROUND — value, digits</button>
   <button class="menu-item" data-fn="CONCAT">CONCAT — join text</button>
+  <button class="menu-item" data-fn="COUNTIF">COUNTIF — count matching cells</button>
+  <button class="menu-item" data-fn="SUMIF">SUMIF — sum matching cells</button>
+  <button class="menu-item" data-fn="VLOOKUP">VLOOKUP — value, table, column, FALSE</button>
+  <button class="menu-item" data-fn="INDEX">INDEX — range, row, col</button>
+  <button class="menu-item" data-fn="MATCH">MATCH — value, range, 0</button>
+  <button class="menu-item" data-fn="IFERROR">IFERROR — value, fallback</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -346,10 +361,11 @@
   }
 
   /* ───────── formula engine ───────── */
-  let cache={}, evalStack;
+  let cache={}, evalStack=new Set();
   function recalcAll(){ cache={}; paintValues(); updateStats(); }
 
   function rawAt(r,c){ const cell=sh().cells[key(r,c)]; return cell? cell.v : ''; }
+  window.__sheets={ set:(r,c,v)=>{ (sh().cells[key(r,c)] ||= {}).v=v; }, val:(r,c)=>{ cache={}; return valAt(r,c); }, recalc:()=>recalcAll(), sheet:()=>sh() };
   function valAt(r,c){
     const k=key(r,c);
     if (k in cache) return cache[k];
@@ -550,10 +566,107 @@
       case 'SUMIF': {
         const rng=args[0]; if (!rng||!rng.range) return '#VALUE';
         const crit=args[1];
-        let s=0;
-        for (let r=rng.r1;r<=rng.r2;r++) for(let c=rng.c1;c<=rng.c2;c++){ const v=valAt(r,c); if (matchCrit(v,crit)&&typeof v==='number') s+=v; }
+        const sumRng=(args.length>2 && args[2] && args[2].range)? args[2] : rng;
+        let s=0, i=0;
+        for (let r=rng.r1;r<=rng.r2;r++) for(let c=rng.c1;c<=rng.c2;c++,i++){
+          if (matchCrit(valAt(r,c),crit)){
+            const sr=sumRng.r1+Math.floor(i/(rng.c2-rng.c1+1)), sc=sumRng.c1+(i%(rng.c2-rng.c1+1));
+            const v=valAt(sr,sc); if (typeof v==='number') s+=v;
+          }
+        }
         return s;
       }
+      case 'AVERAGEIF': {
+        const rng=args[0]; if (!rng||!rng.range) return '#VALUE';
+        const crit=args[1];
+        const aRng=(args.length>2 && args[2] && args[2].range)? args[2] : rng;
+        let s=0,n=0,i=0;
+        for (let r=rng.r1;r<=rng.r2;r++) for(let c=rng.c1;c<=rng.c2;c++,i++){
+          if (matchCrit(valAt(r,c),crit)){
+            const sr=aRng.r1+Math.floor(i/(rng.c2-rng.c1+1)), sc=aRng.c1+(i%(rng.c2-rng.c1+1));
+            const v=valAt(sr,sc); if (typeof v==='number'){ s+=v; n++; }
+          }
+        }
+        return n? s/n : '#DIV/0';
+      }
+      case 'SUMIFS': case 'COUNTIFS': case 'AVERAGEIFS': {
+        const isCount=name==='COUNTIFS';
+        const base=isCount? null : args[0];
+        const pairs=[]; for(let p=isCount?0:1;p+1<args.length;p+=2) pairs.push([args[p],args[p+1]]);
+        if ((!isCount && (!base||!base.range)) || !pairs.length || pairs.some(([r])=>!r||!r.range)) return '#VALUE';
+        const ref=isCount? pairs[0][0] : base;
+        const W=ref.c2-ref.c1+1, H=ref.r2-ref.r1+1;
+        let s=0,n=0;
+        for (let dr=0;dr<H;dr++) for(let dc=0;dc<W;dc++){
+          const ok=pairs.every(([rg,crit])=>matchCrit(valAt(rg.r1+dr,rg.c1+dc),crit));
+          if (!ok) continue;
+          if (isCount){ n++; continue; }
+          const v=valAt(base.r1+dr,base.c1+dc);
+          if (typeof v==='number'){ s+=v; n++; }
+        }
+        return name==='SUMIFS'? s : name==='COUNTIFS'? n : (n? s/n : '#DIV/0');
+      }
+      case 'IFERROR': {
+        const v=args[0];
+        const bad = v==null || (typeof v==='string' && v.startsWith('#')) || (typeof v==='number' && !isFinite(v));
+        return bad? (args.length>1?args[1]:'') : v;
+      }
+      case 'VLOOKUP': {
+        const val=args[0], rng=args[1];
+        if (!rng||!rng.range) return '#VALUE';
+        const col=num(args[2])-1;
+        if (col<0 || rng.c1+col>rng.c2) return '#REF!';
+        const exact = args.length>3 ? !(args[3]===true||num(args[3])!==0) : false;
+        let best=null;
+        for (let r=rng.r1;r<=rng.r2;r++){
+          const kv=valAt(r,rng.c1);
+          if (exact){
+            if (typeof kv==='string'&&typeof val==='string' ? kv.toLowerCase()===val.toLowerCase() : kv==val)
+              return valAt(r,rng.c1+col);
+          } else {
+            const a=typeof kv==='number'?kv:String(kv).toLowerCase();
+            const b=typeof val==='number'?val:String(val).toLowerCase();
+            if (a<=b) best=r; else break;
+          }
+        }
+        if (!exact && best!=null) return valAt(best,rng.c1+col);
+        return '#N/A';
+      }
+      case 'INDEX': {
+        const rng=args[0]; if (!rng||!rng.range) return '#VALUE';
+        const r=num(args[1]), c=args.length>2?num(args[2]):1;
+        if (r<1||c<1||rng.r1+r-1>rng.r2||rng.c1+c-1>rng.c2) return '#REF!';
+        return valAt(rng.r1+r-1, rng.c1+c-1);
+      }
+      case 'MATCH': {
+        const val=args[0], rng=args[1];
+        if (!rng||!rng.range) return '#VALUE';
+        const type=args.length>2?num(args[2]):1;
+        const cells=[];
+        for (let r=rng.r1;r<=rng.r2;r++) for(let c=rng.c1;c<=rng.c2;c++) cells.push(valAt(r,c));
+        if (type===0){
+          const idx=cells.findIndex(kv=> typeof kv==='string'&&typeof val==='string' ? kv.toLowerCase()===val.toLowerCase() : kv==val);
+          return idx<0? '#N/A' : idx+1;
+        }
+        let best=-1;
+        for (let j=0;j<cells.length;j++){
+          const a=typeof cells[j]==='number'?cells[j]:String(cells[j]).toLowerCase();
+          const b=typeof val==='number'?val:String(val).toLowerCase();
+          if (type>0 ? a<=b : a>=b) best=j; else break;
+        }
+        return best<0? '#N/A' : best+1;
+      }
+      case 'MEDIAN': { const n=nums(args).sort((a,b)=>a-b); if(!n.length) return '#DIV/0'; const m=n.length>>1; return n.length%2? n[m] : (n[m-1]+n[m])/2; }
+      case 'SMALL': { const n=nums([args[0]]).sort((a,b)=>a-b); const k=num(args[1]); return (k<1||k>n.length)?'#NUM!':n[k-1]; }
+      case 'LARGE': { const n=nums([args[0]]).sort((a,b)=>b-a); const k=num(args[1]); return (k<1||k>n.length)?'#NUM!':n[k-1]; }
+      case 'COUNTBLANK': { const rng=args[0]; if(!rng||!rng.range) return '#VALUE'; let n=0; for(let r=rng.r1;r<=rng.r2;r++)for(let c=rng.c1;c<=rng.c2;c++){const v=valAt(r,c); if(v===''||v==null)n++;} return n; }
+      case 'SUBSTITUTE': { let s=str(args[0]); const a=str(args[1]), b=str(args[2]); if(args.length>3){ const k=num(args[3]); let idx=-1; for(let j=0;j<k;j++){ idx=s.indexOf(a,idx+1); if(idx<0) return s; } return s.slice(0,idx)+b+s.slice(idx+a.length); } return s.split(a).join(b); }
+      case 'FIND': { const idx=str(args[1]).indexOf(str(args[0]), args.length>2?num(args[2])-1:0); return idx<0?'#VALUE':idx+1; }
+      case 'SEARCH': { const idx=str(args[1]).toLowerCase().indexOf(str(args[0]).toLowerCase(), args.length>2?num(args[2])-1:0); return idx<0?'#VALUE':idx+1; }
+      case 'PROPER': return str(args[0]).toLowerCase().replace(/(^|[^A-Za-zà-ÿ'])([a-zà-ÿ])/g,(m,p,c)=>p+c.toUpperCase());
+      case 'TEXTJOIN': { const d=str(args[0]); const skip=args[1]===true||num(args[1])!==0; const vals=flat(args.slice(2)).map(str); return (skip? vals.filter(v=>v!==''):vals).join(d); }
+      case 'RAND': return Math.random();
+      case 'RANDBETWEEN': { const a=Math.ceil(num(args[0])), b=Math.floor(num(args[1])); return a+Math.floor(Math.random()*(b-a+1)); }
       default: return '#NAME?';
     }
   }
@@ -646,6 +759,7 @@
       td.classList.toggle('num',d.numeric);
       td.classList.toggle('err',d.err);
       const st=s.cells[key(r,c)]?.s;
+      td.style.fontFamily=st?.ff? `'${st.ff}',sans-serif` : '';
       td.style.fontWeight=st?.b?'600':'';
       td.style.fontStyle=st?.i?'italic':'';
       td.style.textDecoration=st?.u?'underline':'';
@@ -877,11 +991,13 @@
     eachSel(st=>{ if (cur) delete st[p]; else st[p]=true; });
   }
   document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>toggleStyle(b.dataset.style));
+  $('fontSel').onchange=e=>{ const f=e.target.value; eachSel(st=>{ if(f) st.ff=f; else delete st.ff; }); };
   document.querySelectorAll('[data-align]').forEach(b=>b.onclick=()=>eachSel(st=>st.align=b.dataset.align));
   function syncToolStates(){
     const st=sh().cells[key(Sel.anchorR,Sel.anchorC)]?.s||{};
     document.querySelectorAll('[data-style]').forEach(b=>b.classList.toggle('active',!!st[b.dataset.style]));
     document.querySelectorAll('[data-align]').forEach(b=>b.classList.toggle('active',st.align===b.dataset.align));
+    if ($('fontSel')) $('fontSel').value=st.ff||'';
   }
   const wireColor=(btn,inp,sw,prop)=>{
     $(btn).onclick=()=>$(inp).click();

@@ -6,7 +6,7 @@
 <title>Raven Figgy — Raven Suite</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTIiIHJ5PSIxMiIgZmlsbD0id2hpdGUiLz4KICA8dGV4dCB4PSIzMiIgeT0iNDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSInSW50ZXInLCAnT3BlbiBTYW5zJywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyOSI+UjwvdGV4dD4KPC9zdmc+Cg==">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;600;700&family=Lato:wght@400;700&family=Montserrat:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.js"></script>
 <style>
@@ -1242,7 +1242,7 @@ function renderRight(){
   // text props
   if(single&&single.type==="text"){
     h+=`<div class="sect"><div class="field-label">Text</div>
-      <select class="selectbox" id="tFont" style="margin-bottom:6px">${["Inter","Roboto","Arial","Helvetica","Georgia","Times New Roman","Courier New","Verdana"].map(o=>`<option ${single.fontFamily===o?"selected":""}>${o}</option>`).join("")}</select>
+      <select class="selectbox" id="tFont" style="margin-bottom:6px">${["Inter","Roboto","Open Sans","Lato","Montserrat","Poppins","Arial","Helvetica","Georgia","Times New Roman","Courier New","Verdana"].map(o=>`<option ${single.fontFamily===o?"selected":""}>${o}</option>`).join("")}</select>
       <div class="row"><span class="ipair"><label>Size</label><input id="tSize" value="${single.fontSize}"></span><span class="ipair"><label>Wt</label><input id="tWeight" value="${single.fontWeight}"></span></div>
       <div class="row"><span class="ipair"><label>LH</label><input id="tLH" value="${single.lineHeight}"></span><span class="ipair"><label>LS</label><input id="tLS" value="${single.letterSpacing||0}"></span></div>
       <div class="seg" style="margin-bottom:6px">${["left","center","right"].map(a=>`<button data-talign="${a}" class="${single.align===a?'on':''}">${alIcon(a==='center'?'hcenter':a)}</button>`).join("")}</div>
