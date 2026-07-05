@@ -149,6 +149,10 @@
   .zoom-ctl{display:flex;align-items:center;gap:8px}
   .zoom-ctl input{width:110px;accent-color:var(--raven-a)}
   .zoom-val{width:42px;text-align:right;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+  .memtag{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#8a8a96;white-space:nowrap}
+  .memtag .md{width:6px;height:6px;border-radius:50%;background:#9a9aa6;flex-shrink:0}
+  .memtag.dirty .md{background:#ff9f0a}
+  .memtag.done .md{background:#34c759}
   .page-jump{display:flex;align-items:center;gap:6px}
   .page-jump input{
     width:42px;height:24px;border:1px solid var(--hairline);border-radius:7px;background:var(--paper);
@@ -296,6 +300,7 @@
   </div>
   <div class="status-right">
     <span><b id="annotCount">0</b> annotations</span>
+    <span class="memtag" id="memTag" title="Nothing is stored in the browser. Download to keep your work."><span class="md"></span><span>In memory only · download to keep</span></span>
     <div class="zoom-ctl">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.5-4.5M8 10.5h5"/></svg>
       <input type="range" id="zoomRange" min="50" max="300" value="110" step="10">
@@ -363,6 +368,13 @@
         <option value="n" selected>1, 2, 3 …</option>
         <option value="of">1 of N</option>
         <option value="page">Page 1 of N</option>
+      </select>
+    </div>
+    <div class="m-row"><label>Margin</label>
+      <select id="pnMargin">
+        <option value="14">Small</option>
+        <option value="26" selected>Medium</option>
+        <option value="40">Large</option>
       </select>
     </div>
     <div class="m-row"><label>Start at</label><input type="number" id="pnStart" value="1" min="0" style="max-width:90px"></div>
@@ -837,7 +849,7 @@
       const n=start+i;
       const label = fmt==='of' ? `${n} of ${start+N-1}` : fmt==='page' ? `Page ${n} of ${start+N-1}` : String(n);
       const v0=vp(p,1);
-      const m=26, fs=11;
+      const m=parseInt($('pnMargin').value,10)||26, fs=11;
       const dx = pos[1]==='c' ? v0.width/2 : pos[1]==='r' ? v0.width-m : m;
       const dy = pos[0]==='b' ? v0.height-m : m-fs+8;
       const [nx,ny]=v0.convertToPdfPoint(dx,dy);
@@ -878,7 +890,7 @@
       const out=await bakePages(subset);
       const base=(S.docs[0].name||'document.pdf').replace(/\.pdf$/i,'');
       downloadBytes(`${base}-pages-${nums.length===1?nums[0]:nums[0]+'-'+nums[nums.length-1]}.pdf`, await out.save());
-      toast(`Extracted ${nums.length} page${nums.length>1?'s':''}`);
+      memDone(); toast(`Extracted ${nums.length} page${nums.length>1?'s':''}`);
     }catch(e){ console.error(e); toast('Extract failed — see console'); }
   };
   [['sigVeil','sigCancel'],['pnVeil','pnCancel'],['rgVeil','rgCancel']].forEach(([v,c])=>{
@@ -905,7 +917,11 @@
   }));
 
   /* ───────── undo ───────── */
-  function snapshot(){
+
+  const memTag=document.getElementById('memTag');
+  function memDirty(){ if(memTag){ memTag.classList.add('dirty'); memTag.classList.remove('done'); memTag.lastElementChild.textContent='Unsaved \u00b7 download to keep'; } }
+  function memDone(){ if(memTag){ memTag.classList.remove('dirty'); memTag.classList.add('done'); memTag.lastElementChild.textContent='Downloaded \u00b7 new edits stay in memory'; } }
+  function snapshot(){ memDirty();
     S.undo.push(JSON.stringify(S.annots, (k,v)=>k==='_img'?undefined:v));
     if (S.undo.length>60) S.undo.shift();
   }
@@ -1086,7 +1102,7 @@
       const out=await bakePages(S.pages);
       const base=(S.docs[0].name||'document.pdf').replace(/\.pdf$/i,'');
       downloadBytes(base+'-raven.pdf', await out.save());
-      toast('Saved — annotations baked in');
+      memDone(); toast('Downloaded — annotations baked in');
     }catch(e){ console.error(e); toast('Export failed — see console'); }
   };
   async function extractPage(p){

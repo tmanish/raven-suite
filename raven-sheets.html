@@ -170,6 +170,10 @@
     border-top:1px solid var(--hairline);
   }
   .statusbar b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .memtag{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#8a8a96;white-space:nowrap}
+  .memtag .md{width:6px;height:6px;border-radius:50%;background:#9a9aa6;flex-shrink:0}
+  .memtag.dirty .md{background:#ff9f0a}
+  .memtag.done .md{background:#34c759}
   .status-left,.status-right{display:flex;align-items:center;gap:18px}
 
   .popover{
@@ -297,6 +301,7 @@
     <span>Count <b id="statCount">–</b></span>
   </div>
   <div class="status-right">
+    <span class="memtag" id="memTag" title="Nothing is stored in the browser. Download to keep your work."><span class="md"></span><span>In memory only · download to keep</span></span>
     <span id="dims"></span>
     <span>Raven Sheets</span>
   </div>
@@ -347,7 +352,11 @@
 
   /* undo */
   const undoStack=[], redoStack=[];
-  function snapshot(){
+
+  const memTag=document.getElementById('memTag');
+  function memDirty(){ if(memTag){ memTag.classList.add('dirty'); memTag.classList.remove('done'); memTag.lastElementChild.textContent='Unsaved \u00b7 download to keep'; } }
+  function memDone(){ if(memTag){ memTag.classList.remove('dirty'); memTag.classList.add('done'); memTag.lastElementChild.textContent='Downloaded \u00b7 new edits stay in memory'; } }
+  function snapshot(){ memDirty();
     undoStack.push(JSON.stringify({sheets:WB.sheets, active:WB.active}));
     if (undoStack.length>80) undoStack.shift();
     redoStack.length=0;
@@ -1186,7 +1195,7 @@
       toast('Exported workbook');
     }catch(e){ console.error(e); toast('Export failed'); }
   }
-  document.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>{ setTimeout(memDone,50);
     closePop();
     if (b.dataset.export==='xlsx') return exportXlsx();
     // csv of current sheet

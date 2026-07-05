@@ -47,6 +47,10 @@
   }
   .logo-text{font-size:13.5px;font-weight:600;letter-spacing:-.01em;flex-shrink:0;user-select:none}
   .logo-text span{color:var(--mist);font-weight:500}
+  .memtag{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#8a8a96;white-space:nowrap}
+  .memtag .md{width:6px;height:6px;border-radius:50%;background:#9a9aa6;flex-shrink:0}
+  .memtag.dirty .md{background:#ff9f0a}
+  .memtag.done .md{background:#34c759}
   .doc-title{
     flex:0 1 auto;min-width:120px;max-width:300px;font-size:13.5px;font-weight:500;color:var(--ink);
     border:none;outline:none;background:transparent;text-align:center;padding:6px 12px;border-radius:8px;
@@ -216,6 +220,7 @@
   <div class="logo-text">Raven Slides <span>· Raven Suite</span></div>
   <div class="titlebar-center">
     <input class="doc-title" id="docTitle" value="Untitled presentation" spellcheck="false">
+    <span class="memtag" id="memTag" title="Nothing is stored in the browser. Download to keep your work."><span class="md"></span><span>In memory only · download to keep</span></span>
   </div>
   <div class="titlebar-actions">
     <button class="tb-btn icon-btn" id="themeBtn" title="Toggle appearance">
@@ -387,7 +392,11 @@
 
   /* undo */
   const undoStack=[], redoStack=[];
-  function snapshot(){
+
+  const memTag=document.getElementById('memTag');
+  function memDirty(){ if(memTag){ memTag.classList.add('dirty'); memTag.classList.remove('done'); memTag.lastElementChild.textContent='Unsaved \u00b7 download to keep'; } }
+  function memDone(){ if(memTag){ memTag.classList.remove('dirty'); memTag.classList.add('done'); memTag.lastElementChild.textContent='Downloaded \u00b7 new edits stay in memory'; } }
+  function snapshot(){ memDirty();
     undoStack.push(JSON.stringify(DOC));
     if (undoStack.length>80) undoStack.shift();
     redoStack.length=0;
@@ -827,53 +836,113 @@
         });
       });
       pptx.writeFile({ fileName:($('docTitle').value.trim()||'presentation')+'.pptx' });
-      toast('Exported presentation');
+      memDone(); toast('Exported presentation');
     }catch(err){ console.error(err); toast('Export failed — see console'); }
   }
   $('exportBtn').onclick=exportPptx;
 
-  /* ── export PDF ── */
-  function slideToSVG(s){
-    const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-    const parts=[`<rect x="0" y="0" width="${SLIDE_W}" height="${SLIDE_H}" fill="${esc(s.bg||'#ffffff')}"/>`];
-    for(const e of s.els){
-      const rot=e.rot? ` transform="rotate(${e.rot} ${e.x+e.w/2} ${e.y+e.h/2})"` : '';
-      if(e.type==='text'){
-        const host=document.createElement('div'); host.innerHTML=e.html||'';
-        const xhtml=new XMLSerializer().serializeToString(host)
-          .replace(/^<div xmlns="http:\/\/www\.w3\.org\/1999\/xhtml">/,'').replace(/<\/div>$/,'');
-        const va=e.valign==='middle'?'display:flex;flex-direction:column;justify-content:center;':'';
-        const bgFill=e.fill?`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="${esc(e.fill)}"/>`:'';
-        parts.push(`<g${rot}>${bgFill}<foreignObject x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}">`+
-          `<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;overflow:hidden;word-wrap:break-word;line-height:1.28;`+
-          `font-size:${e.size}px;color:${esc(e.color)};text-align:${e.align};font-family:${esc((e.font||'sans-serif').replace(/"/g,"'"))};font-weight:${e.bold?700:400};${va}">${xhtml}</div></foreignObject></g>`);
-      } else if(e.type==='image'){
-        parts.push(`<image x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" preserveAspectRatio="none" href="${e.dataUrl}"${rot}/>`);
-      } else if(e.type==='ellipse'){
-        parts.push(`<ellipse cx="${e.x+e.w/2}" cy="${e.y+e.h/2}" rx="${Math.max(1,e.w/2-(e.strokeW||0))}" ry="${Math.max(1,e.h/2-(e.strokeW||0))}" fill="${esc(e.fill||'none')}" stroke="${esc(e.stroke||'none')}" stroke-width="${e.strokeW||0}"${rot}/>`);
-      } else if(e.type==='line'){
-        parts.push(`<line x1="${e.x}" y1="${e.y+e.h/2}" x2="${e.x+e.w}" y2="${e.y+e.h/2}" stroke="${esc(e.stroke||'#0d0d12')}" stroke-width="${Math.max(2,e.strokeW||2)}"${rot}/>`);
-      } else {
-        const rx=e.type==='roundRect'? ` rx="${Math.min(e.w,e.h)*.16}"` : '';
-        parts.push(`<rect x="${e.x+(e.strokeW||0)/2}" y="${e.y+(e.strokeW||0)/2}" width="${Math.max(1,e.w-(e.strokeW||0))}" height="${Math.max(1,e.h-(e.strokeW||0))}"${rx} fill="${esc(e.fill||'none')}" stroke="${esc(e.stroke||'none')}" stroke-width="${e.strokeW||0}"${rot}/>`);
-      }
-    }
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${SLIDE_W}" height="${SLIDE_H}" viewBox="0 0 ${SLIDE_W} ${SLIDE_H}">${parts.join('')}</svg>`;
+  /* ── export PDF (direct canvas rendering — reliable in every browser) ── */
+  function textLines(html){
+    const host=document.createElement('div'); host.innerHTML=html||'';
+    const lines=[]; let cur=[];
+    const flush=()=>{ lines.push(cur); cur=[]; };
+    (function walk(n,st){
+      n.childNodes.forEach(ch=>{
+        if (ch.nodeType===3){ if (ch.textContent) cur.push({t:ch.textContent,b:st.b,i:st.i,u:st.u}); return; }
+        if (ch.nodeType!==1) return;
+        const tag=ch.tagName;
+        if (tag==='BR'){ flush(); return; }
+        const st2={b:st.b||tag==='B'||tag==='STRONG', i:st.i||tag==='I'||tag==='EM', u:st.u||tag==='U'};
+        const isBlock=/^(DIV|P|LI|UL|OL|H[1-6])$/.test(tag);
+        if (isBlock && cur.length) flush();
+        if (tag==='LI') cur.push({t:'\u2022 ',b:st2.b,i:st2.i,u:st2.u});
+        walk(ch,st2);
+        if (isBlock && cur.length) flush();
+      });
+    })(host,{});
+    if (cur.length) flush();
+    return lines.length? lines : [[]];
   }
-  function svgToPng(svg, scale){
-    return new Promise((res,rej)=>{
-      const img=new Image();
-      img.onload=()=>{
-        const cv=document.createElement('canvas');
-        cv.width=SLIDE_W*scale; cv.height=SLIDE_H*scale;
-        const ctx=cv.getContext('2d');
-        ctx.scale(scale,scale); ctx.drawImage(img,0,0,SLIDE_W,SLIDE_H);
-        try{ res(Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]),c=>c.charCodeAt(0))); }
-        catch(err){ rej(err); }
-      };
-      img.onerror=()=>rej(new Error('slide raster failed'));
-      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-    });
+  function loadImg(src){
+    return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('image failed')); im.src=src; });
+  }
+  async function renderSlideToCanvas(s, scale){
+    const cv=document.createElement('canvas');
+    cv.width=Math.round(SLIDE_W*scale); cv.height=Math.round(SLIDE_H*scale);
+    const ctx=cv.getContext('2d');
+    ctx.scale(scale,scale);
+    ctx.fillStyle=s.bg||'#ffffff'; ctx.fillRect(0,0,SLIDE_W,SLIDE_H);
+    for (const e of s.els){
+      ctx.save();
+      if (e.rot){ ctx.translate(e.x+e.w/2, e.y+e.h/2); ctx.rotate(e.rot*Math.PI/180); ctx.translate(-(e.x+e.w/2), -(e.y+e.h/2)); }
+      if (e.type==='image'){
+        try{ const im=await loadImg(e.dataUrl); ctx.drawImage(im, e.x, e.y, e.w, e.h); }catch(_){}
+      } else if (e.type==='ellipse'){
+        ctx.beginPath();
+        ctx.ellipse(e.x+e.w/2, e.y+e.h/2, Math.max(1,e.w/2-(e.strokeW||0)), Math.max(1,e.h/2-(e.strokeW||0)), 0, 0, Math.PI*2);
+        if (e.fill){ ctx.fillStyle=e.fill; ctx.fill(); }
+        if (e.stroke && e.strokeW){ ctx.strokeStyle=e.stroke; ctx.lineWidth=e.strokeW; ctx.stroke(); }
+      } else if (e.type==='line'){
+        ctx.beginPath(); ctx.moveTo(e.x, e.y+e.h/2); ctx.lineTo(e.x+e.w, e.y+e.h/2);
+        ctx.strokeStyle=e.stroke||'#0d0d12'; ctx.lineWidth=Math.max(2,e.strokeW||2); ctx.stroke();
+      } else if (e.type==='text'){
+        if (e.fill){ ctx.fillStyle=e.fill; ctx.fillRect(e.x, e.y, e.w, e.h); }
+        drawRichText(ctx, e);
+      } else {
+        const sw=e.strokeW||0;
+        const x=e.x+sw/2, y=e.y+sw/2, w=Math.max(1,e.w-sw), hh=Math.max(1,e.h-sw);
+        ctx.beginPath();
+        if (e.type==='roundRect'){
+          const r=Math.min(e.w,e.h)*.16;
+          ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+hh,r); ctx.arcTo(x+w,y+hh,x,y+hh,r); ctx.arcTo(x,y+hh,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+        } else ctx.rect(x,y,w,hh);
+        if (e.fill){ ctx.fillStyle=e.fill; ctx.fill(); }
+        if (e.stroke && sw){ ctx.strokeStyle=e.stroke; ctx.lineWidth=sw; ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+    return cv;
+  }
+  function drawRichText(ctx, e){
+    const size=e.size||18, lh=size*1.28, fam=(e.font||'sans-serif');
+    const fontFor=r=>`${r.i?'italic ':''}${(e.bold||r.b)?'700':'400'} ${size}px ${fam}`;
+    // wrap logical lines to element width
+    const wrapped=[];
+    for (const line of textLines(e.html)){
+      if (!line.length){ wrapped.push([]); continue; }
+      let curLine=[], curW=0;
+      for (const run of line){
+        ctx.font=fontFor(run);
+        for (const word of run.t.split(/(\s+)/)){
+          if (!word) continue;
+          const w=ctx.measureText(word).width;
+          if (curW+w>e.w && curLine.length && word.trim()){
+            wrapped.push(curLine); curLine=[]; curW=0;
+            if (!word.trim()) continue;
+          }
+          curLine.push({t:word,b:run.b,i:run.i,u:run.u,w});
+          curW+=w;
+        }
+      }
+      wrapped.push(curLine);
+    }
+    const total=wrapped.length*lh;
+    let y=e.y + (e.valign==='middle'? Math.max(0,(e.h-total)/2) : 0) + size*0.85;
+    ctx.fillStyle=e.color||'#0d0d12';
+    for (const line of wrapped){
+      const lw=line.reduce((a,r)=>a+r.w,0);
+      let x=e.x;
+      if (e.align==='center') x=e.x+(e.w-lw)/2;
+      else if (e.align==='right') x=e.x+e.w-lw;
+      for (const r of line){
+        ctx.font=fontFor(r);
+        ctx.fillText(r.t, x, y);
+        if (r.u){ const uy=y+2; ctx.fillRect(x,uy,r.w,Math.max(1,size/16)); }
+        x+=r.w;
+      }
+      y+=lh;
+      if (y>e.y+e.h+lh) break;
+    }
   }
   let _pdfLibP=null;
   function ensurePdfLib(){
@@ -895,7 +964,8 @@
       const {PDFDocument}=window.PDFLib;
       const doc=await PDFDocument.create();
       for(const s of DOC.slides){
-        const png=await svgToPng(slideToSVG(s), 2);
+        const cv=await renderSlideToCanvas(s, 2);
+        const png=Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]), c=>c.charCodeAt(0));
         const im=await doc.embedPng(png);
         const pg=doc.addPage([SLIDE_W,SLIDE_H]);
         pg.drawImage(im,{x:0,y:0,width:SLIDE_W,height:SLIDE_H});
@@ -905,11 +975,11 @@
       const u=URL.createObjectURL(blob); const a=document.createElement('a');
       a.href=u; a.download=($('docTitle').value.trim()||'presentation')+'.pdf'; a.click();
       setTimeout(()=>URL.revokeObjectURL(u),2500);
-      toast('Exported PDF — '+DOC.slides.length+' slide'+(DOC.slides.length>1?'s':''));
+      memDone(); toast('Exported PDF — '+DOC.slides.length+' slide'+(DOC.slides.length>1?'s':''));
     }catch(err){ console.error(err); toast('PDF export failed — see console'); }
   }
   $('pdfBtn').onclick=exportPDF;
-  window.__slides={ DOC, slideToSVG, get SLIDE_W(){return SLIDE_W}, get SLIDE_H(){return SLIDE_H} };
+  window.__slides={ DOC, renderSlideToCanvas, textLines, get SLIDE_W(){return SLIDE_W}, get SLIDE_H(){return SLIDE_H} };
 
   /* ───────── pptx import ───────── */
   $('openBtn').onclick=()=>$('openInput').click();

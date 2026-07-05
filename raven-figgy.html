@@ -45,6 +45,10 @@
   .app{display:grid;grid-template-rows:48px 1fr;height:100vh}
 
   /* ── top bar ── */
+  .memtag{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#8a8a96;white-space:nowrap}
+  .memtag .md{width:6px;height:6px;border-radius:50%;background:#9a9aa6;flex-shrink:0}
+  .memtag.dirty .md{background:#ff9f0a}
+  .memtag.done .md{background:#34c759}
   .topbar{
     display:flex;align-items:center;gap:6px;padding:0 12px;
     background:var(--glass);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);
@@ -171,6 +175,7 @@
 <body data-theme="light">
 <div class="app">
   <header class="topbar">
+  <span class="memtag" id="memTag" title="Nothing is stored in the browser. Download to keep your work."><span class="md"></span><span>In memory only · download to keep</span></span>
     <div class="brand"><div class="logo-text">Raven Figgy <span>· Raven Suite</span></div></div>
     <button class="tb-btn" id="menuBtn">File <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <input class="doc-name" id="docName" value="Untitled" spellcheck="false">
@@ -710,7 +715,11 @@ window.__figgy.buildPageSVG=buildPageSVG;
 window.__figgy.applyAutoLayout=applyAutoLayout;
 /* ════════════════ HISTORY ════════════════ */
 const UNDO=[], REDO=[];
-function snapshot(){ UNDO.push(JSON.stringify({pages:DOC.pages,components:serializeComps(),cur:DOC.cur})); if(UNDO.length>120)UNDO.shift(); REDO.length=0; }
+
+const memTag=document.getElementById('memTag');
+function memDirty(){ if(memTag){ memTag.classList.add('dirty'); memTag.classList.remove('done'); memTag.lastElementChild.textContent='Unsaved \u00b7 download to keep'; } }
+function memDone(){ if(memTag){ memTag.classList.remove('dirty'); memTag.classList.add('done'); memTag.lastElementChild.textContent='Downloaded \u00b7 new edits stay in memory'; } }
+function snapshot(){ memDirty(); UNDO.push(JSON.stringify({pages:DOC.pages,components:serializeComps(),cur:DOC.cur})); if(UNDO.length>120)UNDO.shift(); REDO.length=0; }
 function serializeComps(){ const o={}; for(const k in DOC.components){ const c=DOC.components[k]; o[k]={...c,_nodes:c._nodes}; } return o; }
 function restoreState(j){ const d=JSON.parse(j); DOC.pages=d.pages; DOC.cur=Math.min(d.cur,d.pages.length-1);
   DOC.components={}; for(const k in (d.components||{})) DOC.components[k]=d.components[k];
@@ -1397,7 +1406,7 @@ function pickColor(current, cb){
   inp.addEventListener("blur",fin);
   inp.click();
 }
-function download(content, name, mime){
+function download(content, name, mime){ memDone();
   const blob = content instanceof Blob ? content : new Blob([content],{type:mime||"text/plain"});
   const u=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download=name; a.click();
   setTimeout(()=>URL.revokeObjectURL(u),2500);
@@ -1969,7 +1978,7 @@ fit();
 function saveFiggy(){
   const data=JSON.stringify({ _format:"raven-figgy", version:1, doc:{ name:DOC.name, pages:DOC.pages, components:serializeComps(), cur:DOC.cur } });
   download(data, (DOC.name||"design")+".figgy", "application/json");
-  toast("Saved .figgy");
+  toast("Downloaded .figgy");
 }
 function newDoc(){
   if(!confirm("Start a new document? Unsaved changes will be lost.")) return;
