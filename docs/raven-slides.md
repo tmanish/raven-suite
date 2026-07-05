@@ -38,7 +38,7 @@ Common workflow:
 - **Export fidelity is bounded by the export library.** Decks are written through PptxGenJS, so exported files reflect its feature set; very elaborate visual effects may render differently in PowerPoint.
 - No real‑time collaboration and no cross‑session autosave (export to save).
 
-- **PDF export is rasterized** — each slide becomes a high‑resolution image on a PDF page, not selectable text. Text set in a Google font may fall back to a system font in the PDF (the rendering step is sandboxed from webfonts); classic fonts (Arial, Georgia, Times, etc.) export exactly.
+- **PDF export is rasterized.** Each slide becomes a high‑resolution image on a PDF page, not selectable text. All 13 fonts, including the web fonts, render exactly as on screen.
 
 ## Technology
 

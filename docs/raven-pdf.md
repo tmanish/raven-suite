@@ -26,7 +26,7 @@ Common workflow:
 - Page operations: reorder (drag), rotate, delete, and extract, with a live thumbnail rail.
 - Annotation tools: select, highlight, pen/freehand, rectangle, text, image, white‑out / redact, and eraser, each with a colour palette.
 - Signatures: draw with mouse or finger, or type your name in a script style, in black or blue ink — then place, move, and resize it like a stamp; it is embedded in the exported PDF.
-- Page numbers: applied to all pages with a choice of six positions, three styles (`1`, `1 of N`, `Page 1 of N`), and a starting number; running it again replaces the previous set.
+- Page numbers: applied to all pages with a choice of six positions, three styles (`1`, `1 of N`, `Page 1 of N`), a margin (Small/Medium/Large), and a starting number; running it again replaces the previous set.
 - Extract a page range (`1-3, 5, 8-10`) as a new PDF — annotations included, original untouched.
 - Annotations are positioned in true PDF page coordinates, so they stay correct through rotation.
 - Text search, zoom (50–300%) and fit‑to‑width, lazy page rendering for responsiveness, and undo.

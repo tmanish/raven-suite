@@ -15,7 +15,7 @@ Common workflow:
 - Type or paste content directly onto the page.
 - Format with the toolbar or standard shortcuts (⌘/Ctrl+B, I, U).
 - Press ⌘/Ctrl+F for find & replace.
-- Set the paper size and margins in **Page setup** before printing or exporting to PDF.
+- Set the paper size and margins in **Page setup** before printing or exporting to PDF (Letter/A4/Legal/A5/Tabloid, portrait or landscape, margins Small 0.5" / Medium 1" / Large 1.5" or custom).
 - Export to `.docx`‑friendly HTML, Markdown, plain text, or PDF, or print directly.
 
 ## Features
@@ -30,10 +30,12 @@ Common workflow:
 - Smart paste (cleans up pasted formatting) and a spellcheck toggle.
 - Light and dark themes.
 
+- Nothing is stored in the browser: the status indicator tells you when the current version has not been downloaded, and clicking it opens the export menu. ⌘/Ctrl+S also opens the export menu.
+
 ## Limitations
 
 - **`.docx` import is best‑effort.** Text, basic formatting, lists, tables, and images come through; tracked changes, comments, footnotes/endnotes, headers/footers, complex multi‑column layouts, and embedded objects may not.
-- **`.doc` export is not the legacy binary format.** It produces HTML packaged so Microsoft Word opens it; it is not a true binary `.doc` file.
+- **`.docx` export is a real Word file** (OOXML) with headings, fonts, colours, highlights, alignment, lists, checklists, tables, links, embedded images, page size/margins, and page breaks. The legacy `.docx` / `.doc` option remains for very old Word versions and is HTML packaged for Word, not a true binary `.doc`.
 - Checklist boxes are interactive in the editor and in HTML export; in PDF/print output they appear in their current checked/unchecked state.
 - **PDF export is render‑based.** Output is generated from the on‑screen layout, so very large documents export more slowly and pagination may differ slightly from the browser's own print dialog.
 - Document layout is HTML‑based and will not be byte‑identical to Microsoft Word's layout engine.
