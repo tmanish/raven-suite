@@ -161,6 +161,14 @@
   .cell-filter-btn:hover,.cell-filter-btn.active{background:var(--btn-active);color:var(--accent-text);border-color:var(--raven-a)}
   .cell-filter-btn svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .grid td.has-filter{padding-right:22px}
+  .grid td.wrap{white-space:normal;word-break:break-word;height:auto;padding-top:4px;padding-bottom:4px;line-height:1.32}
+  .grid td.has-dv{padding-right:20px}
+  .cell-dv-btn{
+    position:absolute;right:2px;top:50%;transform:translateY(-50%);width:15px;height:15px;border:none;border-radius:4px;
+    background:var(--btn-hover);color:var(--mist);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+    padding:0;font-size:9.5px;line-height:1;z-index:2;
+  }
+  .cell-dv-btn:hover{background:var(--btn-active);color:var(--accent-text)}
   .cell-editor{
     position:absolute;z-index:10;border:2px solid var(--raven-a);border-radius:3px;outline:none;
     font-family:inherit;font-size:12.5px;padding:0 5px;background:var(--paper);color:var(--ink);
@@ -272,6 +280,49 @@
   .menu-label{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mist);padding:7px 11px 4px}
   .menu-divider{height:1px;background:var(--hairline);margin:5px 8px}
 
+  .findbar{
+    position:fixed;top:62px;right:22px;z-index:65;display:none;flex-direction:column;gap:7px;
+    background:var(--glass);backdrop-filter:blur(28px) saturate(1.7);-webkit-backdrop-filter:blur(28px) saturate(1.7);
+    border:1px solid var(--glass-border);border-radius:14px;box-shadow:var(--shadow-pop);padding:11px 12px;width:316px;
+  }
+  .findbar.open{display:flex}
+  .find-row{display:flex;gap:6px;align-items:center}
+  .find-input{
+    flex:1;height:28px;border-radius:7px;border:1px solid var(--hairline);background:var(--paper);
+    color:var(--ink);font-family:inherit;font-size:12.5px;padding:0 9px;outline:none;
+  }
+  .find-input:focus{border-color:var(--raven-a)}
+  .find-opts{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--graphite);padding:0 2px}
+  .find-opts label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+  .mini-btn{
+    height:26px;padding:0 9px;border-radius:7px;border:1px solid var(--hairline);background:transparent;
+    color:var(--ink);font-size:11.5px;font-weight:500;cursor:pointer;
+  }
+  .mini-btn:hover{background:var(--btn-hover)}
+  .mini-btn.go{background:var(--raven-grad);color:#fff;border:none}
+
+  .modal-veil{
+    position:fixed;inset:0;z-index:85;background:rgba(13,13,18,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;
+  }
+  .modal-veil.open{display:flex}
+  .modal{
+    background:var(--paper);border:1px solid var(--hairline);border-radius:16px;box-shadow:var(--shadow-pop);
+    padding:20px 22px;width:min(440px,calc(100vw - 40px));color:var(--ink);
+  }
+  .modal h3{font-size:15px;font-weight:600;margin-bottom:12px}
+  .m-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:12.5px;color:var(--graphite)}
+  .m-row label{flex:0 0 112px}
+  .m-row select,.m-row input[type="text"]{
+    flex:1;height:30px;border-radius:8px;border:1px solid var(--hairline);background:var(--canvas);
+    color:var(--ink);padding:0 9px;font-size:12.5px;font-family:inherit;outline:none;
+  }
+  .m-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+  .names-list{max-height:150px;overflow-y:auto;border:1px solid var(--hairline);border-radius:9px;margin-top:8px;padding:4px}
+  .name-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:6px;font-size:12px}
+  .name-row:hover{background:var(--btn-hover)}
+  .name-row code{font-family:"SF Mono",ui-monospace,Menlo,monospace;color:var(--accent-text);font-weight:600}
+
   .toast{
     position:fixed;bottom:50px;left:50%;transform:translateX(-50%) translateY(12px);z-index:70;
     background:var(--ink);color:var(--canvas);font-size:12.5px;font-weight:500;padding:9px 18px;
@@ -340,6 +391,8 @@
     <button class="tool" data-align="left" title="Align left"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></svg></button>
     <button class="tool" data-align="center" title="Align center"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M5 18h14"/></svg></button>
     <button class="tool" data-align="right" title="Align right"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M6 18h14"/></svg></button>
+    <button class="tool" data-style="wrap" title="Wrap text"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h13a3 3 0 010 6h-4m0 0l2.2-2.2M13 18l2.2 2.2M4 18h5"/></svg></button>
+    <button class="tool" id="mergeBtn" title="Merge or unmerge selected cells"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 12h8M8 12l2.5-2.5M8 12l2.5 2.5M16 12l-2.5-2.5M16 12l-2.5 2.5"/></svg></button>
     <div class="tool-sep"></div>
     <select class="tool-select" id="fmtSel" title="Number format" style="width:108px">
       <option value="general">Automatic</option>
@@ -360,8 +413,12 @@
     <button class="tool" id="freezeBtn" title="Freeze panes"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg><span style="font-size:12px">Freeze</span></button>
     <div class="tool-sep"></div>
     <button class="tool" id="cfBtn" title="Conditional formatting rules"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6M7 17h4"/></svg><span style="font-size:12px">Rules</span></button>
+    <button class="tool" id="dvBtn" title="Dropdown data validation"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10l4 4 4-4"/></svg><span style="font-size:12px">Validate</span></button>
+    <button class="tool" id="namesBtn" title="Named ranges"><svg viewBox="0 0 24 24"><path d="M4 7h10l6 5-6 5H4z"/><circle cx="8" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span style="font-size:12px">Names</span></button>
+    <button class="tool" id="pivotBtn" title="Create Pivot Table summary sheet"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18M13 15h4m0 0l-1.8-1.8M17 15l-1.8 1.8"/></svg><span style="font-size:12px">Pivot</span></button>
     <button class="tool" id="chartBtn" title="Insert SVG chart from selection"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="6" width="3" height="11" rx="1"/><rect x="16" y="9" width="3" height="8" rx="1"/></svg><span style="font-size:12px">Chart</span></button>
     <div class="tool-sep"></div>
+    <button class="tool" id="findBtn" title="Find &amp; replace (⌘F)"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.5-4.5"/></svg></button>
     <button class="tool" id="fxBtn" title="Insert function">ƒx</button>
     <button class="tool" id="clearBtn" title="Clear formatting"><svg viewBox="0 0 24 24"><path d="M6 5h12M9 5l-2.5 14M13 5l-1.2 6.6M4 20L20 4"/></svg></button>
   </div>
@@ -477,6 +534,80 @@
   <button class="menu-item" data-fn="IFERROR">IFERROR — value, fallback</button>
 </div>
 
+<div class="popover" id="dvMenu" style="min-width:245px;padding:10px">
+  <div class="menu-label" style="padding:0 0 6px">Data Validation (Dropdown List)</div>
+  <input class="pop-input" id="dvItemsInput" placeholder="e.g. Todo, Active, Done" spellcheck="false">
+  <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--graphite);cursor:pointer">
+    <input type="checkbox" id="dvRejectChk" style="accent-color:var(--raven-a)">
+    <span>Reject other values</span>
+  </label>
+  <div style="display:flex;justify-content:space-between;gap:6px;margin-top:10px">
+    <button class="mini-btn" id="dvClearBtn">Clear</button>
+    <button class="mini-btn go" id="dvSaveBtn">Apply</button>
+  </div>
+</div>
+
+<div class="popover" id="dvPickerPop" style="min-width:140px;max-height:220px;overflow-y:auto"></div>
+
+<div class="findbar" id="findbar" role="dialog" aria-label="Find and replace">
+  <div class="find-row">
+    <input class="find-input" id="findInput" placeholder="Find in sheet…" spellcheck="false">
+    <span id="findCount" style="font-size:11px;color:var(--mist);min-width:52px;text-align:right"></span>
+    <button class="mini-btn" id="findCloseBtn" title="Close (Esc)" style="padding:0 7px">✕</button>
+  </div>
+  <div class="find-row">
+    <input class="find-input" id="replaceInput" placeholder="Replace with…" spellcheck="false">
+  </div>
+  <div class="find-opts">
+    <label><input type="checkbox" id="findInFormulas" style="accent-color:var(--raven-a)"> Search formulas</label>
+    <label><input type="checkbox" id="findAllSheets" style="accent-color:var(--raven-a)"> All sheets</label>
+  </div>
+  <div style="display:flex;gap:5px;justify-content:flex-end">
+    <button class="mini-btn" id="findPrevBtn">Prev</button>
+    <button class="mini-btn go" id="findNextBtn">Next</button>
+    <button class="mini-btn" id="replaceOneBtn">Replace</button>
+    <button class="mini-btn" id="replaceAllBtn">Replace all</button>
+  </div>
+</div>
+
+<div class="modal-veil" id="namesVeil">
+  <div class="modal" role="dialog" aria-label="Named ranges">
+    <h3>Named Ranges</h3>
+    <div class="m-row"><label>Name</label><input type="text" id="nrNameInput" placeholder="e.g. Revenue" spellcheck="false"></div>
+    <div class="m-row"><label>Range</label><input type="text" id="nrRefInput" placeholder="e.g. 'Sheet 1'!B2:B20" spellcheck="false"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:6px">
+      <button class="mini-btn go" id="nrAddBtn">+ Save named range</button>
+    </div>
+    <div class="names-list" id="nrList"></div>
+    <div class="m-actions">
+      <button class="mini-btn" id="nrCloseBtn">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-veil" id="pivotVeil">
+  <div class="modal" role="dialog" aria-label="Create Pivot Table">
+    <h3>Create Pivot Summary</h3>
+    <div style="font-size:12px;color:var(--mist);margin-bottom:8px" id="pvSourceInfo">Source range: A1:D10</div>
+    <div class="m-row"><label>Row group</label><select id="pvRowSel"></select></div>
+    <div class="m-row"><label>Column group</label><select id="pvColSel"></select></div>
+    <div class="m-row"><label>Values field</label><select id="pvValSel"></select></div>
+    <div class="m-row"><label>Summarize by</label>
+      <select id="pvAggSel">
+        <option value="SUM" selected>SUM</option>
+        <option value="COUNT">COUNT</option>
+        <option value="AVERAGE">AVERAGE</option>
+        <option value="MIN">MIN</option>
+        <option value="MAX">MAX</option>
+      </select>
+    </div>
+    <div class="m-actions">
+      <button class="mini-btn" id="pvCancelBtn">Cancel</button>
+      <button class="mini-btn go" id="pvCreateBtn">Create Pivot Sheet</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -485,8 +616,9 @@
   const gridWrap = $('gridWrap');
 
   /* ───────── PWA & beforeunload guard ───────── */
-  if (typeof location!=='undefined' && location.protocol.startsWith('http') && typeof navigator!=='undefined' && 'serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if (typeof location!=='undefined' && location.protocol.startsWith('http')){
+    const ml = document.createElement('link'); ml.rel = 'manifest'; ml.href = 'manifest.webmanifest'; document.head?.appendChild(ml);
+    if (typeof navigator!=='undefined' && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }
   const memTag=document.getElementById('memTag');
   window.addEventListener('beforeunload', e=>{
@@ -497,15 +629,17 @@
   let saveHandle=null;
   const mkSheet = (name, rows=100, cols=26) => ({
     name, cells:{}, rows, cols, colW:{},
-    freeze:{r:0,c:0}, filterOn:false, filters:{}, hiddenRows:[], cf:[], charts:[]
+    freeze:{r:0,c:0}, filterOn:false, filters:{}, hiddenRows:[], cf:[], charts:[],
+    merges:[], validations:[]
   });
   const ensureSheetProps = s => {
     s.colW ||= {}; s.freeze ||= {r:0,c:0}; s.filters ||= {};
     s.hiddenRows ||= []; s.cf ||= []; s.charts ||= [];
+    s.merges ||= []; s.validations ||= [];
     if (typeof s.filterOn!=='boolean') s.filterOn=false;
     return s;
   };
-  const WB = { sheets:[mkSheet('Sheet 1')], active:0 };
+  const WB = { sheets:[mkSheet('Sheet 1')], active:0, names:{} };
   const sh = () => ensureSheetProps(WB.sheets[WB.active]);
   const key = (r,c) => r+','+c;
   const colName = c => { let s=''; c++; while(c){ c--; s=String.fromCharCode(65+c%26)+s; c=Math.floor(c/26);} return s; };
@@ -545,17 +679,79 @@
     }
   }
   function snapshot(){ memDirty();
-    undoStack.push(JSON.stringify({sheets:WB.sheets, active:WB.active}));
+    undoStack.push(JSON.stringify({sheets:WB.sheets, active:WB.active, names:WB.names||{}}));
     if (undoStack.length>80) undoStack.shift();
     redoStack.length=0;
   }
   function restore(stackFrom, stackTo){
     if (!stackFrom.length){ toast('Nothing to '+(stackFrom===undoStack?'undo':'redo')); return; }
-    stackTo.push(JSON.stringify({sheets:WB.sheets, active:WB.active}));
+    stackTo.push(JSON.stringify({sheets:WB.sheets, active:WB.active, names:WB.names||{}}));
     const s=JSON.parse(stackFrom.pop());
     WB.sheets=s.sheets.map(ensureSheetProps); WB.active=Math.min(s.active, s.sheets.length-1);
+    WB.names=s.names||{};
     memDirty();
     buildTabs(); buildGrid(); recalcAll(); paintSelection();
+  }
+
+  /* ───────── workbook named ranges ───────── */
+  function parseNamedRefString(refStr, fallbackSheetIdx = WB.active){
+    let s = String(refStr || '').trim().replace(/^=/, '');
+    if (!s) return null;
+    let targetSheetIdx = fallbackSheetIdx;
+    if (s.startsWith("'")){
+      const qm = /^'((?:[^']|'')+)'!\s*(.+)$/.exec(s);
+      if (!qm) return null;
+      targetSheetIdx = findSheetIdx(qm[1].replace(/''/g, "'"));
+      s = qm[2].trim();
+    } else if (s.includes('!')){
+      const bang = s.indexOf('!');
+      targetSheetIdx = findSheetIdx(s.slice(0, bang).trim());
+      s = s.slice(bang + 1).trim();
+    }
+    if (targetSheetIdx < 0 || targetSheetIdx >= WB.sheets.length) return '#REF!';
+    const rm = /^\$?([A-Za-z]{1,3})\$?(\d+)(?:\s*:\s*\$?([A-Za-z]{1,3})\$?(\d+))?$/.exec(s);
+    if (!rm) return null;
+    const c1 = colIdx(rm[1]), r1 = parseInt(rm[2], 10) - 1;
+    if (!rm[3]) return { range: false, sheetIdx: targetSheetIdx, r1, c1, r2: r1, c2: c1 };
+    const c2 = colIdx(rm[3]), r2 = parseInt(rm[4], 10) - 1;
+    return { range: true, sheetIdx: targetSheetIdx, r1: Math.min(r1, r2), r2: Math.max(r1, r2), c1: Math.min(c1, c2), c2: Math.max(c1, c2) };
+  }
+
+  function resolveNamedRange(ident, curSheetIdx = WB.active){
+    const map = WB.names || {};
+    const keyMatch = Object.keys(map).find(k => k.toUpperCase() === ident.toUpperCase());
+    if (!keyMatch) return undefined;
+    const parsed = parseNamedRefString(map[keyMatch], curSheetIdx);
+    if (!parsed) return '#NAME?';
+    if (parsed === '#REF!') return '#REF!';
+    if (!parsed.range) return valAt(parsed.r1, parsed.c1, parsed.sheetIdx);
+    return parsed;
+  }
+
+  function defineNamedRange(name, refExpr){
+    const nm = String(name || '').trim();
+    const rf = String(refExpr || '').trim().replace(/^=/, '');
+    if (!/^[A-Za-z_][A-Za-z0-9_.]*$/.test(nm)) return { ok: false, error: 'Name must start with a letter or underscore' };
+    if (/^(TRUE|FALSE)$/i.test(nm) || /^[A-Za-z]{1,3}\d+$/.test(nm)) return { ok: false, error: 'Name cannot look like a cell address or boolean' };
+    const parsed = parseNamedRefString(rf, WB.active);
+    if (!parsed || parsed === '#REF!') return { ok: false, error: 'Invalid range reference (e.g. Sheet 1!B2:B20)' };
+    snapshot();
+    WB.names ||= {};
+    // Remove case-variant duplicate if redefining
+    Object.keys(WB.names).forEach(k => { if (k.toUpperCase() === nm.toUpperCase() && k !== nm) delete WB.names[k]; });
+    WB.names[nm] = rf.includes('!') ? rf : (formatSheetPrefix(sh().name) + rf);
+    recalcAll();
+    return { ok: true, name: nm, ref: WB.names[nm] };
+  }
+
+  function deleteNamedRange(name){
+    if (!WB.names) return false;
+    const keyMatch = Object.keys(WB.names).find(k => k.toUpperCase() === String(name || '').toUpperCase());
+    if (!keyMatch) return false;
+    snapshot();
+    delete WB.names[keyMatch];
+    recalcAll();
+    return true;
   }
 
   /* ───────── relative / absolute formula shifting ───────── */
@@ -828,13 +1024,15 @@
       if (cellMatch && colIdx(cellMatch[1].toUpperCase())<16384){
         return parseCellOrRange(curSheetIdx);
       }
-      // boolean literals
-      const idMatch=/^[A-Za-z_][A-Za-z0-9_]*/.exec(src.slice(i));
+      // boolean literals & workbook named ranges
+      const idMatch=/^[A-Za-z_][A-Za-z0-9_.]*/.exec(src.slice(i));
       if (idMatch){
         i+=idMatch[0].length;
         const up=idMatch[0].toUpperCase();
         if (up==='TRUE') return true;
         if (up==='FALSE') return false;
+        const nrVal=resolveNamedRange(idMatch[0], curSheetIdx);
+        if (nrVal!==undefined) return nrVal;
         throw '#NAME?';
       }
       throw 'parse';
@@ -1165,6 +1363,25 @@
     return rec;
   }
 
+  function mergeInfoAt(s, r, c){
+    if (!s.merges || !s.merges.length) return null;
+    for (const m of s.merges){
+      if (r >= m.r1 && r <= m.r2 && c >= m.c1 && c <= m.c2){
+        return (r === m.r1 && c === m.c1) ? { role: 'master', m } : { role: 'sub', m };
+      }
+    }
+    return null;
+  }
+
+  function getValidationAt(s, r, c){
+    if (!s.validations || !s.validations.length) return null;
+    for (let i = s.validations.length - 1; i >= 0; i--){
+      const v = s.validations[i];
+      if (r >= v.r1 && r <= v.r2 && c >= v.c1 && c <= v.c2) return v;
+    }
+    return null;
+  }
+
   function paintSingleRow(s, r, rec){
     const n = norm();
     const rowInSel = r >= n.r1 && r <= n.r2;
@@ -1172,6 +1389,20 @@
     const showFilterBtns = s.filterOn && r === 0;
     for (let c = 0; c < s.cols; c++){
       const td = rec.tds[c];
+      const mi = mergeInfoAt(s, r, c);
+      if (mi && mi.role === 'sub'){
+        td.style.display = 'none';
+        td.colSpan = 1; td.rowSpan = 1;
+        continue;
+      }
+      td.style.display = '';
+      if (mi && mi.role === 'master'){
+        td.colSpan = mi.m.c2 - mi.m.c1 + 1;
+        td.rowSpan = mi.m.r2 - mi.m.r1 + 1;
+      } else {
+        if (td.colSpan !== 1) td.colSpan = 1;
+        if (td.rowSpan !== 1) td.rowSpan = 1;
+      }
       const d = display(r, c);
       td.textContent = d.text;
       if (showFilterBtns){
@@ -1185,10 +1416,23 @@
         fb.addEventListener('click', ev => { ev.stopPropagation(); openFilterMenu(c, fb); });
         td.appendChild(fb);
       }
+      const dv = !showFilterBtns ? getValidationAt(s, r, c) : null;
+      td.classList.toggle('has-dv', !!dv);
+      if (dv && dv.items?.length){
+        const db = document.createElement('button');
+        db.type = 'button';
+        db.className = 'cell-dv-btn';
+        db.textContent = '▾';
+        db.title = 'Choose from list';
+        db.addEventListener('pointerdown', ev => ev.stopPropagation());
+        db.addEventListener('click', ev => { ev.stopPropagation(); openDvPicker(r, c, dv, db); });
+        td.appendChild(db);
+      }
       td.classList.toggle('num', d.numeric);
       td.classList.toggle('err', d.err);
       const st = s.cells[key(r, c)]?.s;
       const cfHit = evalCondFormat(s, r, c, valAt(r, c), d.text);
+      td.classList.toggle('wrap', !!st?.wrap);
       td.style.fontFamily = st?.ff ? `'${st.ff}',sans-serif` : '';
       td.style.fontWeight = st?.b ? '600' : '';
       td.style.fontStyle = st?.i ? 'italic' : '';
@@ -1544,12 +1788,20 @@
   let dragging=false;
   function bindGridEvents(tbl){
     tbl.addEventListener('pointerdown', e=>{
-      if (e.target.closest('.cell-filter-btn')) return;
+      if (e.target.closest('.cell-filter-btn, .cell-dv-btn')) return;
       const td=e.target.closest('td[data-r]'); if (!td) return;
       commitEditor();
       const r=+td.dataset.r, c=+td.dataset.c;
-      if (e.shiftKey){ Sel.r2=r; Sel.c2=c; Sel.r1=Sel.anchorR; Sel.c1=Sel.anchorC; }
-      else { Sel.r1=Sel.r2=Sel.anchorR=r; Sel.c1=Sel.c2=Sel.anchorC=c; dragging=true; }
+      const mi=mergeInfoAt(sh(), r, c);
+      if (e.shiftKey){
+        Sel.r2=mi?mi.m.r2:r; Sel.c2=mi?mi.m.c2:c; Sel.r1=Sel.anchorR; Sel.c1=Sel.anchorC;
+      } else if (mi){
+        Sel.anchorR=mi.m.r1; Sel.anchorC=mi.m.c1;
+        Sel.r1=mi.m.r1; Sel.c1=mi.m.c1; Sel.r2=mi.m.r2; Sel.c2=mi.m.c2;
+        dragging=true;
+      } else {
+        Sel.r1=Sel.r2=Sel.anchorR=r; Sel.c1=Sel.c2=Sel.anchorC=c; dragging=true;
+      }
       paintSelection();
     });
     tbl.addEventListener('pointerover', e=>{
@@ -1561,7 +1813,7 @@
     });
     document.addEventListener('pointerup',()=>dragging=false);
     tbl.addEventListener('dblclick', e=>{
-      if (e.target.closest('.cell-filter-btn')) return;
+      if (e.target.closest('.cell-filter-btn, .cell-dv-btn')) return;
       const td=e.target.closest('td[data-r]'); if (!td) return;
       openEditor(+td.dataset.r, +td.dataset.c);
     });
@@ -1634,14 +1886,26 @@
     positionFillHandle();
   }
   function setCell(r,c,v){
+    const s=sh();
+    const strV = v == null ? '' : String(v);
+    if (strV !== '' && !strV.startsWith('=')){
+      const dv = getValidationAt(s, r, c);
+      if (dv && dv.reject && Array.isArray(dv.items) && dv.items.length){
+        const ok = dv.items.some(it => it.toLowerCase() === strV.trim().toLowerCase());
+        if (!ok){
+          toast('Invalid value · choose from: ' + dv.items.join(', '));
+          return false;
+        }
+      }
+    }
     snapshot();
     const k=key(r,c);
-    const s=sh();
     if (r >= s.rows) { s.rows = Math.min(MAX_ROWS, r + 20); computeVisibleRows(s); }
     if (c >= s.cols) { s.cols = Math.min(MAX_COLS, c + 4); buildGrid(); }
-    if (v===''){ if (s.cells[k]){ if (s.cells[k].s) s.cells[k].v=''; else delete s.cells[k]; } }
-    else { (s.cells[k] ||= {}).v = v; }
+    if (strV===''){ if (s.cells[k]){ if (s.cells[k].s) s.cells[k].v=''; else delete s.cells[k]; } }
+    else { (s.cells[k] ||= {}).v = strV; }
     recalcAll();
+    return true;
   }
 
   /* formula bar */
@@ -1687,6 +1951,7 @@
       if (k==='x'){ e.preventDefault(); copySel(); clearSel(false); return; }
       if (k==='v'){ e.preventDefault(); pasteClip(); return; }
       if (k==='a'){ e.preventDefault(); selectAll(0,0,sh().rows-1,sh().cols-1); return; }
+      if (k==='f'){ e.preventDefault(); toggleFindBar(true); return; }
       if (k==='o'){ e.preventDefault(); openWorkbookDialog(); return; }
       if (k==='s'){ e.preventDefault(); saveWorkbook(e.shiftKey); return; }
       return;
@@ -1835,11 +2100,59 @@
   document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>toggleStyle(b.dataset.style));
   $('fontSel').onchange=e=>{ const f=e.target.value; eachSel(st=>{ if(f) st.ff=f; else delete st.ff; }); };
   document.querySelectorAll('[data-align]').forEach(b=>b.onclick=()=>eachSel(st=>st.align=b.dataset.align));
+  function toggleMergeSelection(){
+    const s = sh(), n = norm();
+    s.merges ||= [];
+    const overlaps = (m) => !(m.r2 < n.r1 || m.r1 > n.r2 || m.c2 < n.c1 || m.c1 > n.c2);
+    const existing = s.merges.filter(overlaps);
+    if (existing.length){
+      snapshot();
+      s.merges = s.merges.filter(m => !overlaps(m));
+      paintValues(); paintSelection();
+      toast('Unmerged cells');
+      return { merged: false };
+    }
+    if (n.r1 === n.r2 && n.c1 === n.c2){
+      toast('Select 2 or more cells to merge');
+      return { merged: false };
+    }
+    snapshot();
+    let keepVal = '', keepStyle = null;
+    for (let r = n.r1; r <= n.r2; r++){
+      for (let c = n.c1; c <= n.c2; c++){
+        const cell = s.cells[key(r, c)];
+        if (cell){
+          if (keepVal === '' && cell.v !== '' && cell.v != null) keepVal = cell.v;
+          if (!keepStyle && cell.s) keepStyle = JSON.parse(JSON.stringify(cell.s));
+          if (!(r === n.r1 && c === n.c1)){
+            if (cell.s) cell.v = '';
+            else delete s.cells[key(r, c)];
+          }
+        }
+      }
+    }
+    if (keepVal !== '' || keepStyle){
+      s.cells[key(n.r1, n.c1)] = { v: keepVal };
+      if (keepStyle) s.cells[key(n.r1, n.c1)].s = keepStyle;
+    }
+    s.merges.push({ r1: n.r1, c1: n.c1, r2: n.r2, c2: n.c2 });
+    Sel.anchorR = n.r1; Sel.anchorC = n.c1;
+    recalcAll(); paintValues(); paintSelection();
+    toast('Merged ' + ((n.r2 - n.r1 + 1) * (n.c2 - n.c1 + 1)) + ' cells');
+    return { merged: true, range: { ...n } };
+  }
+  $('mergeBtn') && ($('mergeBtn').onclick = () => toggleMergeSelection());
+
   function syncToolStates(){
-    const st=sh().cells[key(Sel.anchorR,Sel.anchorC)]?.s||{};
+    const s=sh();
+    const st=s.cells[key(Sel.anchorR,Sel.anchorC)]?.s||{};
     document.querySelectorAll('[data-style]').forEach(b=>b.classList.toggle('active',!!st[b.dataset.style]));
     document.querySelectorAll('[data-align]').forEach(b=>b.classList.toggle('active',st.align===b.dataset.align));
     if ($('fontSel')) $('fontSel').value=st.ff||'';
+    const n=norm();
+    const isMerged=!!(s.merges && s.merges.some(m=>!(m.r2<n.r1||m.r1>n.r2||m.c2<n.c1||m.c1>n.c2)));
+    $('mergeBtn')?.classList.toggle('active', isMerged);
+    $('dvBtn')?.classList.toggle('active', !!getValidationAt(s, Sel.anchorR, Sel.anchorC));
   }
   const wireColor=(btn,inp,sw,prop)=>{
     $(btn).onclick=()=>$(inp).click();
@@ -2132,6 +2445,402 @@
     toast('Formatting rule applied');
   };
 
+  /* ───────── data validation, named ranges, find & replace, pivot tables ───────── */
+  function setDataValidation(rng, itemsInput, reject = false){
+    const items = (Array.isArray(itemsInput) ? itemsInput : String(itemsInput || '').split(','))
+      .map(x => String(x).trim()).filter(Boolean);
+    if (!items.length) return false;
+    snapshot();
+    const s = sh();
+    s.validations ||= [];
+    s.validations = s.validations.filter(v => !(v.r1 === rng.r1 && v.c1 === rng.c1 && v.r2 === rng.r2 && v.c2 === rng.c2));
+    s.validations.push({ r1: rng.r1, c1: rng.c1, r2: rng.r2, c2: rng.c2, items, reject: !!reject });
+    paintValues(); syncToolStates();
+    return true;
+  }
+
+  function clearDataValidation(rng){
+    const s = sh();
+    if (!s.validations?.length) return 0;
+    const overlaps = v => !(v.r2 < rng.r1 || v.r1 > rng.r2 || v.c2 < rng.c1 || v.c1 > rng.c2);
+    const before = s.validations.length;
+    const remaining = s.validations.filter(v => !overlaps(v));
+    if (remaining.length === before) return 0;
+    snapshot();
+    s.validations = remaining;
+    paintValues(); syncToolStates();
+    return before - remaining.length;
+  }
+
+  function openDvPicker(r, c, dv, anchorEl){
+    const pop = $('dvPickerPop');
+    if (!pop) return;
+    pop.innerHTML = '';
+    dv.items.forEach(item => {
+      const b = document.createElement('button');
+      b.className = 'menu-item';
+      b.textContent = item;
+      b.onclick = () => {
+        closePop();
+        selectAll(r, c, r, c);
+        setCell(r, c, item);
+        paintSelection();
+      };
+      pop.appendChild(b);
+    });
+    showPop(pop, anchorEl);
+  }
+
+  $('dvBtn') && ($('dvBtn').onclick = e => {
+    e.stopPropagation();
+    const cur = getValidationAt(sh(), Sel.anchorR, Sel.anchorC);
+    $('dvItemsInput').value = cur ? cur.items.join(', ') : '';
+    $('dvRejectChk').checked = !!cur?.reject;
+    showPop($('dvMenu'), $('dvBtn'));
+    setTimeout(() => $('dvItemsInput')?.focus(), 30);
+  });
+  $('dvSaveBtn') && ($('dvSaveBtn').onclick = () => {
+    const ok = setDataValidation(norm(), $('dvItemsInput').value, $('dvRejectChk').checked);
+    if (!ok) { toast('Enter comma-separated options, e.g. Todo, Active, Done'); return; }
+    closePop();
+    toast('Dropdown validation applied');
+  });
+  $('dvClearBtn') && ($('dvClearBtn').onclick = () => {
+    const removed = clearDataValidation(norm());
+    closePop();
+    toast(removed ? 'Cleared validation' : 'No validation on selected cells');
+  });
+
+  // Named Ranges Modal
+  function renderNamedRangesList(){
+    const list = $('nrList');
+    if (!list) return;
+    list.innerHTML = '';
+    const entries = Object.entries(WB.names || {});
+    if (!entries.length){
+      list.innerHTML = '<div style="padding:10px;font-size:12px;color:var(--mist);text-align:center">No named ranges yet. Select cells and add a name like Revenue to use =SUM(Revenue).</div>';
+      return;
+    }
+    entries.forEach(([nm, rf]) => {
+      const row = document.createElement('div');
+      row.className = 'name-row';
+      const left = document.createElement('span');
+      const cd = document.createElement('code'); cd.textContent = nm;
+      const eq = document.createElement('span'); eq.style.color = 'var(--mist)'; eq.textContent = '  ' + rf;
+      left.append(cd, eq);
+      const del = document.createElement('button');
+      del.className = 'mini-btn'; del.style.height = '22px'; del.style.padding = '0 7px'; del.textContent = 'Delete';
+      del.onclick = () => { deleteNamedRange(nm); renderNamedRangesList(); };
+      row.append(left, del);
+      list.appendChild(row);
+    });
+  }
+  $('namesBtn') && ($('namesBtn').onclick = () => {
+    const n = norm();
+    const a = colName(n.c1) + (n.r1 + 1), b = colName(n.c2) + (n.r2 + 1);
+    $('nrNameInput').value = '';
+    $('nrRefInput').value = formatSheetPrefix(sh().name) + (a === b ? a : a + ':' + b);
+    renderNamedRangesList();
+    $('namesVeil').classList.add('open');
+    setTimeout(() => $('nrNameInput')?.focus(), 40);
+  });
+  $('nrAddBtn') && ($('nrAddBtn').onclick = () => {
+    const res = defineNamedRange($('nrNameInput').value, $('nrRefInput').value);
+    if (!res.ok) { toast(res.error); return; }
+    $('nrNameInput').value = '';
+    renderNamedRangesList();
+    toast('Saved named range ' + res.name);
+  });
+  $('nrCloseBtn') && ($('nrCloseBtn').onclick = () => $('namesVeil').classList.remove('open'));
+  $('namesVeil')?.addEventListener('mousedown', e => { if (e.target === $('namesVeil')) $('nrCloseBtn').click(); });
+
+  // Find & Replace (Cmd/Ctrl+F)
+  let findMatches = [], findIdx = -1;
+  function findInWorkbook(query, opts = {}){
+    const q = String(query || '').toLowerCase();
+    if (!q) return [];
+    const inFormulas = !!opts.inFormulas;
+    const allSheets = !!opts.allSheets;
+    const sIndices = allSheets ? WB.sheets.map((_, i) => i) : [WB.active];
+    const hits = [];
+    for (const sIdx of sIndices){
+      const sheet = WB.sheets[sIdx];
+      const coords = Object.keys(sheet.cells).map(k => {
+        const comma = k.indexOf(',');
+        return [+k.slice(0, comma), +k.slice(comma + 1), k];
+      }).sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+      for (const [r, c, k] of coords){
+        const raw = String(sheet.cells[k]?.v ?? '');
+        if (!raw) continue;
+        const hay = inFormulas ? raw : display(r, c, sIdx).text;
+        if (String(hay).toLowerCase().includes(q)){
+          hits.push({ sheetIdx: sIdx, r, c });
+        }
+      }
+    }
+    return hits;
+  }
+
+  function focusFindHit(hit){
+    if (!hit) return;
+    if (hit.sheetIdx !== WB.active){
+      WB.active = hit.sheetIdx;
+      buildTabs(); buildGrid(); recalcAll();
+    }
+    selectAll(hit.r, hit.c, hit.r, hit.c);
+    ensureCellMounted(hit.r, hit.c);
+    paintSelection();
+  }
+
+  function runSheetFind(){
+    const q = $('findInput').value;
+    findMatches = findInWorkbook(q, {
+      inFormulas: $('findInFormulas')?.checked,
+      allSheets: $('findAllSheets')?.checked
+    });
+    if (!q){ $('findCount').textContent = ''; findIdx = -1; return findMatches; }
+    if (!findMatches.length){ $('findCount').textContent = '0 found'; findIdx = -1; return findMatches; }
+    findIdx = 0;
+    $('findCount').textContent = `1 of ${findMatches.length}`;
+    focusFindHit(findMatches[0]);
+    return findMatches;
+  }
+
+  function stepSheetFind(dir){
+    if (!findMatches.length) { runSheetFind(); return; }
+    findIdx = (findIdx + dir + findMatches.length) % findMatches.length;
+    $('findCount').textContent = `${findIdx + 1} of ${findMatches.length}`;
+    focusFindHit(findMatches[findIdx]);
+  }
+
+  function replaceStringCI(source, needle, replacement){
+    if (!needle) return source;
+    const escRe = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return String(source).replace(new RegExp(escRe, 'gi'), () => replacement);
+  }
+
+  function replaceAllInWorkbook(query, replacement, opts = {}){
+    const hits = findInWorkbook(query, opts);
+    if (!hits.length) return 0;
+    const inFormulas = !!opts.inFormulas;
+    snapshot();
+    let changed = 0;
+    for (const h of hits){
+      const sheet = WB.sheets[h.sheetIdx];
+      const cell = sheet.cells[key(h.r, h.c)];
+      if (!cell) continue;
+      const raw = String(cell.v ?? '');
+      if (!inFormulas && raw.startsWith('=')) continue;
+      const next = replaceStringCI(raw, query, replacement);
+      if (next !== raw){ cell.v = next; changed++; }
+    }
+    recalcAll(); paintValues(); paintSelection();
+    return changed;
+  }
+
+  function toggleFindBar(open){
+    const bar = $('findbar');
+    if (!bar) return;
+    const show = open !== undefined ? open : !bar.classList.contains('open');
+    bar.classList.toggle('open', show);
+    if (show){ $('findInput').focus(); $('findInput').select(); if ($('findInput').value) runSheetFind(); }
+  }
+  $('findBtn') && ($('findBtn').onclick = () => toggleFindBar(true));
+  $('findCloseBtn') && ($('findCloseBtn').onclick = () => toggleFindBar(false));
+  $('findInput')?.addEventListener('input', runSheetFind);
+  $('findInFormulas')?.addEventListener('change', runSheetFind);
+  $('findAllSheets')?.addEventListener('change', runSheetFind);
+  $('findInput')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); stepSheetFind(e.shiftKey ? -1 : 1); }
+    if (e.key === 'Escape') { e.preventDefault(); toggleFindBar(false); }
+  });
+  $('replaceInput')?.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); toggleFindBar(false); }
+  });
+  $('findNextBtn') && ($('findNextBtn').onclick = () => stepSheetFind(1));
+  $('findPrevBtn') && ($('findPrevBtn').onclick = () => stepSheetFind(-1));
+  $('replaceOneBtn') && ($('replaceOneBtn').onclick = () => {
+    const q = $('findInput').value;
+    if (!q) return;
+    if (!findMatches.length) runSheetFind();
+    const cur = findMatches[findIdx];
+    if (!cur) return;
+    const sheet = WB.sheets[cur.sheetIdx];
+    const cell = sheet.cells[key(cur.r, cur.c)];
+    if (cell){
+      const raw = String(cell.v ?? '');
+      if (raw.startsWith('=') && !$('findInFormulas')?.checked){
+        toast('Check "Search formulas" to replace inside formulas');
+        return;
+      }
+      snapshot();
+      cell.v = replaceStringCI(raw, q, $('replaceInput').value);
+      recalcAll(); paintValues();
+    }
+    runSheetFind();
+  });
+  $('replaceAllBtn') && ($('replaceAllBtn').onclick = () => {
+    const q = $('findInput').value;
+    if (!q) return;
+    const cnt = replaceAllInWorkbook(q, $('replaceInput').value, {
+      inFormulas: $('findInFormulas')?.checked,
+      allSheets: $('findAllSheets')?.checked
+    });
+    runSheetFind();
+    toast(`Replaced ${cnt} cell${cnt === 1 ? '' : 's'}`);
+  });
+
+  // Pivot Table Summary Builder
+  function detectPivotSourceRange(sIdx = WB.active){
+    const n = norm();
+    if (n.r2 > n.r1 && n.c2 > n.c1) return { ...n };
+    const s = WB.sheets[sIdx];
+    let minR = Infinity, minC = Infinity, maxR = -1, maxC = -1;
+    for (const k in s.cells){
+      const cell = s.cells[k];
+      if (!cell || cell.v === '' || cell.v == null) continue;
+      const comma = k.indexOf(',');
+      const r = +k.slice(0, comma), c = +k.slice(comma + 1);
+      if (r < minR) minR = r; if (r > maxR) maxR = r;
+      if (c < minC) minC = c; if (c > maxC) maxC = c;
+    }
+    if (maxR <= minR || maxC < minC) return null;
+    return { r1: minR, c1: minC, r2: maxR, c2: maxC };
+  }
+
+  function buildPivotSheet(opts){
+    const sIdx = opts.sourceSheetIdx ?? WB.active;
+    const rng = opts.range || detectPivotSourceRange(sIdx);
+    if (!rng || rng.r2 <= rng.r1) return null;
+    const rowCol = rng.c1 + (opts.rowColOffset ?? 0);
+    const colCol = (opts.colColOffset != null && opts.colColOffset >= 0) ? (rng.c1 + opts.colColOffset) : -1;
+    const valCol = rng.c1 + (opts.valColOffset ?? Math.min(1, rng.c2 - rng.c1));
+    const agg = (opts.agg || 'SUM').toUpperCase();
+
+    const rowKeys = [], colKeys = [];
+    const rowSet = new Set(), colSet = new Set();
+    const buckets = new Map(); // `${rk}\x00${ck}` -> [values]
+
+    for (let r = rng.r1 + 1; r <= rng.r2; r++){
+      const rk = display(r, rowCol, sIdx).text.trim();
+      const ck = colCol >= 0 ? (display(r, colCol, sIdx).text.trim() || '(Blank)') : 'Total';
+      const rawV = valAt(r, valCol, sIdx);
+      if (!rk && (rawV === '' || rawV == null)) continue;
+      const rLabel = rk || '(Blank)';
+      if (!rowSet.has(rLabel)) { rowSet.add(rLabel); rowKeys.push(rLabel); }
+      if (!colSet.has(ck)) { colSet.add(ck); colKeys.push(ck); }
+      const bk = rLabel + '\x00' + ck;
+      let arr = buckets.get(bk);
+      if (!arr) { arr = []; buckets.set(bk, arr); }
+      arr.push(rawV);
+    }
+    if (!rowKeys.length) return null;
+    if (!colKeys.length) colKeys.push('Total');
+
+    const summarize = (arr) => {
+      if (!arr || !arr.length) return 0;
+      if (agg === 'COUNT') return arr.filter(v => v !== '' && v != null).length;
+      const ns = arr.filter(v => typeof v === 'number' && !isNaN(v));
+      if (!ns.length) return 0;
+      if (agg === 'SUM') return ns.reduce((a, b) => a + b, 0);
+      if (agg === 'AVERAGE') return Math.round((ns.reduce((a, b) => a + b, 0) / ns.length) * 1e6) / 1e6;
+      if (agg === 'MIN') return Math.min(...ns);
+      if (agg === 'MAX') return Math.max(...ns);
+      return ns.reduce((a, b) => a + b, 0);
+    };
+
+    snapshot();
+    let pNum = 1;
+    let tabName = opts.targetName || ('Pivot ' + pNum);
+    while (WB.sheets.some(x => x.name.toLowerCase() === tabName.toLowerCase())) {
+      pNum++; tabName = 'Pivot ' + pNum;
+    }
+    const ps = mkSheet(tabName, Math.max(60, rowKeys.length + 15), Math.max(16, colKeys.length + 8));
+    ps.freeze = { r: 1, c: 1 };
+    const rowHdr = display(rng.r1, rowCol, sIdx).text || colName(rowCol);
+    const valHdr = display(rng.r1, valCol, sIdx).text || colName(valCol);
+
+    const put = (r, c, v, st) => { ps.cells[key(r, c)] = { v: String(v) }; if (st) ps.cells[key(r, c)].s = st; };
+    put(0, 0, `${rowHdr} (${agg} of ${valHdr})`, { b: true, fill: '#efeaff', color: '#5b4bdb' });
+    ps.colW[0] = 170;
+
+    const multiCols = colCol >= 0 && colKeys.length > 0;
+    colKeys.forEach((ck, ci) => {
+      put(0, ci + 1, multiCols ? ck : `${agg} of ${valHdr}`, { b: true, fill: '#efeaff', color: '#5b4bdb', align: 'right' });
+      ps.colW[ci + 1] = 120;
+    });
+    if (multiCols){
+      put(0, colKeys.length + 1, 'Row Total', { b: true, fill: '#efeaff', color: '#5b4bdb', align: 'right' });
+      ps.colW[colKeys.length + 1] = 124;
+    }
+
+    const allVals = [];
+    const colBuckets = colKeys.map(() => []);
+    rowKeys.forEach((rk, ri) => {
+      const r = ri + 1;
+      put(r, 0, rk, { b: false });
+      const rowBucket = [];
+      colKeys.forEach((ck, ci) => {
+        const vals = buckets.get(rk + '\x00' + ck) || [];
+        vals.forEach(v => { rowBucket.push(v); colBuckets[ci].push(v); allVals.push(v); });
+        put(r, ci + 1, summarize(vals), { fmt: agg === 'COUNT' ? 'general' : 'comma' });
+      });
+      if (multiCols){
+        put(r, colKeys.length + 1, summarize(rowBucket), { b: true, fmt: agg === 'COUNT' ? 'general' : 'comma' });
+      }
+    });
+
+    const totRow = rowKeys.length + 1;
+    put(totRow, 0, 'Grand Total', { b: true, fill: '#f4f4f8' });
+    colKeys.forEach((_, ci) => {
+      put(totRow, ci + 1, summarize(colBuckets[ci]), { b: true, fill: '#f4f4f8', fmt: agg === 'COUNT' ? 'general' : 'comma' });
+    });
+    if (multiCols){
+      put(totRow, colKeys.length + 1, summarize(allVals), { b: true, fill: '#efeaff', color: '#5b4bdb', fmt: agg === 'COUNT' ? 'general' : 'comma' });
+    }
+
+    WB.sheets.push(ps);
+    WB.active = WB.sheets.length - 1;
+    buildTabs(); buildGrid(); recalcAll(); selectAll(0, 0, 0, 0);
+    return ps;
+  }
+
+  let pendingPivotRange = null;
+  $('pivotBtn') && ($('pivotBtn').onclick = () => {
+    const rng = detectPivotSourceRange(WB.active);
+    if (!rng || rng.c2 < rng.c1){
+      toast('Select a table range with headers + data rows first');
+      return;
+    }
+    pendingPivotRange = rng;
+    $('pvSourceInfo').textContent = `Source: ${sh().name}!${colName(rng.c1)}${rng.r1 + 1}:${colName(rng.c2)}${rng.r2 + 1}`;
+    const cols = [];
+    for (let c = rng.c1; c <= rng.c2; c++){
+      cols.push({ offset: c - rng.c1, label: display(rng.r1, c).text || ('Column ' + colName(c)) });
+    }
+    $('pvRowSel').innerHTML = cols.map((col, idx) => `<option value="${col.offset}"${idx === 0 ? ' selected' : ''}>${escSvg(col.label)}</option>`).join('');
+    $('pvColSel').innerHTML = `<option value="-1" selected>(None)</option>` + cols.map(col => `<option value="${col.offset}">${escSvg(col.label)}</option>`).join('');
+    const defValIdx = Math.max(0, cols.length - 1);
+    $('pvValSel').innerHTML = cols.map((col, idx) => `<option value="${col.offset}"${idx === defValIdx ? ' selected' : ''}>${escSvg(col.label)}</option>`).join('');
+    $('pivotVeil').classList.add('open');
+  });
+  $('pvCancelBtn') && ($('pvCancelBtn').onclick = () => $('pivotVeil').classList.remove('open'));
+  $('pivotVeil')?.addEventListener('mousedown', e => { if (e.target === $('pivotVeil')) $('pvCancelBtn').click(); });
+  $('pvCreateBtn') && ($('pvCreateBtn').onclick = () => {
+    if (!pendingPivotRange) return;
+    const ps = buildPivotSheet({
+      sourceSheetIdx: WB.active,
+      range: pendingPivotRange,
+      rowColOffset: parseInt($('pvRowSel').value, 10) || 0,
+      colColOffset: parseInt($('pvColSel').value, 10),
+      valColOffset: parseInt($('pvValSel').value, 10) || 0,
+      agg: $('pvAggSel').value || 'SUM'
+    });
+    $('pivotVeil').classList.remove('open');
+    if (ps) toast('Created ' + ps.name);
+    else toast('No data rows found in selected range');
+  });
+
   /* sort (by anchor column, full used range of rows) */
   function sortBy(dir){
     snapshot();
@@ -2181,6 +2890,17 @@
         });
       }
     });
+    if (WB.names){
+      for (const nk of Object.keys(WB.names)){
+        const shifted = shiftFormula('=' + WB.names[nk], ref => {
+          if (ref.sheet != null && ref.sheet.toLowerCase() === oldLo){
+            return { r: ref.r, c: ref.c, sheet: newName };
+          }
+          return { r: ref.r, c: ref.c };
+        });
+        WB.names[nk] = shifted.replace(/^=/, '');
+      }
+    }
   }
 
   function buildTabs(){
@@ -2396,6 +3116,54 @@
     return `<svg viewBox="0 0 ${W} ${H}">${grid}${legend}${marks}${xAxis}</svg>`;
   }
 
+  function standaloneChartSVG(ch){
+    const dark = document.body?.dataset?.theme === 'dark';
+    const raw = buildChartSVG(ch, extractChartData(ch.range));
+    const W = Math.max(220, (ch.w || 380) - 16), H = Math.max(140, (ch.h || 250) - 48);
+    const bg = dark ? '#1d1d24' : '#ffffff';
+    const resolved = raw
+      .replace(/<svg\s+viewBox=/, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" viewBox=`)
+      .replace(/<svg([^>]*)>/, `<svg$1><rect width="100%" height="100%" fill="${bg}"/>`)
+      .replace(/var\(--ink\)/g, dark ? '#f2f2f6' : '#0d0d12')
+      .replace(/var\(--graphite\)/g, dark ? '#c9c9d2' : '#3a3a44')
+      .replace(/var\(--mist\)/g, dark ? '#8b8b96' : '#86868f')
+      .replace(/var\(--paper\)/g, bg)
+      .replace(/var\(--hairline\)/g, dark ? 'rgba(255,255,255,0.12)' : 'rgba(13,13,18,0.1)');
+    return resolved;
+  }
+
+  function exportChartSVG(ch){
+    const svg = standaloneChartSVG(ch);
+    const fname = ((ch.title || 'chart').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-|-$/g, '') || 'chart') + '.svg';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+    a.download = fname; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Downloaded ' + fname);
+  }
+
+  function exportChartPNG(ch){
+    const svg = standaloneChartSVG(ch);
+    const W = Math.max(220, (ch.w || 380) - 16), H = Math.max(140, (ch.h || 250) - 48);
+    const fname = ((ch.title || 'chart').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-|-$/g, '') || 'chart') + '.png';
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+    const im = new Image();
+    im.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = W * 2; cv.height = H * 2;
+      const cctx = cv.getContext('2d');
+      cctx.scale(2, 2);
+      cctx.drawImage(im, 0, 0, W, H);
+      URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = fname; a.click();
+      toast('Downloaded ' + fname);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); toast('PNG export failed'); };
+    im.src = url;
+  }
+
   function renderCharts(){
     if (!chartLayerEl) return;
     const s = sh();
@@ -2433,6 +3201,14 @@
         b.onclick = e => { e.stopPropagation(); snapshot(); ch.type = tp; renderCharts(); };
         acts.appendChild(b);
       });
+      const svgBtn = document.createElement('button');
+      svgBtn.className = 'chart-btn'; svgBtn.textContent = 'SVG'; svgBtn.title = 'Download chart as SVG';
+      svgBtn.onclick = e => { e.stopPropagation(); exportChartSVG(ch); };
+      acts.appendChild(svgBtn);
+      const pngBtn = document.createElement('button');
+      pngBtn.className = 'chart-btn'; pngBtn.textContent = 'PNG'; pngBtn.title = 'Download chart as 2× PNG';
+      pngBtn.onclick = e => { e.stopPropagation(); exportChartPNG(ch); };
+      acts.appendChild(pngBtn);
       const del = document.createElement('button');
       del.className = 'chart-btn';
       del.textContent = '✕';
@@ -2567,9 +3343,22 @@
           if (v !== '') s.cells[key(pos.r, pos.c)] = { v };
         }
         (ws['!cols'] || []).forEach((cw, i) => { if (cw && cw.wpx && i < MAX_COLS) s.colW[i] = Math.max(40, Math.round(cw.wpx)); });
+        if (Array.isArray(ws['!merges'])){
+          s.merges = ws['!merges']
+            .filter(m => m && m.s && m.e && m.e.r < MAX_ROWS && m.e.c < MAX_COLS)
+            .map(m => ({ r1: m.s.r, c1: m.s.c, r2: m.e.r, c2: m.e.c }));
+        }
         WB.sheets.push(s);
       });
       if (!WB.sheets.length) WB.sheets = [mkSheet('Sheet 1')];
+      WB.names = {};
+      if (Array.isArray(wb.Workbook?.Names)){
+        wb.Workbook.Names.forEach(nObj => {
+          if (nObj?.Name && nObj?.Ref && !nObj.Sheet && !/^_xlnm\./i.test(nObj.Name)){
+            WB.names[nObj.Name] = String(nObj.Ref).replace(/^=/, '');
+          }
+        });
+      }
       WB.active = 0;
       saveHandle = handle;
       saveFormat = (ext === 'csv' || ext === 'tsv') ? 'csv' : 'xlsx';
@@ -2651,10 +3440,21 @@
           ws[addr]= typeof cv==='number'? {t:'n',v:cv} : {t:'s',v:String(raw)};
         }
       }
+      if (Array.isArray(s.merges) && s.merges.length){
+        ws['!merges'] = s.merges.map(m => {
+          maxR = Math.max(maxR, m.r2); maxC = Math.max(maxC, m.c2);
+          return { s: { r: m.r1, c: m.c1 }, e: { r: m.r2, c: m.c2 } };
+        });
+      }
       ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(maxR,0),c:Math.max(maxC,0)}});
       ws['!cols']=Array.from({length:maxC+1},(_,i)=>({wpx:s.colW[i]||96}));
       XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0,31));
     });
+    const nameEntries = Object.entries(WB.names || {});
+    if (nameEntries.length){
+      wb.Workbook ||= {};
+      wb.Workbook.Names = nameEntries.map(([Name, Ref]) => ({ Name, Ref }));
+    }
     return wb;
   }
 
@@ -2761,10 +3561,13 @@
   buildTabs(); buildGrid(); recalcAll(); selectAll(0,0,0,0);
 
   window.__sheetsTest = {
-    WB, Sel, sh, mkSheet, recalcAll, buildGrid, buildTabs, selectAll,
+    WB, Sel, sh, mkSheet, recalcAll, buildGrid, buildTabs, selectAll, setCell,
     valAt, display, shiftFormula, shiftFormulaOffset,
     insertRowAt, insertColAt, deleteRowsRange, deleteColsRange, renameSheetReferences,
     copySel, pasteInternalAt, autofillRange, recomputeFilters, evalCondFormat,
+    toggleMergeSelection, mergeInfoAt, setDataValidation, clearDataValidation, getValidationAt,
+    defineNamedRange, deleteNamedRange, findInWorkbook, replaceAllInWorkbook,
+    buildPivotSheet, standaloneChartSVG, buildXlsxWb,
     extractChartData, buildChartSVG, rowMap, syncVirtualRows
   };
 })();

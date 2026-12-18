@@ -260,6 +260,51 @@
   .outline .oi-empty{font-size:12px;color:#9a9aa6;padding:4px 10px;line-height:1.5}
   [data-theme="dark"] .outline{background:rgba(29,29,37,.7);border-color:rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.5)}
   @media(max-width:1120px){.outline{display:none!important}}
+  /* ---- table of contents, footnotes & margin comments ---- */
+  .page .toc-block{
+    margin:.9em 0 1.2em;padding:14px 18px;border-radius:10px;border:1px solid var(--hairline);
+    background:rgba(91,75,219,.04);user-select:none;
+  }
+  [data-theme="dark"] .page .toc-block{background:rgba(123,92,240,.09)}
+  .page .toc-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mist)}
+  .page .toc-acts{display:flex;gap:4px}
+  .page .toc-btn{border:1px solid var(--hairline);background:var(--paper);color:var(--graphite);border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;font-family:inherit}
+  .page .toc-btn:hover{color:var(--raven-a)}
+  .page .toc-item{display:block;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.6;padding:1px 0;cursor:pointer}
+  .page .toc-item:hover{color:var(--raven-a);text-decoration:underline}
+  .page .toc-item.lvl-1{font-weight:600}
+  .page .toc-item.lvl-2{padding-left:16px}
+  .page .toc-item.lvl-3{padding-left:32px;font-size:13px;color:var(--graphite)}
+  .page sup.fn-ref{font-size:11px;font-weight:600;line-height:0;margin:0 1px;user-select:none}
+  .page sup.fn-ref a{color:var(--raven-a);text-decoration:none;padding:0 2px;border-radius:4px;background:rgba(91,75,219,.09)}
+  .page sup.fn-ref a:hover{background:rgba(91,75,219,.2)}
+  .page .footnotes-sec{margin-top:2.4em;padding-top:.6em;border-top:1px solid var(--hairline);font-size:13.5px;color:var(--graphite)}
+  .page .footnotes-sec .fn-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mist);margin-bottom:6px;user-select:none}
+  .page .footnotes-sec ol.fn-list{margin:0;padding-left:22px}
+  .page .footnotes-sec ol.fn-list li{font-size:13.5px;line-height:1.48;margin:4px 0}
+  .page span.cmt-mark{background:rgba(255,196,0,.26);border-bottom:2px solid #f5a623;border-radius:2px;cursor:pointer;padding:0 1px}
+  .page span.cmt-mark.active{background:rgba(91,75,219,.22);border-bottom-color:var(--raven-a)}
+  .page span.cmt-mark.resolved{background:transparent;border-bottom:1px dotted var(--mist)}
+  .comments-rail{
+    position:fixed;right:14px;top:112px;bottom:62px;width:252px;z-index:40;overflow:auto;
+    background:var(--glass);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);
+    border:1px solid var(--hairline);border-radius:14px;box-shadow:var(--shadow-soft);
+    padding:12px 10px;display:none;flex-direction:column;gap:8px;
+  }
+  .comments-rail.show{display:flex}
+  .comments-rail h4{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mist);padding:2px 6px 4px;display:flex;align-items:center;justify-content:space-between}
+  .cmt-card{background:var(--paper);border:1px solid var(--hairline);border-radius:10px;padding:9px 10px;font-size:12.5px;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:border-color .15s}
+  .cmt-card.active{border-color:var(--raven-a);box-shadow:0 0 0 1px var(--raven-a)}
+  .cmt-card.resolved{opacity:.58}
+  .cmt-meta{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--mist)}
+  .cmt-meta b{color:var(--ink);font-weight:600}
+  .cmt-quote{font-size:11.5px;color:var(--mist);font-style:italic;border-left:2px solid var(--raven-a);padding-left:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmt-body{color:var(--ink);line-height:1.42;word-wrap:break-word}
+  .cmt-btns{display:flex;gap:6px;justify-content:flex-end;margin-top:2px}
+  .cmt-btns button{border:1px solid var(--hairline);background:transparent;color:var(--graphite);border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;font-family:inherit}
+  .cmt-btns button:hover{background:var(--btn-hover);color:var(--ink)}
+  @media(max-width:1180px){.comments-rail{width:228px}}
+  @media print{.page .toc-acts,.comments-rail{display:none!important}.page span.cmt-mark{background:none!important;border:none!important}}
   .statusbar{
     position:fixed;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;
     justify-content:space-between;padding:0 20px;z-index:40;
@@ -457,6 +502,9 @@
     <button class="tool" id="tableBtn" title="Insert table"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg></button>
     <button class="tool" id="hrBtn" title="Horizontal rule"><svg viewBox="0 0 24 24"><path d="M4 12h16" stroke-width="2.4"/></svg></button>
     <button class="tool" id="pbBtn" title="Insert page break"><svg viewBox="0 0 24 24"><path d="M4 4h16M4 20h16M4 12h3m3 0h4m3 0h3" stroke-dasharray="0"/></svg></button>
+    <button class="tool" id="tocBtn" title="Insert or refresh Table of Contents" style="font-size:11.5px;font-weight:600">TOC</button>
+    <button class="tool" id="fnBtn" title="Insert numbered footnote" style="font-size:11.5px;font-weight:600">AB<sup style="font-size:9px">1</sup></button>
+    <button class="tool" id="commentBtn" title="Add margin comment (⌥⌘M)"><svg viewBox="0 0 24 24"><path d="M21 14a2 2 0 01-2 2H8l-5 4V6a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M12 8v5M9.5 10.5h5"/></svg></button>
     <button class="tool" id="dateBtn" title="Insert date"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <div class="tool-sep"></div>
     <button class="tool" id="pageSetupBtn" title="Page setup — size &amp; margins"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5M9 13h6M9 17h6" stroke-dasharray="2 2"/></svg></button>
@@ -551,6 +599,11 @@
 <aside class="outline" id="outlinePanel" aria-label="Document outline">
   <h4>Outline</h4>
   <div id="outlineList"></div>
+</aside>
+
+<aside class="comments-rail" id="commentsPanel" aria-label="Margin comments">
+  <h4><span>Comments</span><button class="mini-btn" id="addCommentRailBtn" style="height:22px;padding:0 8px;font-size:11px">+ New</button></h4>
+  <div id="commentsList" style="display:flex;flex-direction:column;gap:8px"></div>
 </aside>
 
 <div class="popover" id="pageMenu" style="min-width:248px;padding:12px">
@@ -678,8 +731,9 @@
 
 <script>
 (() => {
-  if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if (location.protocol.startsWith('http')) {
+    const ml = document.createElement('link'); ml.rel = 'manifest'; ml.href = 'manifest.webmanifest'; document.head?.appendChild(ml);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }
   const $ = id => document.getElementById(id);
   const page = $('page'), workspace = $('workspace');
@@ -824,12 +878,315 @@
       outlineList.appendChild(b);
     });
   }
-  function refreshOutline(){ if(outlinePanel.classList.contains('show')){ clearTimeout(outlineTimer); outlineTimer=setTimeout(buildOutline,300); } }
+  function refreshOutline(){
+    if(outlinePanel.classList.contains('show')){ clearTimeout(outlineTimer); outlineTimer=setTimeout(buildOutline,300); }
+    if(page.querySelector('.toc-block')) { clearTimeout(tocTimer); tocTimer=setTimeout(()=>refreshExistingTOC(),350); }
+  }
   $('outlineBtn').onclick=()=>{
     outlinePanel.classList.toggle('show');
     $('outlineBtn').classList.toggle('active',outlinePanel.classList.contains('show'));
     if(outlinePanel.classList.contains('show')) buildOutline();
   };
+
+  /* ── auto-updating Table of Contents, numbered Footnotes & Margin Comments ── */
+  let tocTimer = null, fnSeq = 0, cmtSeq = 0, activeCommentId = null;
+  let COMMENTS = []; // [{ id, author, date, text, quote, resolved }]
+
+  function buildTocInnerHTML(){
+    const headings = [...page.querySelectorAll('h1,h2,h3')].filter(h => !h.closest('.toc-block') && (h.textContent || '').trim());
+    let listHtml = '';
+    if (!headings.length){
+      listHtml = '<div style="font-size:13px;color:var(--mist)">Add Title, Heading, or Subheading blocks to populate the table of contents.</div>';
+    } else {
+      headings.forEach((h, idx) => {
+        if (!h.id) h.id = 'sec-' + (idx + 1) + '-' + h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28);
+        const lvl = h.tagName === 'H1' ? 1 : h.tagName === 'H2' ? 2 : 3;
+        const label = (h.textContent || '').trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        listHtml += `<a class="toc-item lvl-${lvl}" href="#${h.id}" data-toc-target="${h.id}">${label}</a>`;
+      });
+    }
+    return `<div class="toc-hdr"><span>Table of Contents</span><span class="toc-acts"><button type="button" class="toc-btn" data-toc-act="refresh">Refresh</button><button type="button" class="toc-btn" data-toc-act="remove">Remove</button></span></div><div class="toc-list">${listHtml}</div>`;
+  }
+
+  function refreshExistingTOC(){
+    const existing = page.querySelector('.toc-block');
+    if (!existing) return false;
+    existing.innerHTML = buildTocInnerHTML();
+    return true;
+  }
+
+  function insertOrRefreshTOC(){
+    if (refreshExistingTOC()){
+      markDirty();
+      toast('Table of Contents refreshed');
+      return page.querySelector('.toc-block');
+    }
+    const block = document.createElement('div');
+    block.className = 'toc-block';
+    block.setAttribute('contenteditable', 'false');
+    block.setAttribute('data-toc', '1');
+    block.innerHTML = buildTocInnerHTML();
+    const firstHeading = page.querySelector('h1,h2,h3');
+    if (firstHeading && firstHeading.parentNode === page && firstHeading.nextSibling){
+      page.insertBefore(block, firstHeading.nextSibling);
+    } else if (page.firstChild){
+      page.insertBefore(block, page.firstChild);
+    } else {
+      page.appendChild(block);
+    }
+    markDirty(); updatePageGuides();
+    toast('Table of Contents inserted');
+    return block;
+  }
+  $('tocBtn').onclick = () => insertOrRefreshTOC();
+
+  function ensureFootnotesSection(){
+    let sec = page.querySelector('.footnotes-sec');
+    if (!sec){
+      sec = document.createElement('div');
+      sec.className = 'footnotes-sec';
+      sec.setAttribute('data-footnotes', '1');
+      sec.innerHTML = '<div class="fn-title" contenteditable="false">Footnotes</div><ol class="fn-list"></ol>';
+      page.appendChild(sec);
+    } else if (sec.nextSibling){
+      page.appendChild(sec);
+    }
+    return sec;
+  }
+
+  function renumberFootnotes(){
+    const refs = [...page.querySelectorAll('sup.fn-ref[data-fn]')];
+    const sec = page.querySelector('.footnotes-sec');
+    if (!refs.length){
+      if (sec) sec.remove();
+      return 0;
+    }
+    const ensured = ensureFootnotesSection();
+    const list = ensured.querySelector('ol.fn-list') || (() => { const ol=document.createElement('ol'); ol.className='fn-list'; ensured.appendChild(ol); return ol; })();
+    const existingItems = new Map();
+    [...list.querySelectorAll('li[data-fn]')].forEach(li => existingItems.set(li.getAttribute('data-fn'), li));
+    const orderedIds = [];
+    refs.forEach((sup, idx) => {
+      const fnId = sup.getAttribute('data-fn') || ('fn' + (++fnSeq));
+      sup.setAttribute('data-fn', fnId);
+      const num = idx + 1;
+      sup.innerHTML = `<a href="#fn-item-${fnId}">[${num}]</a>`;
+      if (!orderedIds.includes(fnId)) orderedIds.push(fnId);
+    });
+    list.innerHTML = '';
+    orderedIds.forEach(fnId => {
+      let li = existingItems.get(fnId);
+      if (!li){
+        li = document.createElement('li');
+        li.setAttribute('data-fn', fnId);
+        li.id = 'fn-item-' + fnId;
+        li.textContent = 'Footnote';
+      } else {
+        li.id = 'fn-item-' + fnId;
+      }
+      list.appendChild(li);
+    });
+    return orderedIds.length;
+  }
+
+  function insertFootnote(noteText){
+    const txt = noteText !== undefined ? noteText : prompt('Footnote text:', '');
+    if (txt === null) return null;
+    const cleanTxt = String(txt || 'Footnote').trim() || 'Footnote';
+    const fnId = 'fn' + (++fnSeq + Date.now() % 1000);
+    const supHtml = `<sup class="fn-ref" data-fn="${fnId}" contenteditable="false"><a href="#fn-item-${fnId}">[*]</a></sup>`;
+    const sel = getSelection();
+    if (sel && sel.rangeCount && page.contains(sel.anchorNode)){
+      document.execCommand('insertHTML', false, supHtml);
+    } else {
+      const targets = [...page.querySelectorAll('p,h1,h2,h3,li')].filter(n => !n.closest('.footnotes-sec') && !n.closest('.toc-block'));
+      const hostP = targets[targets.length - 1] || (() => { const p=document.createElement('p'); page.insertBefore(p, page.querySelector('.footnotes-sec')); return p; })();
+      const tmp = document.createElement('span');
+      tmp.innerHTML = supHtml;
+      if (tmp.firstChild) hostP.appendChild(tmp.firstChild);
+    }
+    const sec = ensureFootnotesSection();
+    const ol = sec.querySelector('ol.fn-list');
+    const li = document.createElement('li');
+    li.setAttribute('data-fn', fnId);
+    li.id = 'fn-item-' + fnId;
+    li.textContent = cleanTxt;
+    ol.appendChild(li);
+    renumberFootnotes();
+    markDirty(); updateCounts(); updatePageGuides();
+    return fnId;
+  }
+  $('fnBtn').onclick = () => insertFootnote();
+
+  function renderCommentsRail(){
+    const rail = $('commentsPanel'), list = $('commentsList');
+    if (!rail || !list) return;
+    // Sync quote snippets & prune orphaned comments only if user deleted mark? Keep comments even if mark edited, update quote if mark exists
+    list.innerHTML = '';
+    if (!COMMENTS.length){
+      list.innerHTML = '<div class="oi-empty">Select text in the document and click the Comment icon (or ⌥⌘M) to attach a review note.</div>';
+      $('commentBtn')?.classList.toggle('active', rail.classList.contains('show'));
+      return;
+    }
+    COMMENTS.forEach(c => {
+      const mark = page.querySelector(`span.cmt-mark[data-cid="${c.id}"]`);
+      if (mark){
+        c.quote = (mark.textContent || '').trim().slice(0, 80) || c.quote;
+        mark.classList.toggle('resolved', !!c.resolved);
+        mark.classList.toggle('active', c.id === activeCommentId);
+      }
+      const card = document.createElement('div');
+      card.className = 'cmt-card' + (c.id === activeCommentId ? ' active' : '') + (c.resolved ? ' resolved' : '');
+      const meta = document.createElement('div');
+      meta.className = 'cmt-meta';
+      const b = document.createElement('b'); b.textContent = c.author || 'Reviewer';
+      const dt = document.createElement('span'); dt.textContent = c.resolved ? 'Resolved' : (c.dateDisplay || 'Just now');
+      meta.appendChild(b); meta.appendChild(dt);
+      card.appendChild(meta);
+      if (c.quote){
+        const q = document.createElement('div'); q.className = 'cmt-quote'; q.textContent = '“' + c.quote + '”';
+        card.appendChild(q);
+      }
+      const body = document.createElement('div'); body.className = 'cmt-body'; body.textContent = c.text;
+      card.appendChild(body);
+      const btns = document.createElement('div'); btns.className = 'cmt-btns';
+      const resBtn = document.createElement('button');
+      resBtn.textContent = c.resolved ? 'Reopen' : 'Resolve';
+      resBtn.onclick = ev => { ev.stopPropagation(); resolveComment(c.id, !c.resolved); };
+      const delBtn = document.createElement('button');
+      delBtn.textContent = 'Delete';
+      delBtn.onclick = ev => { ev.stopPropagation(); deleteComment(c.id); };
+      btns.appendChild(resBtn); btns.appendChild(delBtn);
+      card.appendChild(btns);
+      card.onclick = () => {
+        activeCommentId = c.id;
+        renderCommentsRail();
+        const mk = page.querySelector(`span.cmt-mark[data-cid="${c.id}"]`);
+        mk?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      };
+      list.appendChild(card);
+    });
+    $('commentBtn')?.classList.toggle('active', rail.classList.contains('show'));
+  }
+
+  function addComment(commentText, author = 'Reviewer'){
+    const rail = $('commentsPanel');
+    const sel = getSelection();
+    const hasRange = !!(sel && sel.rangeCount && !sel.isCollapsed && page.contains(sel.anchorNode));
+    const txt = commentText !== undefined ? commentText : prompt('Add comment:', '');
+    if (txt === null) {
+      if (rail) { rail.classList.toggle('show'); renderCommentsRail(); }
+      return null;
+    }
+    const clean = String(txt || '').trim();
+    if (!clean) return null;
+    const cid = 'c' + (++cmtSeq);
+    let quote = '';
+    if (hasRange){
+      const rng = sel.getRangeAt(0);
+      quote = rng.toString().trim().slice(0, 80);
+      const span = document.createElement('span');
+      span.className = 'cmt-mark';
+      span.setAttribute('data-cid', cid);
+      try {
+        rng.surroundContents(span);
+      } catch (_) {
+        const frag = rng.extractContents();
+        span.appendChild(frag);
+        rng.insertNode(span);
+      }
+    } else {
+      const firstP = page.querySelector('p,h1,h2,h3,li');
+      if (firstP){
+        quote = (firstP.textContent || '').trim().slice(0, 60);
+        const span = document.createElement('span');
+        span.className = 'cmt-mark';
+        span.setAttribute('data-cid', cid);
+        span.textContent = firstP.textContent ? '※' : 'Note';
+        firstP.appendChild(span);
+      }
+    }
+    const nowIso = new Date().toISOString();
+    const entry = {
+      id: cid,
+      author: author || 'Reviewer',
+      date: nowIso,
+      dateDisplay: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      text: clean,
+      quote,
+      resolved: false
+    };
+    COMMENTS.push(entry);
+    activeCommentId = cid;
+    rail?.classList.add('show');
+    renderCommentsRail();
+    markDirty();
+    return entry;
+  }
+
+  function resolveComment(cid, state = true){
+    const c = COMMENTS.find(x => x.id === cid);
+    if (!c) return false;
+    c.resolved = !!state;
+    renderCommentsRail();
+    markDirty();
+    return true;
+  }
+
+  function deleteComment(cid){
+    COMMENTS = COMMENTS.filter(x => x.id !== cid);
+    page.querySelectorAll(`span.cmt-mark[data-cid="${cid}"]`).forEach(sp => {
+      const parent = sp.parentNode;
+      if (!parent) return;
+      while (sp.firstChild) parent.insertBefore(sp.firstChild, sp);
+      sp.remove();
+    });
+    if (activeCommentId === cid) activeCommentId = null;
+    renderCommentsRail();
+    markDirty();
+  }
+
+  $('commentBtn').onclick = () => {
+    const sel = getSelection();
+    const hasRange = !!(sel && sel.rangeCount && !sel.isCollapsed && page.contains(sel.anchorNode));
+    if (hasRange) addComment();
+    else {
+      $('commentsPanel').classList.toggle('show');
+      renderCommentsRail();
+    }
+  };
+  $('addCommentRailBtn') && ($('addCommentRailBtn').onclick = () => addComment());
+
+  page.addEventListener('click', e => {
+    const tocBtn = e.target.closest?.('[data-toc-act]');
+    if (tocBtn){
+      e.preventDefault();
+      if (tocBtn.getAttribute('data-toc-act') === 'refresh') insertOrRefreshTOC();
+      else { tocBtn.closest('.toc-block')?.remove(); markDirty(); }
+      return;
+    }
+    const tocLink = e.target.closest?.('[data-toc-target]');
+    if (tocLink){
+      e.preventDefault();
+      const target = document.getElementById(tocLink.getAttribute('data-toc-target'));
+      target?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const fnSup = e.target.closest?.('sup.fn-ref');
+    if (fnSup){
+      e.preventDefault();
+      const fnId = fnSup.getAttribute('data-fn');
+      const item = document.getElementById('fn-item-' + fnId);
+      item?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const cmtSpan = e.target.closest?.('span.cmt-mark');
+    if (cmtSpan){
+      activeCommentId = cmtSpan.getAttribute('data-cid');
+      $('commentsPanel')?.classList.add('show');
+      renderCommentsRail();
+    }
+  });
 
   /* ── line spacing ── */
   document.querySelectorAll('[data-spacing]').forEach(b=>b.onclick=()=>{
@@ -1325,10 +1682,35 @@
   }
   function htmlToMd(el){
     let out='';
+    const fnDefs=[];
+    const fnNumMap=new Map();
+    [...el.querySelectorAll('ol.fn-list > li[data-fn]')].forEach((li, idx) => {
+      const k = li.getAttribute('data-fn');
+      const num = idx + 1;
+      fnNumMap.set(k, num);
+      fnDefs.push(`[^${num}]: ${(li.innerText || li.textContent || '').trim()}`);
+    });
     const walk=(node,ctx={})=>{
       node.childNodes.forEach(n=>{
         if(n.nodeType===3){out+=n.textContent;return;}
+        if(n.nodeType!==1) return;
+        if(n.classList.contains('footnotes-sec') || n.classList.contains('toc-acts')) return;
+        if(n.classList.contains('toc-block')){
+          out+='\n## Table of Contents\n\n';
+          n.querySelectorAll('.toc-item').forEach(a=>{
+            const ind=a.classList.contains('lvl-3')?'    ':a.classList.contains('lvl-2')?'  ':'';
+            out+=`${ind}- [${(a.textContent||'').trim()}](${a.getAttribute('href')||'#'})\n`;
+          });
+          out+='\n';
+          return;
+        }
         const t=n.tagName;
+        if(t==='SUP' && n.classList.contains('fn-ref')){
+          const k=n.getAttribute('data-fn');
+          const num=fnNumMap.get(k) || (n.textContent||'').replace(/\D+/g,'') || '1';
+          out+=`[^${num}]`;
+          return;
+        }
         const inner=()=>{const s=out;out='';walk(n,ctx);const r=out;out=s;return r;};
         switch(t){
           case 'H1':out+='\n# '+inner().trim()+'\n\n';break;
@@ -1337,39 +1719,211 @@
           case 'P':case 'DIV':out+=inner().trim()+'\n\n';break;
           case 'B':case 'STRONG':out+='**'+inner()+'**';break;
           case 'I':case 'EM':out+='*'+inner()+'*';break;
+          case 'S':case 'STRIKE':case 'DEL':out+='~~'+inner()+'~~';break;
           case 'U':out+=inner();break;
           case 'BR':out+='\n';break;
           case 'BLOCKQUOTE':out+='\n> '+inner().trim().replace(/\n/g,'\n> ')+'\n\n';break;
-          case 'PRE':out+='\n```\n'+n.innerText.trim()+'\n```\n\n';break;
+          case 'PRE':out+='\n```\n'+(n.innerText||n.textContent||'').trim()+'\n```\n\n';break;
           case 'CODE':out+='`'+inner()+'`';break;
-          case 'A':out+='['+inner()+']('+(n.href||'')+')';break;
+          case 'A':out+='['+inner()+']('+(n.getAttribute('href')||n.href||'')+')';break;
           case 'HR':out+=n.classList.contains('pb')?'\n\n---\n\n':'\n---\n\n';break;
           case 'UL':{
             const isCheck=n.classList.contains('checklist');
             n.querySelectorAll(':scope>li').forEach(li=>{
               const mark=isCheck?(li.classList.contains('checked')?'- [x] ':'- [ ] '):'- ';
-              out+=mark+li.innerText.trim()+'\n';
+              out+=mark+(li.innerText||li.textContent||'').trim()+'\n';
             });
             out+='\n';break;
           }
-          case 'OL':[...n.querySelectorAll(':scope>li')].forEach((li,i)=>{out+=(i+1)+'. '+li.innerText.trim()+'\n';});out+='\n';break;
+          case 'OL':[...n.querySelectorAll(':scope>li')].forEach((li,i)=>{out+=(i+1)+'. '+(li.innerText||li.textContent||'').trim()+'\n';});out+='\n';break;
           case 'TABLE':{
             const rows=[...n.querySelectorAll('tr')];
             rows.forEach((tr,ri)=>{
-              const cells=[...tr.querySelectorAll(':scope>th,:scope>td')].map(c=>c.innerText.replace(/\s+/g,' ').trim().replace(/\|/g,'\\|'));
+              const cells=[...tr.querySelectorAll(':scope>th,:scope>td')].map(c=>(c.innerText||c.textContent||'').replace(/\s+/g,' ').trim().replace(/\|/g,'\\|'));
               if(!cells.length) return;
               out+='| '+cells.join(' | ')+' |\n';
               if(ri===0) out+='| '+cells.map(()=>'---').join(' | ')+' |\n';
             });
             out+='\n';break;
           }
-          case 'IMG':out+='![image]('+(n.src.slice(0,60))+'…)';break;
+          case 'IMG':out+='![image]('+((n.getAttribute('src')||n.src||'').slice(0,60))+'…)';break;
           default:walk(n,ctx);
         }
       });
     };
     walk(el);
+    if (fnDefs.length) out += '\n\n' + fnDefs.join('\n') + '\n';
     return out.replace(/\n{3,}/g,'\n\n').trim()+'\n';
+  }
+
+  function markdownToHtml(mdText){
+    const raw = String(mdText ?? '').replace(/\r\n?/g, '\n');
+    const escH = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const fnDefs = new Map();
+    const bodyLines = [];
+    for (const line of raw.split('\n')){
+      const fm = /^\[\^([^\]]+)\]:\s*(.+)$/.exec(line);
+      if (fm){ fnDefs.set(fm[1].trim(), fm[2].trim()); }
+      else bodyLines.push(line);
+    }
+    const fnOrder = [];
+    function parseInline(str){
+      const codeSlots = [];
+      let s = escH(str).replace(/`([^`]+)`/g, (_, code) => {
+        const idx = codeSlots.push(`<code>${code}</code>`) - 1;
+        return `\x00CODE${idx}\x00`;
+      });
+      // Images ![alt](url)
+      s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, alt, url) => {
+        if (/^\s*(javascript|vbscript):/i.test(url)) return alt;
+        return `<img src="${url}" alt="${alt}">`;
+      });
+      // Links [label](url)
+      s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, label, url) => {
+        if (/^\s*(javascript|vbscript):/i.test(url)) return label;
+        return `<a href="${url}">${label}</a>`;
+      });
+      // Footnotes [^id]
+      s = s.replace(/\[\^([^\]]+)\]/g, (_, key) => {
+        const k = key.trim();
+        let idx = fnOrder.indexOf(k);
+        if (idx < 0) { fnOrder.push(k); idx = fnOrder.length - 1; }
+        const num = idx + 1;
+        const safeId = 'fnmd' + (idx + 1);
+        return `<sup class="fn-ref" data-fn="${safeId}" contenteditable="false"><a href="#fn-item-${safeId}">[${num}]</a></sup>`;
+      });
+      // Bold+italic, Bold, Italic, Strikethrough
+      s = s.replace(/\*\*\*([^*]+)\*\*\*/g, '<b><i>$1</i></b>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+      s = s.replace(/__([^_]+)__/g, '<b>$1</b>');
+      s = s.replace(/~~([^~]+)~~/g, '<s>$1</s>');
+      s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>');
+      s = s.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?:;]|$)/g, '$1<i>$2</i>');
+      s = s.replace(/\x00CODE(\d+)\x00/g, (_, idx) => codeSlots[+idx] || '');
+      return s;
+    }
+
+    const blocks = [];
+    let i = 0;
+    const N = bodyLines.length;
+    const isTableSep = ln => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(ln || '');
+    const splitPipe = ln => ln.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+
+    while (i < N){
+      const line = bodyLines[i];
+      if (!line.trim()){ i++; continue; }
+      // Fenced code block
+      const fence = /^\s*(`{3,}|~{3,})/.exec(line);
+      if (fence){
+        const mark = fence[1];
+        const codeLines = [];
+        i++;
+        while (i < N && !new RegExp('^\\s*' + mark[0] + '{' + mark.length + ',}\\s*$').test(bodyLines[i])){
+          codeLines.push(escH(bodyLines[i]));
+          i++;
+        }
+        if (i < N) i++;
+        blocks.push(`<pre>${codeLines.join('\n')}</pre>`);
+        continue;
+      }
+      // Heading
+      const hm = /^(#{1,6})\s+(.+?)\s*#*$/.exec(line);
+      if (hm){
+        const lvl = Math.min(3, hm[1].length);
+        blocks.push(`<h${lvl}>${parseInline(hm[2])}</h${lvl}>`);
+        i++; continue;
+      }
+      // Horizontal rule
+      if (/^\s*(?:-\s*-\s*-[- ]*|\*\s*\*\s*\*[* ]*|_\s*_\s*_[_ ]*)$/.test(line)){
+        blocks.push('<hr>');
+        i++; continue;
+      }
+      // GFM pipe table
+      if (line.includes('|') && i + 1 < N && isTableSep(bodyLines[i + 1])){
+        const hdrCells = splitPipe(line);
+        const aligns = splitPipe(bodyLines[i + 1]).map(a => {
+          if (a.startsWith(':') && a.endsWith(':')) return 'center';
+          if (a.endsWith(':')) return 'right';
+          return '';
+        });
+        i += 2;
+        let tHtml = '<table><tbody><tr>' + hdrCells.map((c, ci) => `<th${aligns[ci]?` style="text-align:${aligns[ci]}"`:''}>${parseInline(c)}</th>`).join('') + '</tr>';
+        while (i < N && bodyLines[i].trim() && bodyLines[i].includes('|')){
+          const rowCells = splitPipe(bodyLines[i]);
+          tHtml += '<tr>' + hdrCells.map((_, ci) => `<td${aligns[ci]?` style="text-align:${aligns[ci]}"`:''}>${parseInline(rowCells[ci] ?? '')}</td>`).join('') + '</tr>';
+          i++;
+        }
+        tHtml += '</tbody></table>';
+        blocks.push(tHtml);
+        continue;
+      }
+      // Blockquote
+      if (/^\s*>\s?/.test(line)){
+        const qLines = [];
+        while (i < N && /^\s*>\s?/.test(bodyLines[i])){
+          qLines.push(parseInline(bodyLines[i].replace(/^\s*>\s?/, '')));
+          i++;
+        }
+        blocks.push(`<blockquote>${qLines.join('<br>')}</blockquote>`);
+        continue;
+      }
+      // Checklist
+      if (/^\s*[-*+]\s+\[([ xX])\]\s+/.test(line)){
+        const items = [];
+        while (i < N && /^\s*[-*+]\s+\[([ xX])\]\s+/.test(bodyLines[i])){
+          const cm = /^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/.exec(bodyLines[i]);
+          const checked = cm[1].toLowerCase() === 'x';
+          items.push(`<li${checked ? ' class="checked"' : ''}>${parseInline(cm[2])}</li>`);
+          i++;
+        }
+        blocks.push(`<ul class="checklist">${items.join('')}</ul>`);
+        continue;
+      }
+      // Unordered list
+      if (/^\s*[-*+]\s+/.test(line)){
+        const items = [];
+        while (i < N && /^\s*[-*+]\s+/.test(bodyLines[i]) && !/^\s*[-*+]\s+\[([ xX])\]\s+/.test(bodyLines[i])){
+          items.push(`<li>${parseInline(bodyLines[i].replace(/^\s*[-*+]\s+/, ''))}</li>`);
+          i++;
+        }
+        blocks.push(`<ul>${items.join('')}</ul>`);
+        continue;
+      }
+      // Ordered list
+      if (/^\s*\d+\.\s+/.test(line)){
+        const items = [];
+        while (i < N && /^\s*\d+\.\s+/.test(bodyLines[i])){
+          items.push(`<li>${parseInline(bodyLines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+          i++;
+        }
+        blocks.push(`<ol>${items.join('')}</ol>`);
+        continue;
+      }
+      // Paragraph (join consecutive plain lines)
+      const pLines = [];
+      while (i < N && bodyLines[i].trim() &&
+             !/^\s*(`{3,}|~{3,})/.test(bodyLines[i]) &&
+             !/^(#{1,6})\s+/.test(bodyLines[i]) &&
+             !/^\s*(?:-\s*-\s*-|\*\s*\*\s*\*|_\s*_\s*_)\s*$/.test(bodyLines[i]) &&
+             !/^\s*>\s?/.test(bodyLines[i]) &&
+             !/^\s*[-*+]\s+/.test(bodyLines[i]) &&
+             !/^\s*\d+\.\s+/.test(bodyLines[i]) &&
+             !(bodyLines[i].includes('|') && i + 1 < N && isTableSep(bodyLines[i + 1]))){
+        pLines.push(parseInline(bodyLines[i].trim()));
+        i++;
+      }
+      blocks.push(`<p>${pLines.join(' ')}</p>`);
+    }
+
+    if (fnOrder.length){
+      const lis = fnOrder.map((k, idx) => {
+        const safeId = 'fnmd' + (idx + 1);
+        const body = fnDefs.has(k) ? parseInline(fnDefs.get(k)) : escH(k);
+        return `<li id="fn-item-${safeId}" data-fn="${safeId}">${body}</li>`;
+      }).join('');
+      blocks.push(`<div class="footnotes-sec" data-footnotes="1"><div class="fn-title" contenteditable="false">Footnotes</div><ol class="fn-list">${lis}</ol></div>`);
+    }
+    return sanitizeFragment(blocks.join('') || '<p><br></p>', false);
   }
   const docName=()=>($('docTitle').value.trim()||'Untitled document');
 
@@ -1400,6 +1954,14 @@
   function buildDocx(bodyHTML){
     const host=document.createElement('div'); host.innerHTML=bodyHTML;
     const media=[]; const hyperRels=[]; let drawingId=0;
+    const fnNoteMap=new Map();
+    host.querySelectorAll('ol.fn-list > li').forEach(li=>{
+      const k=li.getAttribute('data-fn');
+      if(k) fnNoteMap.set(k, li);
+    });
+    const usedFootnotes=[];
+    const usedComments=[];
+    const cmtLookup=new Map(COMMENTS.map(c=>[c.id, c]));
     const [pw,ph]=pageDims(); const [mt,mr,mb,ml]=PAGE.margins;
     const contentWidthIn=Math.max(1,pw-ml-mr);
 
@@ -1479,6 +2041,23 @@
         const tag=ch.tagName;
         if (tag==='BR'){ runs+='<w:r><w:br/></w:r>'; return; }
         if (tag==='IMG'){ runs+=imageRun(ch); return; }
+        if (tag==='SUP' && ch.classList.contains('fn-ref')){
+          const fnKey=ch.getAttribute('data-fn')||'';
+          const numId=usedFootnotes.length+1;
+          usedFootnotes.push({ numId, fnKey, liEl:fnNoteMap.get(fnKey)||null });
+          runs+=`<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="${numId}"/></w:r>`;
+          return;
+        }
+        if (tag==='SPAN' && ch.classList.contains('cmt-mark')){
+          const cid=ch.getAttribute('data-cid')||'';
+          const cmt=cmtLookup.get(cid);
+          if (cmt){
+            const cNumId=usedComments.length+1;
+            usedComments.push({ cNumId, comment:cmt });
+            runs+=`<w:commentRangeStart w:id="${cNumId}"/>${inlineRuns(ch, styleFrom(ch,st))}<w:commentRangeEnd w:id="${cNumId}"/><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:commentReference w:id="${cNumId}"/></w:r>`;
+            return;
+          }
+        }
         if (tag==='A'){
           const href=ch.getAttribute('href')||'';
           const rid=`rIdLink${hyperRels.length+1}`;
@@ -1505,6 +2084,15 @@
     let bodyXml='';
     function block(node){
       const tag=node.tagName;
+      if (node.classList.contains('footnotes-sec')) return;
+      if (node.classList.contains('toc-block')){
+        bodyXml+=`<w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr>${textRun('Table of Contents',{b:true})}</w:p>`;
+        node.querySelectorAll('.toc-item').forEach(a=>{
+          const ind=a.classList.contains('lvl-3')?720:a.classList.contains('lvl-2')?360:0;
+          bodyXml+=`<w:p>${ind?`<w:pPr><w:ind w:left="${ind}"/></w:pPr>`:''}${textRun((a.textContent||'').trim(),{color:'0563C1'})}</w:p>`;
+        });
+        return;
+      }
       if (tag==='P'||tag==='DIV'){ bodyXml+=para(node); return; }
       if (tag==='H1'){ bodyXml+=para(node,'<w:pStyle w:val="Heading1"/>'); return; }
       if (tag==='H2'){ bodyXml+=para(node,'<w:pStyle w:val="Heading2"/>'); return; }
@@ -1632,25 +2220,49 @@
 <w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>
 </w:numbering>`;
 
+    let footnotesXml = null;
+    if (usedFootnotes.length){
+      const fnItemsXml = usedFootnotes.map(uf => {
+        const noteRuns = uf.liEl ? inlineRuns(uf.liEl, { sz: 10 }) : textRun('Footnote', { sz: 10 });
+        return `<w:footnote w:id="${uf.numId}"><w:p><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteRef/></w:r>${textRun(' ',{sz:10})}${noteRuns}</w:p></w:footnote>`;
+      }).join('');
+      footnotesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote><w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>${fnItemsXml}</w:footnotes>`;
+    }
+
+    let commentsXml = null;
+    if (usedComments.length){
+      const cmtItemsXml = usedComments.map(uc => {
+        const auth = escX(uc.comment.author || 'Reviewer');
+        const dt = escX(uc.comment.date || new Date().toISOString());
+        return `<w:comment w:id="${uc.cNumId}" w:author="${auth}" w:date="${dt}"><w:p>${textRun(uc.comment.text || '', { sz: 10 })}</w:p></w:comment>`;
+      }).join('');
+      commentsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${cmtItemsXml}</w:comments>`;
+    }
+
     const relEntries=[
       '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
       '<Relationship Id="rIdNum" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>',
       ...(headerXml?['<Relationship Id="rIdHdr1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>']:[]),
       ...(footerXml?['<Relationship Id="rIdFtr1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>']:[]),
+      ...(footnotesXml?['<Relationship Id="rIdFootnotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>']:[]),
+      ...(commentsXml?['<Relationship Id="rIdComments" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>']:[]),
       ...media.map(m=>`<Relationship Id="${m.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.name}"/>`),
       ...hyperRels.map(l=>`<Relationship Id="${l.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${escX(l.href)}" TargetMode="External"/>`),
     ].join('');
     const docRelsXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relEntries}</Relationships>`;
 
-    const hfOverrides=(headerXml?'<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>':'')+(footerXml?'<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>':'');
+    const hfOverrides=(headerXml?'<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>':'')+
+      (footerXml?'<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>':'')+
+      (footnotesXml?'<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>':'')+
+      (commentsXml?'<Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>':'');
     const contentTypes=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Default Extension="webp" ContentType="image/webp"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>${hfOverrides}</Types>`;
 
     const rootRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
 
-    return {contentTypes, rootRels, documentXml, stylesXml, numberingXml, docRelsXml, headerXml, footerXml, media};
+    return {contentTypes, rootRels, documentXml, stylesXml, numberingXml, docRelsXml, headerXml, footerXml, footnotesXml, commentsXml, media};
   }
   async function generateDocxBlob(body){
     await ensureJSZip();
@@ -1664,6 +2276,8 @@
     zip.file('word/_rels/document.xml.rels', parts.docRelsXml);
     if(parts.headerXml) zip.file('word/header1.xml', parts.headerXml);
     if(parts.footerXml) zip.file('word/footer1.xml', parts.footerXml);
+    if(parts.footnotesXml) zip.file('word/footnotes.xml', parts.footnotesXml);
+    if(parts.commentsXml) zip.file('word/comments.xml', parts.commentsXml);
     parts.media.forEach(m=>zip.file('word/media/'+m.name, m.b64, {base64:true}));
     return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
   }
@@ -1965,13 +2579,61 @@
 
     const escH=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
+    // 4b. Parse word/footnotes.xml and word/comments.xml when present
+    const footnotesById = {};
+    const importedFnOrder = [];
+    const fnFile = zip.file('word/footnotes.xml');
+    if (fnFile){
+      const fnXml = parseXml(await fnFile.async('string'));
+      xmlFindAll(fnXml, 'footnote').forEach(fnEl => {
+        const ftype = xmlAttr(fnEl, 'type') || '';
+        const fid = xmlAttr(fnEl, 'id');
+        if (!fid || ftype === 'separator' || ftype === 'continuationSeparator' || +fid < 1) return;
+        const txt = xmlFindAll(fnEl, 't').map(t => t.textContent || '').join('').trim();
+        footnotesById[fid] = escH(txt || 'Footnote');
+      });
+    }
+
+    const commentsById = {};
+    const importedCommentOrder = [];
+    const cmtFile = zip.file('word/comments.xml');
+    if (cmtFile){
+      const cmtXml = parseXml(await cmtFile.async('string'));
+      xmlFindAll(cmtXml, 'comment').forEach(cEl => {
+        const cid = xmlAttr(cEl, 'id');
+        if (cid == null) return;
+        const author = xmlAttr(cEl, 'author') || 'Reviewer';
+        const date = xmlAttr(cEl, 'date') || '';
+        const text = xmlFindAll(cEl, 't').map(t => t.textContent || '').join('').trim();
+        commentsById[cid] = { id: 'c' + cid, rawId: cid, author, date, text };
+      });
+    }
+
     async function renderRun(rEl){
       const rPrEl=xmlChild(rEl,'rPr');
       let inner='';
+      let isFnMarker=false;
       for(const ch of xmlChildren(rEl)){
         const ln=xmlLocal(ch);
         if(ln==='t') inner+=escH(ch.textContent||'');
         else if(ln==='tab') inner+='&emsp;';
+        else if(ln==='footnoteReference'){
+          const fid=xmlAttr(ch,'id');
+          if(fid){
+            let idx=importedFnOrder.indexOf(fid);
+            if(idx<0){ importedFnOrder.push(fid); idx=importedFnOrder.length-1; }
+            inner+=`<sup class="fn-ref" data-fn="fn${escH(fid)}" contenteditable="false"><a href="#fn-item-fn${escH(fid)}">[${idx+1}]</a></sup>`;
+            isFnMarker=true;
+          }
+        }
+        else if(ln==='commentReference'){
+          const cid=xmlAttr(ch,'id');
+          if(cid!=null && commentsById[cid] && !importedCommentOrder.includes(cid)){
+            importedCommentOrder.push(cid);
+            inner+=`<span class="cmt-mark" data-cid="c${escH(cid)}">※</span>`;
+            isFnMarker=true;
+          }
+        }
         else if(ln==='br'){
           if(xmlAttr(ch,'type')==='page') inner+='<!--PB-->';
           else inner+='<br>';
@@ -1991,7 +2653,7 @@
         }
       }
       if(!inner) return '';
-      if(!rPrEl) return inner;
+      if(!rPrEl || isFnMarker) return inner;
 
       const styles=[];
       const isOn=tag=>{ const el=xmlChild(rPrEl,tag); if(!el) return false; const v=xmlAttr(el,'val'); return v===null||v===''||(v!=='0'&&v!=='false'&&v!=='none'); };
@@ -2023,9 +2685,24 @@
 
     async function renderParaRuns(pEl){
       let html='';
+      const openCmts=[];
       for(const ch of xmlChildren(pEl)){
         const ln=xmlLocal(ch);
-        if(ln==='r') html+=await renderRun(ch);
+        if(ln==='commentRangeStart'){
+          const cid=xmlAttr(ch,'id');
+          if(cid!=null && commentsById[cid]){
+            if(!importedCommentOrder.includes(cid)) importedCommentOrder.push(cid);
+            openCmts.push(cid);
+            html+=`<span class="cmt-mark" data-cid="c${escH(cid)}">`;
+          }
+        } else if(ln==='commentRangeEnd'){
+          const cid=xmlAttr(ch,'id');
+          const pos=openCmts.lastIndexOf(cid);
+          if(pos>-1){
+            openCmts.splice(pos,1);
+            html+='</span>';
+          }
+        } else if(ln==='r') html+=await renderRun(ch);
         else if(ln==='hyperlink'){
           const rid=xmlAttr(ch,'id');
           const href=(rid&&rels[rid]&&rels[rid].target)||'#';
@@ -2037,6 +2714,7 @@
           for(const r of xmlChildren(ch,'r')) html+=await renderRun(r);
         }
       }
+      while(openCmts.length){ openCmts.pop(); html+='</span>'; }
       return html;
     }
 
@@ -2160,14 +2838,55 @@
     }
     flushList();
 
+    if (importedFnOrder.length){
+      const fnLis = importedFnOrder.map(fid => `<li id="fn-item-fn${escH(fid)}" data-fn="fn${escH(fid)}">${footnotesById[fid] || 'Footnote'}</li>`).join('');
+      blocks.push(`<div class="footnotes-sec" data-footnotes="1"><div class="fn-title" contenteditable="false">Footnotes</div><ol class="fn-list">${fnLis}</ol></div>`);
+    }
+
+    const importedComments = importedCommentOrder.map(cid => {
+      const c = commentsById[cid];
+      return {
+        id: c.id,
+        author: c.author,
+        date: c.date,
+        dateDisplay: c.date ? c.date.slice(0, 10) : 'Imported',
+        text: c.text,
+        quote: '',
+        resolved: false
+      };
+    });
+    Object.keys(commentsById).forEach(cid => {
+      if (!importedCommentOrder.includes(cid)){
+        const c = commentsById[cid];
+        importedComments.push({ id: c.id, author: c.author, date: c.date, dateDisplay: 'Imported', text: c.text, quote: '', resolved: false });
+      }
+    });
+
     return {
       html: sanitizeFragment(blocks.join('')||'<p><br></p>', false),
-      pageCfg
+      pageCfg,
+      comments: importedComments
     };
+  }
+  function setComments(list){
+    COMMENTS = Array.isArray(list) ? list.map(c => ({ ...c })) : [];
+    cmtSeq = Math.max(cmtSeq, COMMENTS.length + 5);
+    if (COMMENTS.length) $('commentsPanel')?.classList.add('show');
+    renderCommentsRail();
   }
   window.__write.importDocxOOXML = importDocxOOXML;
   window.__write.getPageConfig = () => ({...PAGE, margins:[...PAGE.margins]});
   window.__write.setPageSetup = setPageSetup;
+  window.__write.markdownToHtml = markdownToHtml;
+  window.__write.htmlToMd = htmlToMd;
+  window.__write.insertOrRefreshTOC = insertOrRefreshTOC;
+  window.__write.insertFootnote = insertFootnote;
+  window.__write.renumberFootnotes = renumberFootnotes;
+  window.__write.addComment = addComment;
+  window.__write.resolveComment = resolveComment;
+  window.__write.deleteComment = deleteComment;
+  window.__write.setComments = setComments;
+  window.__write.getComments = () => COMMENTS;
 
   /* ── open & save-in-place (File System Access API + clean fallback) ── */
   function canUseFileSystemAccess(){
@@ -2181,10 +2900,12 @@
     const name=f.name, ext=name.split('.').pop().toLowerCase();
     const baseName=name.replace(/\.[^.]+$/,'');
     const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    const finishOpen=(html, title, saveFmt)=>{
+    const finishOpen=(html, title, saveFmt, nextComments=[])=>{
       hideTableCtx(); hideImgCtx();
       page.innerHTML=html||'<p><br></p>';
       $('docTitle').value=title;
+      setComments(nextComments);
+      renumberFootnotes();
       currentFileHandle=(handle && saveFmt) ? handle : null;
       currentFileFormat=(handle && saveFmt) ? saveFmt : null;
       updateCounts(); refreshOutline(); updatePageGuides();
@@ -2203,7 +2924,7 @@
         try{
           const parsed=await importDocxOOXML(buf);
           setPageSetup(parsed.pageCfg);
-          finishOpen(parsed.html, baseName, 'docx');
+          finishOpen(parsed.html, baseName, 'docx', parsed.comments||[]);
         }catch(ooxmlErr){
           console.warn('OOXML parser fallback to mammoth:', ooxmlErr);
           const res=await mammoth.convertToHtml({arrayBuffer:buf});
@@ -2221,7 +2942,7 @@
         finishOpen(sanitizeFragment(txt,false), baseName, 'html');
       }else if(ext==='md'||ext==='markdown'){
         const txt=await f.text();
-        finishOpen(txt.split(/\n/).map(l=>'<p>'+(esc(l)||'<br>')+'</p>').join(''), baseName, 'md');
+        finishOpen(markdownToHtml(txt), baseName, 'md');
       }else{
         const txt=await f.text();
         finishOpen(txt.split(/\n/).map(l=>'<p>'+(esc(l)||'<br>')+'</p>').join(''), baseName, 'txt');
@@ -2333,6 +3054,7 @@
     if(k==='k'){e.preventDefault();$('linkBtn').click();}
     if(k==='o'){e.preventDefault();openFileDialog();}
     if(k==='s'){e.preventDefault();saveInPlace(e.shiftKey);}
+    if(e.altKey && k==='m'){e.preventDefault();addComment();}
     if(k==='p'){/* let browser print */}
   });
   document.addEventListener('keydown',e=>{

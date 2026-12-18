@@ -195,6 +195,7 @@
       <button class="tool" data-tool="hand" title="Hand (H / Space)"><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 013 0v5M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.5 1.5 0 013 0v7c0 4-2.5 7-6.5 7S5 18 5 15l-1.2-2.4a1.4 1.4 0 012.3-1.5L8 13"/></svg></button>
     </div>
     <div class="tool-sep"></div>
+    <button class="tb-btn icon-btn" id="maskBtn" title="Use as mask (⌃⌘M / Ctrl+Alt+M)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor" fill-opacity=".28"/></svg></button>
     <button class="tb-btn icon-btn" id="boolBtn" title="Boolean operations"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="11" height="11" rx="1.5"/><rect x="9" y="9" width="11" height="11" rx="1.5"/></svg></button>
     <button class="tb-btn icon-btn" id="alignBtn" title="Align"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4v16M9 8h7v3H9zM9 14h11v3H9z"/></svg></button>
     <div class="tool-sep"></div>
@@ -292,9 +293,64 @@ let UID = 0;
 const nid = () => "n" + (Date.now().toString(36)) + (++UID).toString(36);
 
 function blankPage(name){ return { id:nid(), name, bg:"#f0f1f4", roots:[], nodes:{} }; }
-const DOC = { name:"Untitled", pages:[blankPage("Page 1")], components:{}, cur:0 };
+const DOC = { name:"Untitled", pages:[blankPage("Page 1")], components:{}, tokens:{colors:[], texts:[]}, cur:0 };
 const page = () => DOC.pages[DOC.cur];
 const N = id => page().nodes[id];
+
+function ensureTokens(){
+  if(!DOC.tokens || typeof DOC.tokens!=="object") DOC.tokens={colors:[], texts:[]};
+  if(!Array.isArray(DOC.tokens.colors)) DOC.tokens.colors=[];
+  if(!Array.isArray(DOC.tokens.texts)) DOC.tokens.texts=[];
+  return DOC.tokens;
+}
+function tokenSlug(name, fallback){
+  return String(name||fallback||"token").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||fallback||"token";
+}
+function syncAllTokens(){
+  const tk=ensureTokens();
+  const cMap=new Map(tk.colors.map(c=>[c.id, c]));
+  const tMap=new Map(tk.texts.map(t=>[t.id, t]));
+  if(!cMap.size && !tMap.size) return;
+  DOC.pages.forEach(pg=>{
+    Object.values(pg.nodes||{}).forEach(n=>{
+      if(!n) return;
+      if(n.colorTokenId && cMap.has(n.colorTokenId)){
+        const col=cMap.get(n.colorTokenId).color;
+        if(n.type==="text") n.textColor=col;
+        else if(n.fills && n.fills.length){ n.fills[0].type="solid"; n.fills[0].color=col; }
+      }
+      if(Array.isArray(n.fills)){
+        n.fills.forEach(f=>{
+          if(f && f.tokenId && cMap.has(f.tokenId)){ f.type="solid"; f.color=cMap.get(f.tokenId).color; }
+        });
+      }
+      if(n.type==="text" && n.textTokenId && tMap.has(n.textTokenId)){
+        const ts=tMap.get(n.textTokenId);
+        const changed=(n.fontFamily!==ts.fontFamily || n.fontSize!==ts.fontSize || n.fontWeight!==ts.fontWeight || n.lineHeight!==ts.lineHeight || (n.letterSpacing||0)!==(ts.letterSpacing||0));
+        n.fontFamily=ts.fontFamily||"Inter";
+        n.fontSize=ts.fontSize||16;
+        n.fontWeight=ts.fontWeight||400;
+        n.lineHeight=ts.lineHeight||1.3;
+        n.letterSpacing=ts.letterSpacing||0;
+        if(changed && n.autosize) autosizeText(n);
+      }
+    });
+  });
+}
+function tokensToCSSVars(){
+  const tk=ensureTokens();
+  const lines=[":root {"];
+  tk.colors.forEach(c=>{
+    lines.push(`  --color-${tokenSlug(c.name,"accent")}: ${c.color};`);
+  });
+  tk.texts.forEach(t=>{
+    const slug=tokenSlug(t.name,"body");
+    lines.push(`  --font-${slug}: ${t.fontWeight||400} ${t.fontSize||16}px/${t.lineHeight||1.3} "${t.fontFamily||"Inter"}", sans-serif;`);
+    if(t.letterSpacing) lines.push(`  --tracking-${slug}: ${t.letterSpacing}px;`);
+  });
+  lines.push("}");
+  return lines.join("\n");
+}
 
 const CONTAINER = new Set(["frame","group","component","instance"]);
 const isC = n => n && CONTAINER.has(n.type);
@@ -429,10 +485,17 @@ function fillPaint(node, defs, idx){
   if(f.type==="solid") return f.color;
   if(f.type==="linear"){
     const gid="g_"+node.id+"_"+idx;
-    const stops=(f.stops||[{o:0,c:f.color||"#fff"},{o:1,c:"#000"}]).map(s=>`<stop offset="${s.o}" stop-color="${s.c}"/>`).join("");
+    const stops=(f.stops||[{o:0,c:f.color||"#ffffff"},{o:1,c:"#000000"}]).map(s=>`<stop offset="${s.o}" stop-color="${s.c}"/>`).join("");
     const a=(f.angle||0)*RAD, x2=(Math.cos(a)*0.5+0.5).toFixed(3), y2=(Math.sin(a)*0.5+0.5).toFixed(3),
           x1=(0.5-Math.cos(a)*0.5).toFixed(3), y1=(0.5-Math.sin(a)*0.5).toFixed(3);
     defs.push(`<linearGradient id="${gid}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops}</linearGradient>`);
+    return `url(#${gid})`;
+  }
+  if(f.type==="radial"){
+    const gid="rg_"+node.id+"_"+idx;
+    const stops=(f.stops||[{o:0,c:f.color||"#ffffff"},{o:1,c:"#5b4bdb"}]).map(s=>`<stop offset="${s.o}" stop-color="${s.c}"/>`).join("");
+    const cx=(f.cx??0.5).toFixed(3), cy=(f.cy??0.5).toFixed(3), r=(f.r??0.5).toFixed(3);
+    defs.push(`<radialGradient id="${gid}" cx="${cx}" cy="${cy}" r="${r}">${stops}</radialGradient>`);
     return `url(#${gid})`;
   }
   return "none";
@@ -506,12 +569,56 @@ function nodeSVG(node, defs){
    we undo this node's transform around the child. Easiest robust approach: render each
    child with its OWN absolute transform but expressed relative to this group's local
    origin. We do that by prepending the inverse of the parent's rotate+translate. */
+function maskClipShapeSVG(node){
+  const c=center(node);
+  const t=`translate(${(+c.x).toFixed(2)} ${(+c.y).toFixed(2)}) rotate(${node.rotation||0}) translate(${(-node.w/2).toFixed(2)} ${(-node.h/2).toFixed(2)})`;
+  if(node.type==="ellipse") return `<ellipse transform="${t}" cx="${node.w/2}" cy="${node.h/2}" rx="${node.w/2}" ry="${node.h/2}"/>`;
+  if(node.type==="polygon"||node.type==="star") return `<polygon transform="${t}" points="${polyPoints(node)}"/>`;
+  if(node.type==="path") return `<path transform="${t}" d="${node.d||""}" clip-rule="evenodd"/>`;
+  if(node.type==="text"){
+    const lines=wrapLines(node), lh=node.fontSize*node.lineHeight;
+    const anchor=node.align==="center"?"middle":node.align==="right"?"end":"start";
+    const ax=node.align==="center"?node.w/2:node.align==="right"?node.w:0;
+    const tspans=lines.map((ln,i)=>`<tspan x="${ax.toFixed(1)}" y="${(lh*(i+0.8)).toFixed(1)}">${esc(ln)||" "}</tspan>`).join("");
+    return `<text transform="${t}" text-anchor="${anchor}" font-family="${esc(node.fontFamily)}" font-size="${node.fontSize}" font-weight="${node.fontWeight}" letter-spacing="${node.letterSpacing||0}">${tspans}</text>`;
+  }
+  return `<rect transform="${t}" width="${node.w}" height="${node.h}" rx="${node.cornerRadius||0}"/>`;
+}
+function renderSiblingListSVG(items, resolveNode, defs){
+  let out="", maskedBuf="", activeClipId=null;
+  const flushMask=()=>{
+    if(activeClipId){
+      if(maskedBuf) out+=`<g clip-path="url(#${activeClipId})">${maskedBuf}</g>`;
+      maskedBuf="";
+      activeClipId=null;
+    }
+  };
+  items.forEach(item=>{
+    const cn=resolveNode(item);
+    if(!cn || cn.visible===false) return;
+    if(cn.isMask){
+      flushMask();
+      const cid="msk_"+cn.id;
+      defs.push(`<clipPath id="${cid}" clipPathUnits="userSpaceOnUse">${maskClipShapeSVG(cn)}</clipPath>`);
+      // Keep an invisible hit-target group for the mask shape so it stays selectable on canvas
+      const mc=center(cn);
+      const mt=`translate(${(+mc.x).toFixed(2)} ${(+mc.y).toFixed(2)}) rotate(${cn.rotation||0}) translate(${(-cn.w/2).toFixed(2)} ${(-cn.h/2).toFixed(2)})`;
+      out+=`<g data-id="${cn.id}" transform="${mt}" opacity="0"><rect width="${Math.max(1,cn.w)}" height="${Math.max(1,cn.h)}" fill="#000"/></g>`;
+      activeClipId=cid;
+    } else if(activeClipId){
+      maskedBuf+=nodeSVG(cn,defs);
+    } else {
+      out+=nodeSVG(cn,defs);
+    }
+  });
+  flushMask();
+  return out;
+}
 function absChildrenInLocal(node, childIds, defs){
   const c=center(node);
   // inverse transform: translate(w/2,h/2) rotate(-rot) translate(-cx,-cy)
   const pre=`translate(${(node.w/2).toFixed(2)} ${(node.h/2).toFixed(2)}) rotate(${(-(node.rotation||0))}) translate(${(-c.x).toFixed(2)} ${(-c.y).toFixed(2)})`;
-  let s="";
-  childIds.forEach(cid=>{ const cn = node.type==="instance" ? cid : N(cid); if(cn) s+=nodeSVG(cn,defs); });
+  const s=renderSiblingListSVG(childIds, cid=>(node.type==="instance" ? cid : N(cid)), defs);
   return `<g transform="${pre}">${s}</g>`;
 }
 
@@ -659,11 +766,12 @@ let SEL=new Set();           // selected node ids
 let drillRoot=null;          // group/frame we've entered for selection
 
 function buildPageSVG(){
-  const defs=[]; let body="";
-  page().roots.forEach(id=>{ const n=N(id); if(n) body+=nodeSVG(n,defs); });
+  const defs=[];
+  const body=renderSiblingListSVG(page().roots, id=>N(id), defs);
   return {defs:defs.join(""), body};
 }
 function renderScene(){
+  syncAllTokens();
   applyAllLayouts();
   syncAllComponents();
   const {defs,body}=buildPageSVG();
@@ -702,8 +810,116 @@ function fitAll(){
   fitTo(selectionAABB(ids));
 }
 
-/* ════════════════ SELECTION OVERLAY ════════════════ */
+/* ════════════════ SELECTION OVERLAY & ALT-HOVER REDLINES ════════════════ */
 const HANDLES=["nw","n","ne","e","se","s","sw","w"];
+let altDown=false, altHoverId=null, lastHoverEl=null;
+
+function computeRedlines(A, B){
+  if(!A || !B) return [];
+  const Ax2=A.x+A.w, Ay2=A.y+A.h, Bx2=B.x+B.w, By2=B.y+B.h;
+  const acx=A.x+A.w/2, acy=A.y+A.h/2;
+  const lines=[];
+  // Horizontal measurements
+  if(Ax2<=B.x || Bx2<=A.x){
+    const rightOf = Ax2<=B.x;
+    const x1 = rightOf ? Ax2 : Bx2;
+    const x2 = rightOf ? B.x : A.x;
+    const dist = Math.round(x2 - x1);
+    const ovY1=Math.max(A.y,B.y), ovY2=Math.min(Ay2,By2);
+    const my = (ovY2>ovY1) ? (ovY1+ovY2)/2 : acy;
+    let proj=null;
+    if(ovY2<=ovY1){
+      const px = rightOf ? B.x : Bx2;
+      const py = (my < B.y) ? B.y : By2;
+      proj={x1:px, y1:my, x2:px, y2:py};
+    }
+    if(dist>0) lines.push({axis:"h", x1, y1:my, x2, y2:my, dist, proj});
+  } else {
+    const dL=Math.round(Math.abs(A.x-B.x));
+    const dR=Math.round(Math.abs(Ax2-Bx2));
+    if(dL>0) lines.push({axis:"h", x1:Math.min(A.x,B.x), y1:acy, x2:Math.max(A.x,B.x), y2:acy, dist:dL});
+    if(dR>0) lines.push({axis:"h", x1:Math.min(Ax2,Bx2), y1:acy, x2:Math.max(Ax2,Bx2), y2:acy, dist:dR});
+  }
+  // Vertical measurements
+  if(Ay2<=B.y || By2<=A.y){
+    const belowOf = Ay2<=B.y;
+    const y1 = belowOf ? Ay2 : By2;
+    const y2 = belowOf ? B.y : A.y;
+    const dist = Math.round(y2 - y1);
+    const ovX1=Math.max(A.x,B.x), ovX2=Math.min(Ax2,Bx2);
+    const mx = (ovX2>ovX1) ? (ovX1+ovX2)/2 : acx;
+    let proj=null;
+    if(ovX2<=ovX1){
+      const py = belowOf ? B.y : By2;
+      const px = (mx < B.x) ? B.x : Bx2;
+      proj={x1:mx, y1:py, x2:px, y2:py};
+    }
+    if(dist>0) lines.push({axis:"v", x1:mx, y1, x2:mx, y2, dist, proj});
+  } else {
+    const dT=Math.round(Math.abs(A.y-B.y));
+    const dB=Math.round(Math.abs(Ay2-By2));
+    if(dT>0) lines.push({axis:"v", x1:acx, y1:Math.min(A.y,B.y), x2:acx, y2:Math.max(A.y,B.y), dist:dT});
+    if(dB>0) lines.push({axis:"v", x1:acx, y1:Math.min(Ay2,By2), x2:acx, y2:Math.max(Ay2,By2), dist:dB});
+  }
+  return lines;
+}
+
+function resolveRedlineTarget(){
+  if(!altDown || TOOL!=="move" || !SEL.size || vecEditId || penNode) return null;
+  let tid=null;
+  if(lastHoverEl){
+    const g=lastHoverEl.closest && lastHoverEl.closest("[data-id]");
+    const rawId=g && g.dataset && g.dataset.id;
+    if(rawId && !rawId.startsWith("v_") && !SEL.has(rawId) && N(rawId)) tid=rawId;
+    else {
+      const hit=resolveClickTarget(lastHoverEl);
+      if(hit && !SEL.has(hit) && N(hit)) tid=hit;
+    }
+  }
+  if(!tid && SEL.size===1){
+    const sn=N([...SEL][0]);
+    if(sn && sn.parent && N(sn.parent) && !SEL.has(sn.parent)) tid=sn.parent;
+  }
+  return tid;
+}
+
+function buildRedlineOverlay(){
+  const tid = altHoverId || resolveRedlineTarget();
+  if(!tid || !N(tid)) return "";
+  const A=selectionAABB([...SEL]);
+  const target=N(tid);
+  const B=nodeAABB(target);
+  if(!A || !B) return "";
+  const segs=computeRedlines(A,B);
+  const col="#ff3b6b";
+  let out="";
+  const tPts=corners(target).map(p=>p2s(p));
+  out+=`<polygon points="${tPts.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ")}" fill="none" stroke="${col}" stroke-width="1.3" stroke-dasharray="3 2"/>`;
+  segs.forEach(sg=>{
+    const p1=p2s({x:sg.x1,y:sg.y1}), p2=p2s({x:sg.x2,y:sg.y2});
+    if(sg.proj){
+      const q1=p2s({x:sg.proj.x1,y:sg.proj.y1}), q2=p2s({x:sg.proj.x2,y:sg.proj.y2});
+      out+=`<line x1="${q1.x.toFixed(1)}" y1="${q1.y.toFixed(1)}" x2="${q2.x.toFixed(1)}" y2="${q2.y.toFixed(1)}" stroke="${col}" stroke-width="1" stroke-dasharray="3 3"/>`;
+    }
+    out+=`<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;
+    if(sg.axis==="h"){
+      out+=`<line x1="${p1.x.toFixed(1)}" y1="${(p1.y-3.5).toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${(p1.y+3.5).toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;
+      out+=`<line x1="${p2.x.toFixed(1)}" y1="${(p2.y-3.5).toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${(p2.y+3.5).toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;
+    } else {
+      out+=`<line x1="${(p1.x-3.5).toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${(p1.x+3.5).toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;
+      out+=`<line x1="${(p2.x-3.5).toFixed(1)}" y1="${p2.y.toFixed(1)}" x2="${(p2.x+3.5).toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;
+    }
+    const label=String(sg.dist);
+    const bw=Math.max(20, label.length*7+10), bh=16;
+    const mx=(p1.x+p2.x)/2, my=(p1.y+p2.y)/2;
+    const bx = sg.axis==="h" ? mx-bw/2 : mx+6;
+    const by = sg.axis==="h" ? my-bh-4 : my-bh/2;
+    out+=`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="4" fill="${col}"/>`;
+    out+=`<text x="${(bx+bw/2).toFixed(1)}" y="${(by+11.5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="600" font-family="Inter,-apple-system,sans-serif">${label}</text>`;
+  });
+  return out;
+}
+
 function drawOverlay(extra=""){
   overlay.setAttribute("width",stage.clientWidth); overlay.setAttribute("height",stage.clientHeight);
   let s="";
@@ -742,6 +958,7 @@ function drawOverlay(extra=""){
         s+=`<rect data-mh="${h}" x="${(px-4).toFixed(1)}" y="${(py-4).toFixed(1)}" width="8" height="8" rx="1.5" fill="#fff" stroke="${getCSS('--sel')}" stroke-width="1.5" style="pointer-events:all;cursor:${cursorFor(h,0)}"/>`; });
     }
   }
+  if(altDown && !extra) s += buildRedlineOverlay();
   overlay.innerHTML=s+extra;
 }
 function cursorFor(h,rot){ const map={n:"ns",s:"ns",e:"ew",w:"ew",ne:"nesw",sw:"nesw",nw:"nwse",se:"nwse"};
@@ -774,13 +991,14 @@ function memReset(openedName){
     memTag.lastElementChild.textContent=openedName?('Opened '+openedName+' \u00b7 \u2318S saves in place'):'In memory only \u00b7 download to keep';
   }
 }
-function snapshot(){ memDirty(); UNDO.push(JSON.stringify({pages:DOC.pages,components:serializeComps(),cur:DOC.cur})); if(UNDO.length>120)UNDO.shift(); REDO.length=0; }
+function snapshot(){ memDirty(); UNDO.push(JSON.stringify({pages:DOC.pages,components:serializeComps(),tokens:ensureTokens(),cur:DOC.cur})); if(UNDO.length>120)UNDO.shift(); REDO.length=0; }
 function serializeComps(){ const o={}; for(const k in DOC.components){ const c=DOC.components[k]; o[k]={...c,_nodes:c._nodes}; } return o; }
 function restoreState(j){ const d=JSON.parse(j); DOC.pages=d.pages; DOC.cur=Math.min(d.cur,d.pages.length-1);
   DOC.components={}; for(const k in (d.components||{})) DOC.components[k]=d.components[k];
+  DOC.tokens=d.tokens||{colors:[],texts:[]}; ensureTokens();
   SEL.clear(); drillRoot=null; renderScene(); renderPanels(); }
-function undo(){ if(!UNDO.length){toast("Nothing to undo");return;} REDO.push(JSON.stringify({pages:DOC.pages,components:serializeComps(),cur:DOC.cur})); restoreState(UNDO.pop()); }
-function redo(){ if(!REDO.length){toast("Nothing to redo");return;} UNDO.push(JSON.stringify({pages:DOC.pages,components:serializeComps(),cur:DOC.cur})); restoreState(REDO.pop()); }
+function undo(){ if(!UNDO.length){toast("Nothing to undo");return;} REDO.push(JSON.stringify({pages:DOC.pages,components:serializeComps(),tokens:ensureTokens(),cur:DOC.cur})); restoreState(UNDO.pop()); }
+function redo(){ if(!REDO.length){toast("Nothing to redo");return;} UNDO.push(JSON.stringify({pages:DOC.pages,components:serializeComps(),tokens:ensureTokens(),cur:DOC.cur})); restoreState(UNDO.pop()); }
 
 /* ════════════════ TOOLS / POINTER ════════════════ */
 let TOOL="move";
@@ -854,10 +1072,20 @@ stage.addEventListener("pointerdown", e=>{
   }
 });
 stage.addEventListener("pointermove", e=>{
+  lastHoverEl=e.target;
   if(TOOL==="pen" && penNode && penPts && penPts.length){
     penHover=s2p(scr(e));
     drawOverlay();
+    return;
   }
+  const wasAlt=altDown, prevHover=altHoverId;
+  altDown=!!e.altKey;
+  altHoverId=altDown ? resolveRedlineTarget() : null;
+  if(altDown!==wasAlt || altHoverId!==prevHover) drawOverlay();
+});
+stage.addEventListener("pointerleave", ()=>{
+  lastHoverEl=null;
+  if(altHoverId){ altHoverId=null; drawOverlay(); }
 });
 stage.addEventListener("dblclick", e=>{
   const vg=e.target && e.target.closest && e.target.closest("[data-id]");
@@ -1404,7 +1632,8 @@ function renderLayers(){
     const d=document.createElement("div"); d.className="layer"+(SEL.has(n.id)?" sel":"")+(n.visible===false?" dim":"");
     d.style.paddingLeft=(6+depth*13)+"px"; d.dataset.id=n.id; d.draggable=true;
     const caret=isC(n)&&n.children.length?`<span class="caret" data-caret>${n._open===false?"▸":"▾"}</span>`:`<span class="caret"></span>`;
-    d.innerHTML=`${caret}<span class="ico"><svg viewBox="0 0 24 24">${TYPE_ICON[n.type]||TYPE_ICON.rect}</svg></span><span class="lname">${esc(n.name)}</span>`+
+    const maskTag=n.isMask?`<span title="Clipping mask active" style="font-size:10px;color:var(--accent-text);font-weight:700;margin-right:3px">◐</span>`:"";
+    d.innerHTML=`${caret}<span class="ico"><svg viewBox="0 0 24 24">${TYPE_ICON[n.type]||TYPE_ICON.rect}</svg></span><span class="lname">${maskTag}${esc(n.name)}</span>`+
       `<span class="lacts"><button class="lact" data-vis title="Hide"><svg viewBox="0 0 24 24">${n.visible===false?'<path d="M3 3l18 18M10.6 5.1A9 9 0 0121 12a9 9 0 01-2 3M6.6 6.6A9 9 0 003 12a9 9 0 0012 6"/>':'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>'}</svg></button>`+
       `<button class="lact" data-lock title="Lock"><svg viewBox="0 0 24 24">${n.locked?'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>':'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>'}</svg></button></span>`;
     d.querySelector("[data-caret]")?.addEventListener("click",ev=>{ev.stopPropagation(); n._open=n._open===false?true:false; renderLayers();});
@@ -1463,11 +1692,89 @@ function renderRight(){
   if(RTAB==="proto"){ return renderProtoPanel(); }
   const ids=[...SEL].map(N).filter(Boolean);
   if(!ids.length){
-    c.innerHTML=`<div class="sect"><div class="field-label">Canvas</div>
-      <div class="fillrow"><span class="swatch" id="pgbg" style="background:${page().bg}"></span><input class="hex" id="pgbgHex" value="${page().bg}"></div></div>
-      <div class="empty-hint">Select a layer to edit its properties.</div>`;
+    const tk=ensureTokens();
+    let th=`<div class="sect"><div class="field-label">Canvas</div>
+      <div class="fillrow"><span class="swatch" id="pgbg" style="background:${page().bg}"></span><input class="hex" id="pgbgHex" value="${page().bg}"></div></div>`;
+    th+=`<div class="sect"><div class="field-label" style="display:flex;justify-content:space-between;align-items:center">Color styles
+      <button class="lact" id="addColTokBtn" title="Add color token">+</button></div>`;
+    if(!tk.colors.length) th+=`<div class="phint" style="margin-bottom:4px">Reusable colors synced across all pages.</div>`;
+    tk.colors.forEach((ct,i)=>{
+      th+=`<div class="fillrow"><span class="swatch" data-ctsw="${i}" style="background:${esc(ct.color)}"></span>`
+        +`<input class="hex" data-ctname="${i}" value="${esc(ct.name)}" style="text-transform:none;flex:1.15" title="Token name">`
+        +`<input class="hex" data-cthex="${i}" value="${esc(ct.color)}" style="flex:.85" title="Hex color">`
+        +`<button class="rm" data-ctrm="${i}" title="Remove token"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>`;
+    });
+    th+=`</div>`;
+    th+=`<div class="sect"><div class="field-label" style="display:flex;justify-content:space-between;align-items:center">Text styles
+      <button class="lact" id="addTxtTokBtn" title="Add text token">+</button></div>`;
+    if(!tk.texts.length) th+=`<div class="phint" style="margin-bottom:4px">Reusable typography tokens across pages.</div>`;
+    tk.texts.forEach((tt,i)=>{
+      th+=`<div style="background:var(--field);border-radius:8px;padding:6px 8px;margin-bottom:6px">`
+        +`<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">`
+        +`<input data-ttname="${i}" value="${esc(tt.name)}" style="flex:1;border:none;background:transparent;outline:none;font:inherit;font-weight:600;color:var(--ink)">`
+        +`<button class="rm" data-ttrm="${i}" title="Remove text style" style="width:18px;height:18px"><svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8"><path d="M5 12h14"/></svg></button></div>`
+        +`<div style="display:flex;gap:5px;align-items:center">`
+        +`<select class="selectbox" data-ttfont="${i}" style="height:24px;flex:1.3;background:var(--panel)">${["Inter","Roboto","Open Sans","Lato","Montserrat","Poppins","Arial","Georgia","Courier New"].map(o=>`<option ${tt.fontFamily===o?"selected":""}>${o}</option>`).join("")}</select>`
+        +`<input class="op" data-ttsize="${i}" value="${tt.fontSize||16}" title="Font size (px)" style="width:42px;height:24px;background:var(--panel)">`
+        +`<input class="op" data-ttwt="${i}" value="${tt.fontWeight||400}" title="Font weight" style="width:44px;height:24px;background:var(--panel)">`
+        +`</div></div>`;
+    });
+    if(tk.colors.length || tk.texts.length){
+      th+=`<button class="mini-add" id="copyTokCssBtn" style="border-style:solid;margin-top:4px">Copy CSS Variables (:root)</button>`;
+    }
+    th+=`</div><div class="empty-hint" style="padding:20px 16px">Select a layer to edit its properties, or hold <b>Alt</b> while hovering to measure distances.</div>`;
+    c.innerHTML=th;
     $("pgbg").onclick=()=>pickColor(page().bg,col=>{snapshot();page().bg=col;$("pgbg").style.background=col;$("pgbgHex").value=col;renderScene();});
     $("pgbgHex").onchange=e=>{snapshot();page().bg=normHex(e.target.value)||page().bg;renderScene();renderRight();};
+    $("addColTokBtn").onclick=()=>{
+      snapshot();
+      ensureTokens().colors.push({id:"ct_"+nid(), name:"Color "+(DOC.tokens.colors.length+1), color:"#5b4bdb"});
+      renderRight();
+    };
+    c.querySelectorAll("[data-ctsw]").forEach(sw=>{
+      const i=+sw.dataset.ctsw;
+      sw.onclick=()=>pickColor(DOC.tokens.colors[i].color, col=>{
+        snapshot(); DOC.tokens.colors[i].color=col; renderScene(); renderRight();
+      });
+    });
+    c.querySelectorAll("[data-ctname]").forEach(inp=>{
+      const i=+inp.dataset.ctname;
+      inp.onchange=e=>{ snapshot(); DOC.tokens.colors[i].name=e.target.value.trim()||DOC.tokens.colors[i].name; renderRight(); };
+    });
+    c.querySelectorAll("[data-cthex]").forEach(inp=>{
+      const i=+inp.dataset.cthex;
+      inp.onchange=e=>{ const h=normHex(e.target.value); if(h){ snapshot(); DOC.tokens.colors[i].color=h; renderScene(); renderRight(); } };
+    });
+    c.querySelectorAll("[data-ctrm]").forEach(btn=>{
+      const i=+btn.dataset.ctrm;
+      btn.onclick=()=>{ snapshot(); DOC.tokens.colors.splice(i,1); renderRight(); };
+    });
+    $("addTxtTokBtn").onclick=()=>{
+      snapshot();
+      ensureTokens().texts.push({id:"tt_"+nid(), name:"Style "+(DOC.tokens.texts.length+1), fontFamily:"Inter", fontSize:16, fontWeight:500, lineHeight:1.35, letterSpacing:0});
+      renderRight();
+    };
+    c.querySelectorAll("[data-ttname]").forEach(inp=>{
+      const i=+inp.dataset.ttname;
+      inp.onchange=e=>{ snapshot(); DOC.tokens.texts[i].name=e.target.value.trim()||DOC.tokens.texts[i].name; renderRight(); };
+    });
+    c.querySelectorAll("[data-ttfont]").forEach(sel=>{
+      const i=+sel.dataset.ttfont;
+      sel.onchange=e=>{ snapshot(); DOC.tokens.texts[i].fontFamily=e.target.value; renderScene(); renderRight(); };
+    });
+    c.querySelectorAll("[data-ttsize]").forEach(inp=>{
+      const i=+inp.dataset.ttsize;
+      inp.onchange=e=>{ snapshot(); DOC.tokens.texts[i].fontSize=Math.max(6,num(e.target.value,16)); renderScene(); renderRight(); };
+    });
+    c.querySelectorAll("[data-ttwt]").forEach(inp=>{
+      const i=+inp.dataset.ttwt;
+      inp.onchange=e=>{ snapshot(); DOC.tokens.texts[i].fontWeight=num(e.target.value,400); renderScene(); renderRight(); };
+    });
+    c.querySelectorAll("[data-ttrm]").forEach(btn=>{
+      const i=+btn.dataset.ttrm;
+      btn.onclick=()=>{ snapshot(); DOC.tokens.texts.splice(i,1); renderRight(); };
+    });
+    $("copyTokCssBtn") && ($("copyTokCssBtn").onclick=()=>copyText(tokensToCSSVars(), "Copied CSS variables (:root)"));
     return;
   }
   const single=ids.length===1?ids[0]:null;
@@ -1485,6 +1792,11 @@ function renderRight(){
     <div class="row"><span class="ipair"><label>W</label><input id="pW" value="${W}"></span><span class="ipair"><label>H</label><input id="pH" value="${H}"></span></div>
     <div class="row"><span class="ipair"><label>∠</label><input id="pR" value="${Math.round(n.rotation||0)}"></span><span class="ipair"><label>⌜</label><input id="pCR" value="${n.cornerRadius||0}" ${("cornerRadius"in n)?"":"disabled"}></span></div>`;
   if(single&&isC(single)&&single.type==="frame"){ h+=`<label style="display:flex;align-items:center;gap:7px;font-size:11.5px;margin-top:4px;cursor:pointer"><input type="checkbox" id="pClip" ${single.clip?"checked":""}> Clip content</label>`; }
+  if(single){
+    h+=`<label style="display:flex;align-items:center;gap:7px;font-size:11.5px;margin-top:4px;cursor:pointer"><input type="checkbox" id="pMask" ${single.isMask?"checked":""}> Use as mask (clips layers above)</label>`;
+  } else {
+    h+=`<button class="mini-add" id="pMaskGroupBtn" style="margin-top:6px">◐ Mask selection with bottom shape</button>`;
+  }
   h+=`</div>`;
   // parent-relative layout controls: Resizing (auto-layout child) OR Constraints (plain frame child)
   const parentNode = single && single.parent ? N(single.parent) : null;
@@ -1534,8 +1846,16 @@ function renderRight(){
     h+=`</div>`;
   }
   // fills
+  const tk=ensureTokens();
   if("fills"in n){
-    h+=`<div class="sect"><div class="field-label">Fill</div>`;
+    const curColTok = single ? (single.colorTokenId || (single.fills&&single.fills[0]&&single.fills[0].tokenId) || "") : "";
+    h+=`<div class="sect"><div class="field-label" style="display:flex;justify-content:space-between;align-items:center">Fill`
+      +`<button class="lact" id="saveFillTokBtn" title="Save fill color as reusable token" style="width:auto;padding:0 5px;font-size:10px;text-transform:none;letter-spacing:0">+ Token</button></div>`;
+    if(tk.colors.length){
+      h+=`<div class="row" style="margin-bottom:6px"><select class="selectbox" id="fillTokSel"><option value="">Color token: Custom</option>`
+        +tk.colors.map(ct=>`<option value="${esc(ct.id)}" ${curColTok===ct.id?"selected":""}>● ${esc(ct.name)} (${esc(ct.color)})</option>`).join("")
+        +`</select></div>`;
+    }
     (n.fills||[]).forEach((f,i)=>{ h+=fillRow(f,i,"fill"); });
     h+=`<button class="mini-add" data-addfill>+ Add fill</button></div>`;
   }
@@ -1548,12 +1868,23 @@ function renderRight(){
   }
   // text props
   if(single&&single.type==="text"){
-    h+=`<div class="sect"><div class="field-label">Text</div>
-      <select class="selectbox" id="tFont" style="margin-bottom:6px">${["Inter","Roboto","Open Sans","Lato","Montserrat","Poppins","Arial","Helvetica","Georgia","Times New Roman","Courier New","Verdana"].map(o=>`<option ${single.fontFamily===o?"selected":""}>${o}</option>`).join("")}</select>
+    h+=`<div class="sect"><div class="field-label" style="display:flex;justify-content:space-between;align-items:center">Text`
+      +`<button class="lact" id="saveTxtTokBtn" title="Save typography as reusable style" style="width:auto;padding:0 5px;font-size:10px;text-transform:none;letter-spacing:0">+ Style</button></div>`;
+    if(tk.texts.length){
+      h+=`<select class="selectbox" id="txtTokSel" style="margin-bottom:6px"><option value="">Text style: Custom</option>`
+        +tk.texts.map(tt=>`<option value="${esc(tt.id)}" ${single.textTokenId===tt.id?"selected":""}>${esc(tt.name)} (${tt.fontSize}px · ${tt.fontWeight})</option>`).join("")
+        +`</select>`;
+    }
+    h+=`<select class="selectbox" id="tFont" style="margin-bottom:6px">${["Inter","Roboto","Open Sans","Lato","Montserrat","Poppins","Arial","Helvetica","Georgia","Times New Roman","Courier New","Verdana"].map(o=>`<option ${single.fontFamily===o?"selected":""}>${o}</option>`).join("")}</select>
       <div class="row"><span class="ipair"><label>Size</label><input id="tSize" value="${single.fontSize}"></span><span class="ipair"><label>Wt</label><input id="tWeight" value="${single.fontWeight}"></span></div>
       <div class="row"><span class="ipair"><label>LH</label><input id="tLH" value="${single.lineHeight}"></span><span class="ipair"><label>LS</label><input id="tLS" value="${single.letterSpacing||0}"></span></div>
-      <div class="seg" style="margin-bottom:6px">${["left","center","right"].map(a=>`<button data-talign="${a}" class="${single.align===a?'on':''}">${alIcon(a==='center'?'hcenter':a)}</button>`).join("")}</div>
-      <div class="fillrow"><span class="swatch" id="tColor" style="background:${single.textColor}"></span><input class="hex" id="tColorHex" value="${single.textColor}"></div></div>`;
+      <div class="seg" style="margin-bottom:6px">${["left","center","right"].map(a=>`<button data-talign="${a}" class="${single.align===a?'on':''}">${alIcon(a==='center'?'hcenter':a)}</button>`).join("")}</div>`;
+    if(tk.colors.length){
+      h+=`<select class="selectbox" id="txtColTokSel" style="margin-bottom:6px"><option value="">Text color: Custom</option>`
+        +tk.colors.map(ct=>`<option value="${esc(ct.id)}" ${single.colorTokenId===ct.id?"selected":""}>● ${esc(ct.name)} (${esc(ct.color)})</option>`).join("")
+        +`</select>`;
+    }
+    h+=`<div class="fillrow"><span class="swatch" id="tColor" style="background:${single.textColor}"></span><input class="hex" id="tColorHex" value="${single.textColor}"></div></div>`;
   }
   // effects
   h+=`<div class="sect"><div class="field-label">Effects</div>`;
@@ -1626,11 +1957,37 @@ function alGridToAlign(L,r,c){ const v=["start","center","end"]; const horiz=L.d
 function alIcon(a){ const m={left:'<path d="M4 4v16M8 9h8v3H8z"/>',right:'<path d="M20 4v16M8 9h8v3H8z"/>',hcenter:'<path d="M12 4v16M8 9h8v3H8z"/>',top:'<path d="M4 4h16M9 8v8h3V8z"/>',bottom:'<path d="M4 20h16M9 8v8h3V8z"/>',vcenter:'<path d="M4 12h16M9 8v8h3V8z"/>'};
   return `<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6">${m[a]}</svg>`; }
 function fillRow(f,i,kind){
-  return `<div class="fillrow"><span class="swatch" data-${kind}="${i}" style="background:${f.type==='linear'?'linear-gradient(90deg,'+((f.stops&&f.stops[0]&&f.stops[0].c)||f.color||'#fff')+','+((f.stops&&f.stops[1]&&f.stops[1].c)||'#000')+')':f.color}"></span>`+
-    `<input class="hex" data-${kind}hex="${i}" value="${f.color||'#ffffff'}"><input class="op" data-${kind}op="${i}" value="${Math.round((f.opacity??1)*100)}">`+
-    `<button class="vis" data-${kind}eye="${i}" title="Eyedropper (I)"><svg viewBox="0 0 24 24"><path d="M2 22l5-1 11-11-4-4L3 17zM14 6l4 4M16.5 3.5a2.1 2.1 0 013 3L18 8l-3-3z"/></svg></button>`+
-    `<button class="vis" data-${kind}vis="${i}"><svg viewBox="0 0 24 24">${f.visible===false?'<path d="M3 3l18 18M10.6 5.1A9 9 0 0121 12"/>':'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>'}</svg></button>`+
-    `<button class="rm" data-${kind}rm="${i}"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>`;
+  const s0=(f.stops&&f.stops[0]&&f.stops[0].c)||f.color||"#5b4bdb";
+  const s1=(f.stops&&f.stops[1]&&f.stops[1].c)||"#3aa6c9";
+  const swBg = f.type==="linear" ? `linear-gradient(90deg,${s0},${s1})`
+             : f.type==="radial" ? `radial-gradient(circle,${s0},${s1})`
+             : (f.color||"#ffffff");
+  const modeSel=`<select class="selectbox" data-${kind}mode="${i}" style="width:66px;height:26px;padding:0 5px;font-size:11px;flex-shrink:0">`
+    +`<option value="solid" ${(!f.type||f.type==="solid")?"selected":""}>Solid</option>`
+    +`<option value="linear" ${f.type==="linear"?"selected":""}>Linear</option>`
+    +`<option value="radial" ${f.type==="radial"?"selected":""}>Radial</option></select>`;
+  let html=`<div class="fillrow"><span class="swatch" data-${kind}="${i}" style="background:${swBg}"></span>${modeSel}`;
+  if(!f.type || f.type==="solid"){
+    html+=`<input class="hex" data-${kind}hex="${i}" value="${f.color||'#ffffff'}">`;
+  } else {
+    html+=`<span style="flex:1;font-size:10.5px;color:var(--mist)">${f.type==="radial"?"Radial":"Linear"} stops</span>`;
+  }
+  html+=`<input class="op" data-${kind}op="${i}" value="${Math.round((f.opacity??1)*100)}" title="Opacity %">`
+    +`<button class="vis" data-${kind}eye="${i}" title="Eyedropper (I)"><svg viewBox="0 0 24 24"><path d="M2 22l5-1 11-11-4-4L3 17zM14 6l4 4M16.5 3.5a2.1 2.1 0 013 3L18 8l-3-3z"/></svg></button>`
+    +`<button class="vis" data-${kind}vis="${i}"><svg viewBox="0 0 24 24">${f.visible===false?'<path d="M3 3l18 18M10.6 5.1A9 9 0 0121 12"/>':'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>'}</svg></button>`
+    +`<button class="rm" data-${kind}rm="${i}"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>`;
+  if(f.type==="linear" || f.type==="radial"){
+    const extraLbl = f.type==="linear" ? "∠" : "R%";
+    const extraVal = f.type==="linear" ? Math.round(f.angle||0) : Math.round((f.r??0.5)*100);
+    html+=`<div class="fillrow" style="padding-left:6px;margin-top:-2px">`
+      +`<span class="swatch" data-${kind}s0="${i}" style="width:18px;height:18px;background:${s0}"></span>`
+      +`<input class="hex" data-${kind}s0hex="${i}" value="${s0}" style="height:24px;font-size:10.5px">`
+      +`<span class="swatch" data-${kind}s1="${i}" style="width:18px;height:18px;background:${s1}"></span>`
+      +`<input class="hex" data-${kind}s1hex="${i}" value="${s1}" style="height:24px;font-size:10.5px">`
+      +`<span class="ipair" style="flex:0 0 58px;height:24px;padding:0 5px"><label>${extraLbl}</label><input data-${kind}param="${i}" value="${extraVal}"></span>`
+      +`</div>`;
+  }
+  return html;
 }
 
 function bindDesign(single, ids){
@@ -1645,7 +2002,9 @@ function bindDesign(single, ids){
     onNum("pR",(n,v)=>{ n.rotation=num(v,0); });
     onNum("pCR",(n,v)=>{ if("cornerRadius"in n) n.cornerRadius=Math.max(0,num(v,0)); });
     const clip=$("pClip"); if(clip) clip.onchange=e=>setProp(n=>{if(n.type==="frame")n.clip=e.target.checked;});
+    const msk=$("pMask"); if(msk) msk.onchange=e=>{ setProp(n=>{ n.isMask=e.target.checked; }); renderLayers(); };
   } else {
+    $("pMaskGroupBtn") && ($("pMaskGroupBtn").onclick=()=>toggleMaskSelection());
     // multi-select: move AABB
     const bb=selectionAABB([...SEL]);
     onNum("pX",()=>{}); // handled via offset below
@@ -1684,10 +2043,61 @@ function bindDesign(single, ids){
   const bindAxisSize=(id,getAxis)=>{ const el=$(id); if(!el) return; el.onchange=e=>setProp(n=>{ if(!n.layout) return; const L=normalizeLayout(n.layout); L.resize[getAxis(L)]=e.target.value; }); };
   bindAxisSize("alW", L=>L.dir==="h"?"primary":"counter");
   bindAxisSize("alH", L=>L.dir==="h"?"counter":"primary");
-  // fills
-  c.querySelectorAll("[data-fill]").forEach(s=>{ const i=+s.dataset.fill; s.onclick=()=>pickColor(N(single?.id||[...SEL][0]).fills[i].color,col=>setProp(n=>{if(n.fills&&n.fills[i]){n.fills[i].type="solid";n.fills[i].color=col;}})); });
-  c.querySelectorAll("[data-filleye]").forEach(b=>{ const i=+b.dataset.filleye; b.onclick=()=>eyePick(N(single?.id||[...SEL][0])?.fills?.[i]?.color, col=>setProp(n=>{if(n.fills&&n.fills[i]){n.fills[i].type="solid";n.fills[i].color=col;}})); });
-  c.querySelectorAll("[data-fillhex]").forEach(inp=>{ const i=+inp.dataset.fillhex; inp.onchange=e=>{const h=normHex(e.target.value); if(h)setProp(n=>{if(n.fills&&n.fills[i])n.fills[i].color=h;});}; });
+  // fills & color tokens
+  $("fillTokSel") && ($("fillTokSel").onchange=e=>{
+    const tid=e.target.value;
+    setProp(n=>{
+      n.colorTokenId=tid||null;
+      if(tid && n.fills){
+        if(!n.fills.length) n.fills.push({type:"solid",color:"#5b4bdb",opacity:1,visible:true});
+        const ct=ensureTokens().colors.find(x=>x.id===tid);
+        if(ct){ n.fills[0].type="solid"; n.fills[0].color=ct.color; n.fills[0].tokenId=tid; }
+      } else if(n.fills && n.fills[0]){ delete n.fills[0].tokenId; }
+    });
+  });
+  $("saveFillTokBtn") && ($("saveFillTokBtn").onclick=()=>{
+    const ref=single||N([...SEL][0]);
+    const col=(ref&&ref.fills&&ref.fills[0]&&ref.fills[0].color)||"#5b4bdb";
+    const nm=(ref&&ref.name?ref.name:"Accent")+" color";
+    const id="ct_"+nid();
+    snapshot();
+    ensureTokens().colors.push({id, name:nm, color:col});
+    [...SEL].forEach(sid=>{ const sn=N(sid); if(sn){ sn.colorTokenId=id; if(sn.fills&&sn.fills[0]) sn.fills[0].tokenId=id; } });
+    renderScene(); renderRight();
+    toast("Saved color token: "+nm);
+  });
+  c.querySelectorAll("[data-fillmode]").forEach(sel=>{
+    const i=+sel.dataset.fillmode;
+    sel.onchange=e=>{
+      const mode=e.target.value;
+      setProp(n=>{
+        if(!n.fills||!n.fills[i]) return;
+        const f=n.fills[i];
+        n.colorTokenId=null; delete f.tokenId;
+        const baseCol=f.color||(f.stops&&f.stops[0]&&f.stops[0].c)||"#5b4bdb";
+        const endCol=(f.stops&&f.stops[1]&&f.stops[1].c)||"#3aa6c9";
+        f.type=mode;
+        f.color=baseCol;
+        if(mode==="linear" || mode==="radial"){
+          if(!f.stops || f.stops.length<2) f.stops=[{o:0,c:baseCol},{o:1,c:endCol}];
+          if(mode==="linear" && f.angle==null) f.angle=45;
+          if(mode==="radial"){ if(f.cx==null) f.cx=0.5; if(f.cy==null) f.cy=0.5; if(f.r==null) f.r=0.5; }
+        }
+      });
+    };
+  });
+  c.querySelectorAll("[data-fill]").forEach(s=>{ const i=+s.dataset.fill; s.onclick=()=>{
+    const curF=N(single?.id||[...SEL][0])?.fills?.[i];
+    if(curF && (curF.type==="linear"||curF.type==="radial")) return;
+    pickColor(curF?.color||"#5b4bdb",col=>setProp(n=>{if(n.fills&&n.fills[i]){n.colorTokenId=null;delete n.fills[i].tokenId;n.fills[i].type="solid";n.fills[i].color=col;}}));
+  }; });
+  c.querySelectorAll("[data-filleye]").forEach(b=>{ const i=+b.dataset.filleye; b.onclick=()=>eyePick(N(single?.id||[...SEL][0])?.fills?.[i]?.color, col=>setProp(n=>{if(n.fills&&n.fills[i]){n.colorTokenId=null;delete n.fills[i].tokenId;n.fills[i].type="solid";n.fills[i].color=col;}})); });
+  c.querySelectorAll("[data-fillhex]").forEach(inp=>{ const i=+inp.dataset.fillhex; inp.onchange=e=>{const h=normHex(e.target.value); if(h)setProp(n=>{if(n.fills&&n.fills[i]){n.colorTokenId=null;delete n.fills[i].tokenId;n.fills[i].color=h;}});}; });
+  c.querySelectorAll("[data-fills0]").forEach(sw=>{ const i=+sw.dataset.fills0; sw.onclick=()=>{ const cur=N(single?.id||[...SEL][0])?.fills?.[i]?.stops?.[0]?.c||"#5b4bdb"; pickColor(cur, col=>setProp(n=>{ const f=n.fills&&n.fills[i]; if(f){ f.stops=f.stops||[{o:0,c:col},{o:1,c:"#3aa6c9"}]; f.stops[0].c=col; f.color=col; } })); }; });
+  c.querySelectorAll("[data-fills1]").forEach(sw=>{ const i=+sw.dataset.fills1; sw.onclick=()=>{ const cur=N(single?.id||[...SEL][0])?.fills?.[i]?.stops?.[1]?.c||"#3aa6c9"; pickColor(cur, col=>setProp(n=>{ const f=n.fills&&n.fills[i]; if(f){ f.stops=f.stops||[{o:0,c:f.color||"#5b4bdb"},{o:1,c:col}]; f.stops[1].c=col; } })); }; });
+  c.querySelectorAll("[data-fills0hex]").forEach(inp=>{ const i=+inp.dataset.fills0hex; inp.onchange=e=>{ const h=normHex(e.target.value); if(h) setProp(n=>{ const f=n.fills&&n.fills[i]; if(f){ f.stops=f.stops||[{o:0,c:h},{o:1,c:"#3aa6c9"}]; f.stops[0].c=h; f.color=h; } }); }; });
+  c.querySelectorAll("[data-fills1hex]").forEach(inp=>{ const i=+inp.dataset.fills1hex; inp.onchange=e=>{ const h=normHex(e.target.value); if(h) setProp(n=>{ const f=n.fills&&n.fills[i]; if(f){ f.stops=f.stops||[{o:0,c:f.color||"#5b4bdb"},{o:1,c:h}]; f.stops[1].c=h; } }); }; });
+  c.querySelectorAll("[data-fillparam]").forEach(inp=>{ const i=+inp.dataset.fillparam; inp.onchange=e=>{ setProp(n=>{ const f=n.fills&&n.fills[i]; if(!f) return; if(f.type==="linear") f.angle=num(e.target.value,0); else if(f.type==="radial") f.r=Math.max(0.05,Math.min(2,num(e.target.value,50)/100)); }); }; });
   c.querySelectorAll("[data-fillop]").forEach(inp=>{ const i=+inp.dataset.fillop; inp.onchange=e=>setProp(n=>{if(n.fills&&n.fills[i])n.fills[i].opacity=Math.max(0,Math.min(1,num(e.target.value,100)/100));}); });
   c.querySelectorAll("[data-fillvis]").forEach(b=>{ const i=+b.dataset.fillvis; b.onclick=()=>setProp(n=>{if(n.fills&&n.fills[i])n.fills[i].visible=n.fills[i].visible===false;}); });
   c.querySelectorAll("[data-fillrm]").forEach(b=>{ const i=+b.dataset.fillrm; b.onclick=()=>setProp(n=>{if(n.fills)n.fills.splice(i,1);}); });
@@ -1700,14 +2110,31 @@ function bindDesign(single, ids){
   c.querySelector("[data-addstroke]") && (c.querySelector("[data-addstroke]").onclick=()=>setProp(n=>{(n.strokes=n.strokes||[]).push({color:"#0d0d12",weight:1,align:"center",opacity:1,visible:true});}));
   // text
   if(single&&single.type==="text"){
-    $("tFont").onchange=e=>setProp(n=>n.fontFamily=e.target.value);
-    $("tSize").onchange=e=>setProp(n=>{n.fontSize=Math.max(1,num(e.target.value,24)); if(n.autosize)autosizeText(n);});
-    $("tWeight").onchange=e=>setProp(n=>n.fontWeight=num(e.target.value,400));
-    $("tLH").onchange=e=>setProp(n=>n.lineHeight=num(e.target.value,1.3));
-    $("tLS").onchange=e=>setProp(n=>n.letterSpacing=num(e.target.value,0));
+    $("txtTokSel") && ($("txtTokSel").onchange=e=>{
+      const tid=e.target.value;
+      setProp(n=>{ n.textTokenId=tid||null; });
+    });
+    $("saveTxtTokBtn") && ($("saveTxtTokBtn").onclick=()=>{
+      const id="tt_"+nid();
+      const nm=(single.name||"Text")+" style";
+      snapshot();
+      ensureTokens().texts.push({id, name:nm, fontFamily:single.fontFamily, fontSize:single.fontSize, fontWeight:single.fontWeight, lineHeight:single.lineHeight, letterSpacing:single.letterSpacing||0});
+      single.textTokenId=id;
+      renderScene(); renderRight();
+      toast("Saved text style: "+nm);
+    });
+    $("txtColTokSel") && ($("txtColTokSel").onchange=e=>{
+      const tid=e.target.value;
+      setProp(n=>{ n.colorTokenId=tid||null; });
+    });
+    $("tFont").onchange=e=>setProp(n=>{n.textTokenId=null; n.fontFamily=e.target.value;});
+    $("tSize").onchange=e=>setProp(n=>{n.textTokenId=null; n.fontSize=Math.max(1,num(e.target.value,24)); if(n.autosize)autosizeText(n);});
+    $("tWeight").onchange=e=>setProp(n=>{n.textTokenId=null; n.fontWeight=num(e.target.value,400);});
+    $("tLH").onchange=e=>setProp(n=>{n.textTokenId=null; n.lineHeight=num(e.target.value,1.3);});
+    $("tLS").onchange=e=>setProp(n=>{n.textTokenId=null; n.letterSpacing=num(e.target.value,0);});
     c.querySelectorAll("[data-talign]").forEach(b=>b.onclick=()=>setProp(n=>n.align=b.dataset.talign));
-    $("tColor").onclick=()=>pickColor(single.textColor,col=>setProp(n=>n.textColor=col));
-    $("tColorHex").onchange=e=>{const h=normHex(e.target.value);if(h)setProp(n=>n.textColor=h);};
+    $("tColor").onclick=()=>pickColor(single.textColor,col=>setProp(n=>{n.colorTokenId=null; n.textColor=col;}));
+    $("tColorHex").onchange=e=>{const h=normHex(e.target.value);if(h)setProp(n=>{n.colorTokenId=null; n.textColor=h;});};
   }
   // effects
   c.querySelectorAll("[data-fxtype]").forEach(s=>{ const i=+s.dataset.fxtype; s.onchange=e=>setProp(n=>{if(n.effects&&n.effects[i])n.effects[i].type=e.target.value;}); });
@@ -1783,6 +2210,8 @@ function nodeToCSS(n){
     if(n.type!=="text" || !n.autosize) lines.push(`width: ${Math.round(n.w)}px;`);
     if(n.type!=="line" && (n.type!=="text" || !n.autosize)) lines.push(`height: ${Math.round(n.h)}px;`);
   }
+  const tk=ensureTokens();
+  const findColTok=id=>id ? tk.colors.find(c=>c.id===id) : null;
   if(n.type==="text"){
     lines.push(`font-family: "${n.fontFamily}", sans-serif;`);
     lines.push(`font-size: ${n.fontSize}px;`);
@@ -1790,19 +2219,26 @@ function nodeToCSS(n){
     lines.push(`line-height: ${n.lineHeight};`);
     if(n.letterSpacing) lines.push(`letter-spacing: ${n.letterSpacing}px;`);
     if(n.align && n.align!=="left") lines.push(`text-align: ${n.align};`);
-    lines.push(`color: ${n.textColor};`);
+    const ct=findColTok(n.colorTokenId);
+    lines.push(`color: ${ct ? `var(--color-${tokenSlug(ct.name,"accent")}, ${n.textColor})` : n.textColor};`);
   } else {
     const f=n.fills && n.fills.find(x=>x.visible!==false);
     if(f){
       if(f.type==="solid"){
         const op=f.opacity??1;
+        const ct=findColTok(f.tokenId||n.colorTokenId);
         if(op<1 && /^#[0-9a-f]{6}$/i.test(f.color)){
           const v=parseInt(f.color.slice(1),16);
           lines.push(`background: rgba(${(v>>16)&255}, ${(v>>8)&255}, ${v&255}, ${+op.toFixed(2)});`);
-        } else lines.push(`background: ${f.color};`);
+        } else {
+          lines.push(`background: ${ct ? `var(--color-${tokenSlug(ct.name,"accent")}, ${f.color})` : f.color};`);
+        }
       } else if(f.type==="linear"){
         const stops=(f.stops||[{o:0,c:f.color||"#fff"},{o:1,c:"#000"}]).map(s=>`${s.c} ${Math.round((s.o||0)*100)}%`).join(", ");
         lines.push(`background: linear-gradient(${Math.round((f.angle||0)+90)}deg, ${stops});`);
+      } else if(f.type==="radial"){
+        const stops=(f.stops||[{o:0,c:f.color||"#fff"},{o:1,c:"#5b4bdb"}]).map(s=>`${s.c} ${Math.round((s.o||0)*100)}%`).join(", ");
+        lines.push(`background: radial-gradient(circle at ${Math.round((f.cx??0.5)*100)}% ${Math.round((f.cy??0.5)*100)}%, ${stops});`);
       }
     }
     const st=n.strokes && n.strokes.find(x=>x.visible!==false);
@@ -1923,6 +2359,7 @@ function closeAllPops(){ document.querySelectorAll(".popover.open").forEach(p=>p
 function togglePop(pop,btn){ const wasOpen=pop.classList.contains("open"); closeAllPops(); if(!wasOpen){ pop.classList.add("open"); positionPop(pop,btn); } }
 
 $("menuBtn").onclick=()=>togglePop($("fileMenu"),$("menuBtn"));
+$("maskBtn").onclick=()=>toggleMaskSelection();
 $("boolBtn").onclick=()=>togglePop($("boolMenu"),$("boolBtn"));
 $("alignBtn").onclick=()=>togglePop($("alignMenu"),$("alignBtn"));
 document.addEventListener("pointerdown",e=>{
@@ -2046,6 +2483,42 @@ function group(){
   SEL=new Set([g.id]); drillRoot=null;
   renderScene(); renderPanels();
 }
+function toggleMaskSelection(){
+  const ids=[...SEL].filter(id=>N(id));
+  if(!ids.length){ toast("Select a shape (or shape + layers above it) to toggle mask"); return; }
+  snapshot();
+  if(ids.length===1){
+    const n=N(ids[0]);
+    if(n.type==="group" && !n.isMask && (n.children||[]).some(cid=>N(cid)&&N(cid).isMask)){
+      (n.children||[]).forEach(cid=>{ if(N(cid)) N(cid).isMask=false; });
+      toast("Mask disabled");
+    } else {
+      n.isMask=!n.isMask;
+      toast(n.isMask ? "Mask active — clips sibling layers above it" : "Mask disabled");
+    }
+  } else {
+    const order=globalZOrder();
+    const sorted=ids.slice().sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+    const bottom=N(sorted[0]);
+    if(bottom.isMask){
+      sorted.forEach(id=>{ if(N(id)) N(id).isMask=false; });
+      toast("Mask disabled");
+    } else {
+      // Wrap multi-selection into a Mask Group with bottom shape acting as mask
+      const bb=selectionAABB(sorted);
+      const g=defaults("group"); g.name="Mask group"; g.x=bb.x; g.y=bb.y; g.w=bb.w; g.h=bb.h;
+      const firstParent=bottom.parent||null;
+      sorted.forEach(id=>removeFromParent(N(id)));
+      addNode(g, firstParent);
+      sorted.forEach(id=>{ const cn=N(id); cn.parent=g.id; g.children.push(id); });
+      bottom.isMask=true;
+      SEL=new Set([g.id]); drillRoot=null;
+      toast("Created mask group from bottom shape");
+    }
+  }
+  renderScene(); renderPanels();
+}
+
 function ungroup(){
   const ids=[...SEL]; const newSel=new Set(); let did=false;
   snapshot();
@@ -2400,7 +2873,7 @@ function selectionSVG(ids){
     return 0;
   });
   const b=selectionAABB(ids); if(!b) return null;
-  const defs=[]; const body=zsorted.map(n=>nodeSVG(n,defs)).join("");
+  const defs=[]; const body=renderSiblingListSVG(zsorted, n=>n, defs);
   const w=Math.max(1,Math.round(b.w)), hh=Math.max(1,Math.round(b.h));
   return {svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${hh}" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"><defs>${defs.join("")}</defs>${body}</svg>`, b};
 }
@@ -2555,8 +3028,9 @@ function canUseFSAccess(){
   return typeof window!=="undefined" && typeof location!=="undefined" && location.protocol!=="file:" && ("showSaveFilePicker" in window || "showOpenFilePicker" in window);
 }
 function buildFiggyJSON(){
+  syncAllTokens();
   syncAllComponents();
-  return JSON.stringify({ _format:"raven-figgy", version:1, doc:{ name:DOC.name, pages:DOC.pages, components:serializeComps(), cur:DOC.cur } });
+  return JSON.stringify({ _format:"raven-figgy", version:1, doc:{ name:DOC.name, pages:DOC.pages, components:serializeComps(), tokens:ensureTokens(), cur:DOC.cur } });
 }
 async function saveFiggy(forceSaveAs){
   commitEdits();
@@ -2641,7 +3115,7 @@ function handleIncomingFile(f, dropPt, fileHandle){
 }
 function newDoc(){
   if(!confirm("Start a new document? Unsaved changes will be lost.")) return;
-  DOC.name="Untitled"; DOC.pages=[blankPage("Page 1")]; DOC.components={}; DOC.cur=0;
+  DOC.name="Untitled"; DOC.pages=[blankPage("Page 1")]; DOC.components={}; DOC.tokens={colors:[],texts:[]}; DOC.cur=0;
   saveHandle=null;
   SEL=new Set(); drillRoot=null; exitVectorEdit(); UNDO.length=0; REDO.length=0;
   const dn=$("docName"); if(dn) dn.value=DOC.name;
@@ -2655,7 +3129,7 @@ function loadFiggy(txt,name,fileHandle){
   try{
     const j=JSON.parse(txt); const d=j.doc||j;
     if(!d.pages || !Array.isArray(d.pages)) throw new Error("bad");
-    DOC.name=d.name||name.replace(/\.[^.]+$/,""); DOC.pages=d.pages; DOC.components=d.components||{}; DOC.cur=Math.min(d.cur||0, d.pages.length-1);
+    DOC.name=d.name||name.replace(/\.[^.]+$/,""); DOC.pages=d.pages; DOC.components=d.components||{}; DOC.tokens=d.tokens||{colors:[],texts:[]}; ensureTokens(); DOC.cur=Math.min(d.cur||0, d.pages.length-1);
     saveHandle=fileHandle||null;
     SEL=new Set(); drillRoot=null; exitVectorEdit(); UNDO.length=0; REDO.length=0;
     const dn=$("docName"); if(dn) dn.value=DOC.name;
@@ -2823,24 +3297,39 @@ function importSVG(txt, name, dropPt){
     const sx=outW/Math.max(1e-6,vbW), sy=outH/Math.max(1e-6,vbH);
     const rootM=[sx, 0, 0, sy, ox - vbX*sx, oy - vbY*sy];
 
-    // Parse linearGradients in <defs>
+    // Parse linearGradients and radialGradients in <defs>
     const grads={};
+    const parseGradStops=gEl=>[...gEl.querySelectorAll("stop")].map(sp=>{
+      let off=sp.getAttribute("offset")||"0";
+      off=off.endsWith("%")?parseFloat(off)/100:parseFloat(off);
+      let sc=sp.getAttribute("stop-color");
+      const stAttr=sp.getAttribute("style")||"";
+      const m=/stop-color\s*:\s*([^;]+)/i.exec(stAttr); if(m) sc=m[1];
+      const pc=parseSVGColor(sc,"#000000");
+      return {o:Math.max(0,Math.min(1,isNaN(off)?0:off)), c:(pc&&pc.color)||"#000000"};
+    });
+    const parseFrac=(raw,def)=>{
+      if(raw==null || raw==="") return def;
+      const v=String(raw).trim();
+      const n=v.endsWith("%")?parseFloat(v)/100:parseFloat(v);
+      return isNaN(n)?def:n;
+    };
     root.querySelectorAll("linearGradient").forEach(lg=>{
       const id=lg.getAttribute("id"); if(!id) return;
-      const stops=[...lg.querySelectorAll("stop")].map(sp=>{
-        let off=sp.getAttribute("offset")||"0";
-        off=off.endsWith("%")?parseFloat(off)/100:parseFloat(off);
-        let sc=sp.getAttribute("stop-color");
-        const stAttr=sp.getAttribute("style")||"";
-        const m=/stop-color\s*:\s*([^;]+)/i.exec(stAttr); if(m) sc=m[1];
-        const pc=parseSVGColor(sc,"#000000");
-        return {o:Math.max(0,Math.min(1,isNaN(off)?0:off)), c:(pc&&pc.color)||"#000000"};
-      });
+      const stops=parseGradStops(lg);
       if(stops.length){
-        const x1=parseFloat(lg.getAttribute("x1")||0), y1=parseFloat(lg.getAttribute("y1")||0);
-        const x2=parseFloat(lg.getAttribute("x2")||1), y2=parseFloat(lg.getAttribute("y2")||0);
+        const x1=parseFrac(lg.getAttribute("x1"),0), y1=parseFrac(lg.getAttribute("y1"),0);
+        const x2=parseFrac(lg.getAttribute("x2"),1), y2=parseFrac(lg.getAttribute("y2"),0);
         const ang=Math.atan2(y2-y1,x2-x1)/RAD;
         grads[id]={type:"linear", color:stops[0].c, stops, angle:Math.round(ang), opacity:1, visible:true};
+      }
+    });
+    root.querySelectorAll("radialGradient").forEach(rg=>{
+      const id=rg.getAttribute("id"); if(!id) return;
+      const stops=parseGradStops(rg);
+      if(stops.length){
+        const cx=parseFrac(rg.getAttribute("cx"),0.5), cy=parseFrac(rg.getAttribute("cy"),0.5), r=parseFrac(rg.getAttribute("r"),0.5);
+        grads[id]={type:"radial", color:stops[0].c, stops, cx, cy, r, opacity:1, visible:true};
       }
     });
     // Parse basic <style> rules
@@ -3115,8 +3604,11 @@ window.addEventListener("keydown", e=>{
     return;
   }
 
+  if(e.key==="Alt" && !altDown){ altDown=true; altHoverId=resolveRedlineTarget(); drawOverlay(); }
+
   if(mod){
     const k=e.key.toLowerCase();
+    if((k==="m"||e.code==="KeyM") && (e.altKey||e.ctrlKey)){ e.preventDefault(); toggleMaskSelection(); return; }
     if((k==="k"||e.code==="KeyK") && e.altKey){ e.preventDefault(); createComponent(); return; }
     if(k==="z"){ e.preventDefault(); if(e.shiftKey) redo(); else undo(); return; }
     if(k==="y"){ e.preventDefault(); redo(); return; }
@@ -3182,9 +3674,11 @@ window.addEventListener("keydown", e=>{
 
 window.addEventListener("keyup", e=>{
   if(e.code==="Space" && spaceDown){ spaceDown=false; stage.style.cursor=""; }
+  if(e.key==="Alt" && altDown){ altDown=false; altHoverId=null; drawOverlay(); }
 });
 window.addEventListener("blur", ()=>{
   if(spaceDown){ spaceDown=false; stage.style.cursor=""; }
+  if(altDown){ altDown=false; altHoverId=null; drawOverlay(); }
 });
 
 window.addEventListener("resize", ()=>{ if($("present").classList.contains("on")) showScreen(PRES.idx); else renderScene(); });
@@ -3229,6 +3723,27 @@ function seedDemo(){
   btn.reactions=[{trigger:"click",action:"navigate",target:f2.id,transition:"dissolve"}];
   btnT.reactions=[{trigger:"click",action:"navigate",target:f2.id,transition:"dissolve"}];
   back.reactions=[{trigger:"click",action:"navigate",target:f1.id,transition:"dissolve"}];
+
+  // starter document tokens
+  const tk=ensureTokens();
+  if(!tk.colors.length){
+    tk.colors.push(
+      {id:"ct_brand", name:"Brand Primary", color:"#5b4bdb"},
+      {id:"ct_cyan", name:"Accent Cyan", color:"#3aa6c9"},
+      {id:"ct_ink", name:"Surface Ink", color:"#0d0d12"}
+    );
+    hero.colorTokenId="ct_brand"; hero.fills[0].tokenId="ct_brand";
+    btn.colorTokenId="ct_brand"; btn.fills[0].tokenId="ct_brand";
+    star.colorTokenId="ct_cyan"; star.fills[0].tokenId="ct_cyan";
+  }
+  if(!tk.texts.length){
+    tk.texts.push(
+      {id:"tt_display", name:"Display Heading", fontFamily:"Inter", fontSize:30, fontWeight:700, lineHeight:1.15, letterSpacing:0},
+      {id:"tt_body", name:"Body Copy", fontFamily:"Inter", fontSize:15, fontWeight:400, lineHeight:1.4, letterSpacing:0}
+    );
+    h1.textTokenId="tt_display";
+    sub.textTokenId="tt_body";
+  }
 }
 
 window.addEventListener("beforeunload", e=>{
@@ -3237,8 +3752,9 @@ window.addEventListener("beforeunload", e=>{
     e.returnValue="";
   }
 });
-if(typeof location!=="undefined" && location.protocol && location.protocol.startsWith("http") && typeof navigator!=="undefined" && "serviceWorker" in navigator){
-  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if(typeof location!=="undefined" && location.protocol && location.protocol.startsWith("http")){
+  const ml=document.createElement("link"); ml.rel="manifest"; ml.href="manifest.webmanifest"; document.head.appendChild(ml);
+  if(typeof navigator!=="undefined" && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 }
 
 function init(){

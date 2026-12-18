@@ -33,13 +33,16 @@ Common workflow:
 
 **Styling (design panel & developer handoff)**
 - Position, size, rotation, and corner radius.
-- Fills (solid and linear gradient) with **Eyedropper (`I`)** sampling (uses the native `EyeDropper` API where supported, with color‑picker fallback), strokes, opacity.
+- **Fills (solid, linear gradient, and radial gradient)** with gradient stop and angle/radius editors, **Eyedropper (`I`)** sampling (uses the native `EyeDropper` API where supported, with color‑picker fallback), strokes, and opacity.
+- **Document Color & Text Style Tokens**: define reusable document‑level colour and typography tokens in the Design panel (when no layer is selected or via `+ Token` / `+ Style` on a layer); editing a token updates every linked layer across all pages live, and **Copy CSS Variables (`:root`)** exports ready‑to‑paste CSS custom properties.
+- **Alt‑Hover Redline Measurements**: hold `Alt` (`Option`) with a layer selected while hovering another layer (or inside a parent frame) to inspect exact pixel distances and alignment guides on the canvas.
 - Effects: drop shadow, inner shadow, and layer blur.
 - Full text properties (family, size, weight, line height, letter spacing, alignment, colour).
-- **One‑click Copy CSS & Copy SVG**: inspect and copy production CSS (including Flexbox rules for Auto Layout frames, gradients, borders, border‑radius, shadows, blur, opacity, and transforms) or clean standalone SVG markup for any selected layer.
+- **One‑click Copy CSS & Copy SVG**: inspect and copy production CSS (including CSS custom property `var(--color-...)` references for token‑linked layers, Flexbox rules for Auto Layout frames, linear and radial gradients, borders, border‑radius, shadows, blur, opacity, and transforms) or clean standalone SVG markup for any selected layer.
 
 **Vectors, layout & composition**
-- **Editable Vector SVG Import**: open or drag‑and‑drop `.svg` files onto the stage to convert `<rect>`, `<circle>`, `<ellipse>`, `<line>`, `<polygon>`, `<polyline>`, `<path>`, `<text>`, `<image>`, `<g>` groups, 2D affine transforms, `<linearGradient>`, and `<style>` rules into real, individually editable Figgy layers.
+- **Editable Vector SVG Import**: open or drag‑and‑drop `.svg` files onto the stage to convert `<rect>`, `<circle>`, `<ellipse>`, `<line>`, `<polygon>`, `<polyline>`, `<path>`, `<text>`, `<image>`, `<g>` groups, 2D affine transforms, `<linearGradient>`, `<radialGradient>`, and `<style>` rules into real, individually editable Figgy layers.
+- **Clipping Masks (`Use as mask` / `⌃⌘M` / `Ctrl+Alt+M`)**: mask sibling or grouped photos and vector layers inside circles, rounded rectangles, stars, polygons, or custom Bézier paths across the live stage and SVG/PNG/JPG/PDF export.
 - **Cubic Bézier Pen tool (`P`) & Direct Vector Edit mode**: click for corner anchors or click‑drag for smooth cubic tangent handles with a live rubber‑band curve preview; double‑click any `path` layer to drag anchors and Bézier handles directly (`Alt+click` toggles smooth/corner, `Delete` removes an anchor).
 - **Auto layout** — see below.
 - Alignment, distribution, and "tidy up" grid arrangement.
@@ -77,6 +80,8 @@ Auto layout behaves like the equivalent feature in mainstream design tools:
 |---|---|
 | Tools | `V` move · `F` frame · `R` rectangle · `O` ellipse · `L` line · `P` pen · `T` text · `I` eyedropper · `H` hand |
 | Toggle auto layout | `⇧A` |
+| Use as mask | `⌃⌘M` / `Ctrl+Alt+M` |
+| Measure distances | Hold `Alt` (`Option`) + hover |
 | Group / ungroup | `⌘/Ctrl+G` · `⌘/Ctrl+⇧G` |
 | Duplicate | `⌘/Ctrl+D` |
 | Undo / redo | `⌘/Ctrl+Z` · `⌘/Ctrl+⇧Z` |
@@ -86,7 +91,7 @@ Auto layout behaves like the equivalent feature in mainstream design tools:
 ## Limitations
 
 - **`.fig` (Figma) binary import/export is not supported.** The `.fig` format is a proprietary, undocumented binary container that cannot be decoded or written reliably in a browser. Opening a `.fig` extracts and shows any embedded preview image and explains the situation. **SVG is the lossless vector bridge** to and from Figma: export SVG from Figma and open/drop it here as editable vector layers, or export/copy SVG here and paste it straight into Figma. The native **`.figgy`** (JSON) format round‑trips perfectly.
-- **Complex SVG features** such as SVG `<filter>` effects, `<mask>`/`<clipPath>` hierarchies, `<radialGradient>`, SMIL animations, and `<foreignObject>` are simplified or skipped during editable vector import (if an SVG contains no vector primitives it can execute, it falls back cleanly to an image layer).
+- **Complex SVG features** such as SVG `<filter>` effects, external `<mask>`/`<clipPath>` hierarchies, SMIL animations, and `<foreignObject>` are simplified or skipped during editable vector import (if an SVG contains no vector primitives it can execute, it falls back cleanly to an image layer).
 - **Boolean operations** tessellate curves into high‑density polygons before clipping, so the resulting combined path uses fine linear segments rather than refitted Bézier curves.
 - Scaling a multi‑selection that contains rotated children is approximate.
 - Prototype transitions are limited to instant and dissolve.

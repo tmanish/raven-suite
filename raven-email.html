@@ -124,15 +124,58 @@
   .report-row .dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
   .report-row.ok .dot{background:var(--ok)} .report-row.warn .dot{background:var(--warn)} .report-row.bad .dot{background:var(--bad)}
   .report-row .t{line-height:1.45}
+  .report-badges{display:flex;gap:6px;margin-left:auto;font-size:11px;font-weight:600}
+  .rbadge{padding:2px 7px;border-radius:99px;background:var(--btn-hover);color:var(--mist)}
+  .rbadge.ok{background:rgba(52,199,89,.15);color:var(--ok)}
+  .rbadge.warn{background:rgba(255,159,10,.16);color:var(--warn)}
+  .rbadge.bad{background:rgba(255,69,58,.15);color:var(--bad)}
 
-  /* preview */
+  /* attachments */
+  .att-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .att-chip{
+    display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:9px;
+    background:var(--paper);border:1px solid var(--hairline);font-size:12px;
+  }
+  .att-chip .att-name{font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .att-chip .att-size{font-size:11px;color:var(--mist);flex-shrink:0}
+  .att-chip button{
+    border:none;background:transparent;color:var(--mist);cursor:pointer;padding:2px 5px;
+    border-radius:5px;font-size:11.5px;font-weight:500;
+  }
+  .att-chip button:hover{background:var(--btn-hover);color:var(--ink)}
+  .link-toggle{
+    border:none;background:transparent;color:var(--accent-text);font-size:12px;font-weight:600;
+    cursor:pointer;padding:2px 0;margin-bottom:8px;display:inline-flex;align-items:center;gap:4px;
+  }
+  .link-toggle:hover{text-decoration:underline}
+
+  /* preview & tabs */
   .preview-card{flex:1;display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}
   .preview-head{
-    display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--hairline);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid var(--hairline);flex-wrap:wrap;
   }
   .preview-head h2{font-size:13.5px;font-weight:650;margin:0}
   .preview-head .hint{font-size:11.5px;color:var(--mist)}
-  .preview-frame{flex:1;border:none;width:100%;background:#fff}
+  .seg-tabs{display:inline-flex;background:var(--btn-hover);padding:3px;border-radius:9px;gap:2px}
+  .seg-tab{
+    border:none;background:transparent;color:var(--mist);font-size:12px;font-weight:550;
+    padding:4px 10px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s;
+  }
+  .seg-tab:hover{color:var(--ink)}
+  .seg-tab.active{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .preview-stage{flex:1;display:flex;justify-content:center;background:var(--canvas);overflow:auto;min-height:0}
+  .preview-frame{flex:1;border:none;width:100%;height:100%;background:#fff;transition:max-width .18s ease}
+  .preview-frame.mobile{max-width:375px;margin:14px auto;height:calc(100% - 28px);border-radius:14px;box-shadow:var(--shadow-soft);border:1px solid var(--hairline)}
+  .code-pane{flex:1;display:none;flex-direction:column;min-height:0;background:var(--paper)}
+  .code-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;
+    border-bottom:1px solid var(--hairline);font-size:11.5px;color:var(--mist);
+  }
+  .code-area{
+    flex:1;width:100%;border:none;outline:none;resize:none;padding:14px 16px;
+    background:var(--paper);color:var(--ink);
+    font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;
+  }
   .preview-empty{
     flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mist);
     font-size:13px;text-align:center;padding:30px;
@@ -158,6 +201,10 @@
   <div class="logo-text">Raven Email <span>· Raven Suite</span></div>
   <span class="memtag" id="memTag" title="Nothing is stored in the browser. Download to keep your work."><span class="md"></span><span>In memory only · download to keep</span></span>
   <div class="titlebar-spacer"></div>
+  <button class="tb-btn" id="openTopBtn" title="Open .html or .eml file (⌘/Ctrl+O)">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+    Open .html / .eml
+  </button>
   <button class="tb-btn icon-btn" id="themeBtn" title="Toggle appearance">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
   </button>
@@ -204,12 +251,12 @@
     </div>
 
     <div class="card">
-      <h2><span class="step">2</span> Upload</h2>
+      <h2><span class="step">2</span> Open HTML or existing .eml</h2>
       <div class="drop" id="drop">
-        <b>Drop your .html file here</b>
-        or click to browse
+        <b>Drop an .html or .eml file here</b>
+        or click to browse · or paste HTML on the right
       </div>
-      <input type="file" id="htmlInput" accept=".html,.htm" style="display:none">
+      <input type="file" id="htmlInput" accept=".html,.htm,.eml,message/rfc822,text/html" style="display:none">
       <div id="missingWrap" style="display:none;margin-top:12px">
         <div style="font-size:12px;color:var(--warn);font-weight:600;margin-bottom:6px">⚠ Images with relative paths found</div>
         <div style="font-size:12px;color:var(--mist);margin-bottom:8px" id="missingList"></div>
@@ -219,10 +266,28 @@
     </div>
 
     <div class="card">
-      <h2><span class="step">3</span> Email details</h2>
+      <h2><span class="step">3</span> Email details &amp; attachments</h2>
       <div class="field"><label>From</label><input id="fromInput" placeholder="Sender Name <sender@company.com>" value=""></div>
       <div class="field"><label>To</label><input id="toInput" placeholder="recipient@company.com" value=""></div>
+      <button type="button" class="link-toggle" id="moreHdrBtn">+ Cc, Bcc &amp; Reply-To</button>
+      <div id="moreHdrWrap" style="display:none">
+        <div class="field"><label>Cc</label><input id="ccInput" placeholder="cc@company.com" value=""></div>
+        <div class="field"><label>Bcc</label><input id="bccInput" placeholder="bcc@company.com" value=""></div>
+        <div class="field"><label>Reply-To</label><input id="replyToInput" placeholder="replies@company.com" value=""></div>
+      </div>
       <div class="field"><label>Subject</label><input id="subjectInput" placeholder="Email subject" value=""></div>
+
+      <div style="margin:10px 0 6px;padding-top:10px;border-top:1px solid var(--hairline)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span style="font-size:11.5px;font-weight:600;color:var(--mist);letter-spacing:.02em">File attachments</span>
+          <button type="button" class="tb-btn" id="addFilesBtn" style="height:26px;padding:0 10px;font-size:11.5px">+ Attach files…</button>
+          <input type="file" id="attachFileInput" multiple style="display:none">
+        </div>
+        <div class="att-list" id="fileAttList"></div>
+      </div>
+
+      <label class="check-row"><input type="checkbox" id="plainAltChk" checked>
+        <span><b>Include plain-text fallback (multipart/alternative)</b><span class="sub">Generates a clean text/plain part alongside HTML for accessibility, spam-filter trust, and text-only previews.</span></span></label>
       <label class="check-row"><input type="checkbox" id="draftChk" checked>
         <span><b>Open as editable draft in Outlook</b><span class="sub">Adds the X-Unsent header — Outlook opens the file in compose mode, ready to send. Untick to open it as a received message.</span></span></label>
       <label class="check-row"><input type="checkbox" id="embedRemoteChk">
@@ -230,7 +295,7 @@
     </div>
 
     <div class="card" id="reportCard" style="display:none">
-      <h2><span class="step">✓</span> Conversion report</h2>
+      <h2><span class="step">✓</span> Compatibility &amp; conversion report <span class="report-badges" id="reportBadges"></span></h2>
       <div class="report" id="report"></div>
     </div>
 
@@ -240,18 +305,44 @@
     </div>
   </div>
 
-  <!-- ── right column: preview ── -->
+  <!-- ── right column: preview / plain text / HTML source ── -->
   <div class="col" style="overflow:hidden">
     <div class="card preview-card">
       <div class="preview-head">
-        <h2>Email preview</h2>
-        <span class="hint" id="previewHint">This is the HTML exactly as it will be packaged</span>
+        <div class="seg-tabs" id="viewTabs">
+          <button type="button" class="seg-tab active" data-tab="preview">Preview</button>
+          <button type="button" class="seg-tab" data-tab="plain">Plain text</button>
+          <button type="button" class="seg-tab" data-tab="html">HTML source</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="seg-tabs" id="vpTabs" title="Preview viewport width">
+            <button type="button" class="seg-tab active" data-vp="desktop">Desktop</button>
+            <button type="button" class="seg-tab" data-vp="mobile">375px</button>
+          </div>
+          <span class="hint" id="previewHint">Packaged email preview</span>
+        </div>
       </div>
       <div class="preview-empty" id="previewEmpty">
         <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2.5 6.5L12 13l9.5-6.5"/></svg>
-        <div>Upload an HTML file to see the email preview</div>
+        <div>Drop an <b>.html</b> or <b>.eml</b> file, or switch to <b>HTML source</b> to paste markup</div>
       </div>
-      <iframe class="preview-frame" id="previewFrame" style="display:none" sandbox="allow-same-origin"></iframe>
+      <div class="preview-stage" id="previewStage" style="display:none">
+        <iframe class="preview-frame" id="previewFrame" sandbox="allow-same-origin"></iframe>
+      </div>
+      <div class="code-pane" id="plainPane">
+        <div class="code-bar">
+          <span id="plainStatus">Auto-generated plain-text MIME part (edit to customize)</span>
+          <button type="button" class="tb-btn" id="regenPlainBtn" style="height:25px;padding:0 10px;font-size:11.5px">Regenerate from HTML</button>
+        </div>
+        <textarea class="code-area" id="plainArea" placeholder="Plain-text fallback appears here automatically once HTML is loaded…"></textarea>
+      </div>
+      <div class="code-pane" id="htmlPane">
+        <div class="code-bar">
+          <span>Paste raw HTML or edit the packaged markup, then click Apply &amp; inline CSS</span>
+          <button type="button" class="tb-btn primary" id="applyHtmlBtn" style="height:26px;padding:0 12px;font-size:11.5px">Apply &amp; inline CSS</button>
+        </div>
+        <textarea class="code-area" id="htmlArea" placeholder="<!DOCTYPE html>&#10;<html>&#10;<body>&#10;  <h1>Hello from Raven Email</h1>&#10;</body>&#10;</html>"></textarea>
+      </div>
     </div>
   </div>
 </div>
@@ -274,8 +365,11 @@
 
   /* ───────── state ───────── */
   const STATE = {
-    fileName:null, processedHtml:null, saveHandle:null,
-    attachments:[],          // {cid, mime, b64, name}
+    fileName:null, rawHtml:null, processedHtml:null, saveHandle:null,
+    plainText:'', plainCustom:false,
+    activeTab:'preview', viewport:'desktop',
+    attachments:[],          // inline CID images: {cid, mime, b64, name}
+    files:[],                // regular file attachments: {name, mime, b64, size}
     missing:[],              // relative srcs awaiting manual attach
     report:[],
   };
@@ -283,56 +377,505 @@
   window.addEventListener('beforeunload', e=>{
     if (memTag && memTag.classList.contains('dirty')){ e.preventDefault(); e.returnValue=''; }
   });
-  if (location.protocol.startsWith('http') && 'serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if (location.protocol.startsWith('http')){
+    const ml=document.createElement('link'); ml.rel='manifest'; ml.href='manifest.webmanifest'; document.head.appendChild(ml);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }
 
-  /* ───────── upload ───────── */
+  const escAttr=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const fmtBytes=n=>{
+    if (!n || n<1024) return (n||0)+' B';
+    if (n<1024*1024) return (n/1024).toFixed(1)+' KB';
+    return (n/(1024*1024)).toFixed(2)+' MB';
+  };
+
+  /* ───────── workspace tabs & header toggle ───────── */
+  function setTab(tab){
+    STATE.activeTab=tab;
+    document.querySelectorAll('#viewTabs .seg-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+    $('vpTabs').style.display=(tab==='preview')?'inline-flex':'none';
+    if (tab==='preview'){
+      $('plainPane').style.display='none';
+      $('htmlPane').style.display='none';
+      if (STATE.processedHtml){
+        $('previewEmpty').style.display='none';
+        $('previewStage').style.display='flex';
+      } else {
+        $('previewStage').style.display='none';
+        $('previewEmpty').style.display='flex';
+      }
+      $('previewHint').textContent='Packaged email preview';
+    } else if (tab==='plain'){
+      $('previewEmpty').style.display='none';
+      $('previewStage').style.display='none';
+      $('htmlPane').style.display='none';
+      $('plainPane').style.display='flex';
+      $('previewHint').textContent='text/plain MIME fallback';
+    } else if (tab==='html'){
+      $('previewEmpty').style.display='none';
+      $('previewStage').style.display='none';
+      $('plainPane').style.display='none';
+      $('htmlPane').style.display='flex';
+      $('previewHint').textContent='HTML source';
+    }
+  }
+  document.querySelectorAll('#viewTabs .seg-tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  document.querySelectorAll('#vpTabs .seg-tab').forEach(b=>b.onclick=()=>{
+    STATE.viewport=b.dataset.vp;
+    document.querySelectorAll('#vpTabs .seg-tab').forEach(x=>x.classList.toggle('active',x===b));
+    $('previewFrame').classList.toggle('mobile',STATE.viewport==='mobile');
+  });
+
+  function toggleMoreHeaders(forceOpen){
+    const w=$('moreHdrWrap');
+    const open=(typeof forceOpen==='boolean')?forceOpen:(w.style.display==='none');
+    w.style.display=open?'block':'none';
+    $('moreHdrBtn').textContent=(open?'\u2212 Hide':'+ ')+'Cc, Bcc & Reply-To';
+  }
+  $('moreHdrBtn').onclick=()=>toggleMoreHeaders();
+
+  /* ───────── upload (.html / .eml) ───────── */
   const drop=$('drop');
-  drop.onclick=async()=>{
+  async function openFileDialog(){
     if (window.showOpenFilePicker){
       try{
-        const [fh]=await window.showOpenFilePicker({types:[{description:'HTML Email',accept:{'text/html':['.html','.htm']}}]});
+        const [fh]=await window.showOpenFilePicker({types:[{
+          description:'HTML or EML Email',
+          accept:{'text/html':['.html','.htm'],'message/rfc822':['.eml']}
+        }]});
         const f=await fh.getFile();
-        STATE.saveHandle=null;
+        STATE.saveHandle=/\.eml$/i.test(f.name)?fh:null;
         await handleFile(f);
         return;
       }catch(err){ if (err&&err.name==='AbortError') return; }
     }
     $('htmlInput').click();
-  };
+  }
+  drop.onclick=openFileDialog;
+  $('openTopBtn').onclick=openFileDialog;
+
   ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
   ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
   drop.addEventListener('drop',e=>{
-    const f=[...e.dataTransfer.files].find(f=>/\.html?$/i.test(f.name));
-    if (f) handleFile(f); else toast('Drop an .html file');
+    const f=[...e.dataTransfer.files].find(f=>/\.(html?|eml)$/i.test(f.name));
+    if (f){ STATE.saveHandle=null; handleFile(f); }
+    else toast('Drop an .html or .eml file');
   });
-  $('htmlInput').addEventListener('change',e=>{ memDirty();
+  $('htmlInput').addEventListener('change',e=>{
     const f=e.target.files[0]; e.target.value='';
-    if (f) handleFile(f);
+    if (f){ STATE.saveHandle=null; handleFile(f); }
   });
+
+  function markDropLoaded(label){
+    drop.classList.add('loaded');
+    drop.innerHTML='<span class="file-chip"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>'+escAttr(label)+'</span><div style="font-size:11.5px;color:var(--mist);margin-top:5px">Click or drop to replace</div>';
+  }
 
   async function handleFile(f){
     try{
       memDirty();
       const raw=await f.text();
       STATE.fileName=f.name;
-      if (!$('subjectInput').value){
-        const m=raw.match(/<title[^>]*>([^<]*)<\/title>/i);
-        $('subjectInput').value=(m&&m[1].trim())||f.name.replace(/\.html?$/i,'');
+      if (/\.eml$/i.test(f.name) || (/^(From|Return-Path|Received|MIME-Version|Subject|Date|Content-Type):/im.test(raw.slice(0,1200)) && !/^\s*<!DOCTYPE|^\s*<html/i.test(raw))){
+        await loadFromEml(raw, f.name);
+        markDropLoaded(f.name);
+        toast('Opened .eml — headers, inline images, and attachments restored');
+      } else {
+        STATE.plainCustom=false;
+        if (!$('subjectInput').value){
+          const m=raw.match(/<title[^>]*>([^<]*)<\/title>/i);
+          $('subjectInput').value=(m&&m[1].trim())||f.name.replace(/\.html?$/i,'');
+        }
+        await processHtml(raw);
+        markDropLoaded(f.name);
+        toast('Converted — review the preview and report, then download');
       }
-      await processHtml(raw);
-      drop.classList.add('loaded');
-      drop.innerHTML='<span class="file-chip"><svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>'+escAttr(f.name)+'</span><div style="font-size:11.5px;color:var(--mist);margin-top:5px">Click to replace</div>';
-      toast('Converted — review the preview, then download');
     }catch(err){ console.error(err); toast('Couldn\u2019t process that file'); }
   }
 
-  const escAttr=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  /* ───────── RFC 822 / MIME .eml parser ───────── */
+  function getTextDecoder(charset){
+    const cs=String(charset||'utf-8').trim().toLowerCase().replace(/^["']|["']$/g,'');
+    try{ return new TextDecoder(cs==='utf8'?'utf-8':cs); }
+    catch{ return new TextDecoder('utf-8'); }
+  }
+  function b64ToBytes(b64){
+    const clean=String(b64||'').replace(/[^A-Za-z0-9+/=]/g,'');
+    const bin=atob(clean);
+    const out=new Uint8Array(bin.length);
+    for (let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes){
+    let bin='';
+    const chunk=0x8000;
+    for (let i=0;i<bytes.length;i+=chunk){
+      bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+chunk));
+    }
+    return btoa(bin);
+  }
+  function decodeQuotedPrintableBytes(str){
+    const s=String(str||'').replace(/=[ \t]*\r?\n/g,'');
+    const out=[];
+    for (let i=0;i<s.length;i++){
+      if (s[i]==='=' && i+2<s.length && /^[0-9A-Fa-f]{2}$/.test(s.slice(i+1,i+3))){
+        out.push(parseInt(s.slice(i+1,i+3),16));
+        i+=2;
+      } else {
+        const code=s.charCodeAt(i);
+        if (code<128) out.push(code);
+        else {
+          const enc=new TextEncoder().encode(s[i]);
+          for (let j=0;j<enc.length;j++) out.push(enc[j]);
+        }
+      }
+    }
+    return new Uint8Array(out);
+  }
+  function decodeQuotedPrintable(str, charset='utf-8'){
+    return getTextDecoder(charset).decode(decodeQuotedPrintableBytes(str));
+  }
+  function decodeRfc2047(str){
+    if (!str || !str.includes('=?')) return String(str||'');
+    const collapsed=String(str).replace(/(\?=)[ \t]+(=\?)/g,'$1$2');
+    return collapsed.replace(/=\?([^?]+)\?([bBqQ])\?([^?]*)\?=/g, (_,charset,enc,data)=>{
+      try{
+        const dec=getTextDecoder(charset);
+        if (enc.toUpperCase()==='B') return dec.decode(b64ToBytes(data));
+        const q=data.replace(/_/g,' ');
+        return dec.decode(decodeQuotedPrintableBytes(q));
+      }catch{ return _; }
+    });
+  }
+  function splitHeaderBody(raw){
+    const m=raw.match(/\r?\n\r?\n/);
+    if (!m) return {rawHeaders:raw, rawBody:''};
+    return {rawHeaders:raw.slice(0,m.index), rawBody:raw.slice(m.index+m[0].length)};
+  }
+  function parseHeaders(rawHeaders){
+    const unfolded=String(rawHeaders||'').replace(/\r?\n[ \t]+/g,' ');
+    const map={};
+    for (const line of unfolded.split(/\r?\n/)){
+      const idx=line.indexOf(':');
+      if (idx<=0) continue;
+      const k=line.slice(0,idx).trim().toLowerCase();
+      const v=line.slice(idx+1).trim();
+      map[k]=map[k]? (map[k]+', '+v) : v;
+    }
+    return map;
+  }
+  function parseMimeParams(val){
+    const raw=String(val||'');
+    const semi=raw.indexOf(';');
+    const main=(semi<0?raw:raw.slice(0,semi)).trim().toLowerCase();
+    const params={};
+    if (semi>=0){
+      const rest=raw.slice(semi+1);
+      const re=/([A-Za-z0-9!#$&+\-^_.*]+)\s*=\s*(?:"([^"]*)"|([^;\s]*))/g;
+      let m;
+      while ((m=re.exec(rest))){
+        const pk=m[1].toLowerCase();
+        let pv=(m[2]!==undefined?m[2]:m[3])||'';
+        if (pk.endsWith('*') && pv.includes("''")){
+          const parts=pv.split("''");
+          try{ pv=decodeURIComponent(parts.slice(1).join("''")); }catch{}
+          params[pk.slice(0,-1)]=decodeRfc2047(pv);
+        } else if (!(pk in params)){
+          params[pk]=decodeRfc2047(pv);
+        }
+      }
+    }
+    return {main, params};
+  }
+  function splitMultipart(body, boundary){
+    const lines=String(body||'').split(/\r?\n/);
+    const startMark='--'+boundary;
+    const endMark='--'+boundary+'--';
+    const parts=[];
+    let cur=null;
+    for (const line of lines){
+      const trimmed=line.replace(/[ \t]+$/,'');
+      if (trimmed===startMark){
+        if (cur!==null) parts.push(cur.join('\r\n'));
+        cur=[];
+      } else if (trimmed===endMark){
+        if (cur!==null) parts.push(cur.join('\r\n'));
+        cur=null;
+        break;
+      } else if (cur!==null){
+        cur.push(line);
+      }
+    }
+    if (cur!==null && cur.length) parts.push(cur.join('\r\n'));
+    return parts;
+  }
+  function parseEml(rawEml){
+    const {rawHeaders, rawBody}=splitHeaderBody(String(rawEml||''));
+    const topHdr=parseHeaders(rawHeaders);
+    const out={
+      from:decodeRfc2047(topHdr['from']||''),
+      to:decodeRfc2047(topHdr['to']||''),
+      cc:decodeRfc2047(topHdr['cc']||''),
+      bcc:decodeRfc2047(topHdr['bcc']||''),
+      replyTo:decodeRfc2047(topHdr['reply-to']||''),
+      subject:decodeRfc2047(topHdr['subject']||''),
+      asDraft:/^1\b|^true\b/i.test(String(topHdr['x-unsent']||'').trim()),
+      date:topHdr['date']||'',
+      html:'',
+      plainText:'',
+      inlineImages:[],
+      files:[],
+    };
+
+    function walkPart(hdr, body){
+      const ct=parseMimeParams(hdr['content-type']||'text/plain; charset="utf-8"');
+      const disp=parseMimeParams(hdr['content-disposition']||'');
+      const cte=String(hdr['content-transfer-encoding']||'7bit').trim().toLowerCase();
+      const rawCid=String(hdr['content-id']||'').trim().replace(/^<|>$/g,'');
+
+      if (ct.main.startsWith('multipart/') && ct.params.boundary){
+        const subParts=splitMultipart(body, ct.params.boundary);
+        for (const sp of subParts){
+          const sub=splitHeaderBody(sp);
+          walkPart(parseHeaders(sub.rawHeaders), sub.rawBody);
+        }
+        return;
+      }
+
+      const charset=ct.params.charset||'utf-8';
+      const filename=disp.params.filename||ct.params.name||'';
+      const isAttachment=disp.main==='attachment';
+
+      let bytes;
+      if (cte==='base64') bytes=b64ToBytes(body);
+      else if (cte==='quoted-printable') bytes=decodeQuotedPrintableBytes(body);
+      else bytes=new TextEncoder().encode(body);
+
+      if (!isAttachment && ct.main==='text/html'){
+        const txt=getTextDecoder(charset).decode(bytes);
+        if (!out.html) out.html=txt;
+        return;
+      }
+      if (!isAttachment && ct.main==='text/plain'){
+        const txt=getTextDecoder(charset).decode(bytes);
+        if (!out.plainText) out.plainText=txt;
+        return;
+      }
+
+      const b64=(cte==='base64')?String(body||'').replace(/[^A-Za-z0-9+/=]/g,'') : bytesToB64(bytes);
+      const ext=(ct.main.split('/')[1]||'bin').split('+')[0];
+      const safeName=filename||(rawCid?rawCid.split('@')[0]+'.'+ext:'attachment.'+ext);
+      if (rawCid && !isAttachment){
+        out.inlineImages.push({cid:rawCid, mime:ct.main||'image/png', b64, name:safeName, size:bytes.length});
+      } else {
+        out.files.push({name:safeName, mime:ct.main||'application/octet-stream', b64, size:bytes.length});
+      }
+    }
+
+    walkPart(topHdr, rawBody);
+
+    // Move any inline part whose CID isn't referenced in HTML into regular file attachments so nothing is hidden
+    if (out.inlineImages.length){
+      const keptInline=[];
+      for (const img of out.inlineImages){
+        if (out.html && out.html.includes('cid:'+img.cid)) keptInline.push(img);
+        else out.files.push({name:img.name, mime:img.mime, b64:img.b64, size:img.size||Math.floor(img.b64.length*0.75)});
+      }
+      out.inlineImages=keptInline;
+    }
+
+    if (!out.html && out.plainText){
+      const esc=escAttr(out.plainText);
+      const paras=esc.split(/\r?\n\r?\n/).map(p=>'<p style="margin:0 0 12px">'+p.replace(/\r?\n/g,'<br>')+'</p>').join('\n');
+      out.html='<!DOCTYPE html>\n<html><head><meta charset="utf-8"></head><body style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#111111;padding:16px">\n'+paras+'\n</body></html>';
+    }
+    return out;
+  }
+
+  async function loadFromEml(rawEml, fileName){
+    const parsed=parseEml(rawEml);
+    $('fromInput').value=parsed.from||'';
+    $('toInput').value=parsed.to||'';
+    $('ccInput').value=parsed.cc||'';
+    $('bccInput').value=parsed.bcc||'';
+    $('replyToInput').value=parsed.replyTo||'';
+    if (parsed.cc || parsed.bcc || parsed.replyTo) toggleMoreHeaders(true);
+    $('subjectInput').value=parsed.subject||(fileName||'').replace(/\.eml$/i,'');
+    $('draftChk').checked=parsed.asDraft;
+
+    // Restore cid: images back to data: URIs before running processHtml so CSS inlining, linter, and CID repackaging run cleanly
+    let htmlToLoad=parsed.html||'<!DOCTYPE html><html><body></body></html>';
+    for (const img of parsed.inlineImages){
+      htmlToLoad=htmlToLoad.split('cid:'+img.cid).join('data:'+img.mime+';base64,'+img.b64);
+    }
+    STATE.files=parsed.files.map(f=>({name:f.name, mime:f.mime, b64:f.b64, size:f.size}));
+    renderFileAttachments();
+
+    if (parsed.plainText){
+      STATE.plainText=parsed.plainText;
+      STATE.plainCustom=true;
+      $('plainArea').value=parsed.plainText;
+      $('plainStatus').textContent='Plain-text MIME part loaded from .eml';
+    } else {
+      STATE.plainCustom=false;
+    }
+    await processHtml(htmlToLoad, {fromEml:true, inlineCount:parsed.inlineImages.length, fileCount:parsed.files.length});
+  }
+
+  /* ───────── Plain-text generator (HTML -> text/plain) ───────── */
+  function htmlToPlainText(html){
+    const parser=new DOMParser();
+    const doc=parser.parseFromString(String(html||''),'text/html');
+    doc.querySelectorAll('head,style,script,noscript,svg,title').forEach(n=>n.remove());
+
+    function walk(node, listCtx){
+      if (!node) return '';
+      if (node.nodeType===3){
+        return String(node.nodeValue||'').replace(/[ \t\r\n]+/g,' ');
+      }
+      if (node.nodeType!==1) return '';
+      const tag=(node.tagName||'').toUpperCase();
+      if (tag==='BR') return '\n';
+      if (tag==='HR') return '\n----------------------------------------\n';
+      if (tag==='IMG'){
+        const alt=(node.getAttribute('alt')||'').trim();
+        return alt ? '['+alt+']' : '';
+      }
+      if (tag==='A'){
+        const inner=childrenText(node, listCtx).trim();
+        const href=(node.getAttribute('href')||'').trim();
+        if (!href || href.startsWith('#') || /^javascript:/i.test(href)) return inner;
+        const cleanHref=href.replace(/^mailto:/i,'');
+        if (!inner || inner===href || inner===cleanHref) return cleanHref;
+        return inner+' ('+cleanHref+')';
+      }
+      if (tag==='UL' || tag==='OL'){
+        let idx=0;
+        const items=[];
+        for (const ch of [...node.children]){
+          if ((ch.tagName||'').toUpperCase()==='LI'){
+            idx++;
+            const bullet=(tag==='OL')?(idx+'. '):'\u2022 ';
+            const t=childrenText(ch, tag).trim().replace(/\n+/g,'\n  ');
+            if (t) items.push(bullet+t);
+          } else {
+            const t=walk(ch, listCtx).trim();
+            if (t) items.push(t);
+          }
+        }
+        return '\n\n'+items.join('\n')+'\n\n';
+      }
+      if (tag==='TR'){
+        const cells=[...node.children]
+          .filter(c=>/^(TD|TH)$/i.test(c.tagName||''))
+          .map(c=>childrenText(c, listCtx).trim())
+          .filter(Boolean);
+        return cells.length ? cells.join('   ')+'\n' : '';
+      }
+      if (/^H[1-6]$/.test(tag)){
+        const t=childrenText(node, listCtx).trim();
+        if (!t) return '';
+        return '\n\n'+t+'\n'+((tag==='H1'||tag==='H2')?'-'.repeat(Math.min(t.length,48))+'\n':'')+'\n';
+      }
+      if (tag==='BLOCKQUOTE'){
+        const t=childrenText(node, listCtx).trim();
+        if (!t) return '';
+        return '\n\n'+t.split('\n').map(l=>'> '+l.trim()).join('\n')+'\n\n';
+      }
+      if (tag==='P'){
+        const t=childrenText(node, listCtx).trim();
+        return t ? '\n\n'+t+'\n\n' : '';
+      }
+      if (tag==='DIV' || tag==='SECTION' || tag==='ARTICLE' || tag==='HEADER' || tag==='FOOTER' || tag==='TABLE'){
+        const t=childrenText(node, listCtx).trim();
+        return t ? '\n'+t+'\n' : '';
+      }
+      return childrenText(node, listCtx);
+    }
+    function childrenText(el, listCtx){
+      let s='';
+      for (const ch of [...el.childNodes]) s+=walk(ch, listCtx);
+      return s;
+    }
+
+    const raw=walk(doc.body||doc.documentElement, null);
+    return raw
+      .replace(/[ \t]+\n/g,'\n')
+      .replace(/\n[ \t]+/g,'\n')
+      .replace(/\n{3,}/g,'\n\n')
+      .trim();
+  }
+
+  /* ───────── Email client CSS & deliverability linter ───────── */
+  function lintEmailHtml(doc, rawHtml, finalHtml){
+    const findings=[];
+    const allEls=[...doc.querySelectorAll('*')];
+
+    let flexGridCount=0, posCount=0, bgNoFallback=0;
+    for (const el of allEls){
+      const st=String(el.getAttribute('style')||'');
+      if (!st) continue;
+      if (/display\s*:\s*(inline-)?(flex|grid)\b/i.test(st)) flexGridCount++;
+      if (/position\s*:\s*(absolute|fixed|sticky)\b/i.test(st)) posCount++;
+      if (/background(-image)?\s*:[^;]*url\(/i.test(st)){
+        const hasBgColor=/background-color\s*:\s*[^;]+/i.test(st) ||
+          (/background\s*:[^;]*(#[0-9a-f]{3,8}|rgba?\(|hsla?\()/i.test(st)) ||
+          el.hasAttribute('bgcolor');
+        if (!hasBgColor) bgNoFallback++;
+      }
+    }
+    // Also check raw <style> blocks in case a rule didn't match or lives inside @media
+    if (!flexGridCount && /display\s*:\s*(inline-)?(flex|grid)\b/i.test(String(rawHtml||''))){
+      flexGridCount=1;
+    }
+    if (flexGridCount){
+      findings.push({kind:'warn', code:'flex-grid', text:flexGridCount+' element'+(flexGridCount>1?'s use':' uses')+' CSS Flexbox or Grid — Outlook Desktop (Word engine) ignores them; use <table> layouts for multi-column rows.'});
+    }
+    if (posCount){
+      findings.push({kind:'warn', code:'position', text:posCount+' element'+(posCount>1?'s use':' uses')+' CSS position (absolute/fixed/sticky) — ignored or stripped by Outlook and Gmail.'});
+    }
+
+    const svgCount=doc.querySelectorAll('svg').length;
+    if (svgCount){
+      findings.push({kind:'warn', code:'svg', text:svgCount+' inline <svg> graphic'+(svgCount>1?'s':'')+' detected — Outlook Desktop and Gmail webmail often fail to render inline SVG; prefer PNG or JPG <img> tags.'});
+    }
+
+    const imgs=[...doc.querySelectorAll('img')];
+    const missingAlt=imgs.filter(img=>!img.hasAttribute('alt')).length;
+    if (missingAlt){
+      findings.push({kind:'warn', code:'img-alt', text:missingAlt+' <img> tag'+(missingAlt>1?'s are':' is')+' missing an alt attribute — add alt text (or alt="") for accessibility and blocked-image previews.'});
+    }
+    const missingWidth=imgs.filter(img=>{
+      const st=String(img.getAttribute('style')||'');
+      return !img.hasAttribute('width') && !/(?:^|;)\s*width\s*:/i.test(st);
+    }).length;
+    if (missingWidth){
+      findings.push({kind:'warn', code:'img-width', text:missingWidth+' <img> tag'+(missingWidth>1?'s lack':' lacks')+' an explicit width — Retina images can overflow table layouts in Outlook Desktop.'});
+    }
+
+    if (bgNoFallback){
+      findings.push({kind:'warn', code:'bg-fallback', text:bgNoFallback+' element'+(bgNoFallback>1?'s use':' uses')+' a CSS background-image without a fallback background-color — text may become unreadable in Outlook Desktop.'});
+    }
+
+    const htmlBytes=new TextEncoder().encode(String(finalHtml||'')).length;
+    const kb=(htmlBytes/1024).toFixed(1);
+    if (htmlBytes>102400){
+      findings.push({kind:'bad', code:'gmail-clip', text:'Packaged HTML is '+kb+' KB — exceeds Gmail\u2019s 102 KB limit and will be clipped ("[Message clipped] View entire message").'});
+    } else {
+      findings.push({kind:'ok', code:'gmail-size', text:'Packaged HTML size is '+kb+' KB — safely under Gmail\u2019s 102 KB clipping threshold.'});
+    }
+    return findings;
+  }
 
   /* ───────── HTML processing pipeline ───────── */
-  async function processHtml(raw){
+  async function processHtml(raw, opts={}){
+    STATE.rawHtml=raw;
     STATE.attachments=[]; STATE.missing=[]; STATE.report=[];
+    $('htmlArea').value=raw;
+
+    if (opts.fromEml){
+      rep('ok','Unpacked .eml message'+(opts.inlineCount?(' with '+opts.inlineCount+' inline image'+(opts.inlineCount>1?'s':'')):'')+(opts.fileCount?(' and '+opts.fileCount+' file attachment'+(opts.fileCount>1?'s':'')):'')+'.');
+    }
 
     // load into hidden iframe so the CSSOM parses stylesheets for us
     const frame=document.createElement('iframe');
@@ -341,7 +884,7 @@
     document.body.appendChild(frame);
     const doc=frame.contentDocument;
     doc.open(); doc.write(raw); doc.close();
-    await new Promise(r=>setTimeout(r,80)); // let CSSOM settle
+    await new Promise(r=>setTimeout(r,60)); // let CSSOM settle
 
     // 1. strip scripts / dangerous bits
     let removed=0;
@@ -352,19 +895,19 @@
         else if ((attr.name==='href'||attr.name==='src') && /^\s*javascript:/i.test(attr.value)) { el.removeAttribute(attr.name); removed++; }
       });
     });
-    if (removed) rep('warn',removed+' script/embed element'+(removed>1?'s':'')+' removed — email clients don\u2019t allow them.');
+    if (removed) rep('warn',removed+' script/form/embed element'+(removed>1?'s':'')+' removed — email clients strip active content.');
 
     // external stylesheets: can't fetch reliably
     const extCss=doc.querySelectorAll('link[rel="stylesheet"]');
     if (extCss.length){
       extCss.forEach(n=>n.remove());
-      rep('bad',extCss.length+' external stylesheet link'+(extCss.length>1?'s':'')+' removed — move those rules into a <style> block in the file and re-upload for full fidelity.');
+      rep('bad',extCss.length+' external stylesheet link'+(extCss.length>1?'s':'')+' removed — move those rules into a <style> block in the file and re-apply for full fidelity.');
     }
 
     // 2. inline CSS rules
     const residual=[]; // media queries & pseudo rules we keep
     let inlined=0, pseudoKept=0;
-    const sheets=[...doc.styleSheets];
+    const sheets=[...(doc.styleSheets||[])];
     for (const sheet of sheets){
       let rules;
       try{ rules=[...sheet.cssRules]; }catch{ continue; }
@@ -384,7 +927,7 @@
             const prop=rule.style[i];
             const val=rule.style.getPropertyValue(prop);
             const pri=rule.style.getPropertyPriority(prop);
-            el.style.setProperty(prop,val,pri); // later rules overwrite earlier — matches cascade order
+            el.style.setProperty(prop,val,pri);
             inlined++;
           }
         });
@@ -446,13 +989,9 @@
         if (!STATE.missing.some(m=>m.src===src)) STATE.missing.push({src, el:null, base:src.split('/').pop().split(/[?#]/)[0]});
       }
     }
-    if (dataEmbedded) rep('ok',dataEmbedded+' data-URI image'+(dataEmbedded>1?'s':'')+' converted to inline attachments (Outlook can\u2019t show raw data URIs — this fixes that).');
+    if (dataEmbedded) rep('ok',dataEmbedded+' inline image'+(dataEmbedded>1?'s':'')+' packaged as CID attachments for Outlook & Apple Mail.');
     if (remoteEmbedded) rep('ok',remoteEmbedded+' remote image'+(remoteEmbedded>1?'s':'')+' downloaded and embedded.');
-    if (remoteKept) rep('warn',remoteKept+' remote image'+(remoteKept>1?'s':'')+' left as https:// links — recipients see them when online; some clients block them until "Download pictures" is clicked.');
-
-    // background images warning
-    const bgCount=[...doc.querySelectorAll('[style*="background"]')].filter(el=>/url\(/i.test(el.getAttribute('style'))).length;
-    if (bgCount) rep('warn',bgCount+' CSS background image'+(bgCount>1?'s':'')+' detected — Outlook desktop often won\u2019t render these. Prefer <img> tags.');
+    if (remoteKept) rep('warn',remoteKept+' remote image'+(remoteKept>1?'s':'')+' left as https:// links — some clients block external images until the reader clicks "Display images".');
 
     // missing relative images UI
     if (STATE.missing.length){
@@ -461,17 +1000,99 @@
       rep('bad',STATE.missing.length+' image'+(STATE.missing.length>1?'s have':' has')+' relative paths and will appear broken — attach the files below to fix.');
     } else $('missingWrap').style.display='none';
 
-    // 4. serialize
-    finalize(doc);
+    // 4. serialize + run email client compatibility linter
+    const serialized='<!DOCTYPE html>\n'+doc.documentElement.outerHTML;
+    for (const item of lintEmailHtml(doc, raw, serialized)){
+      rep(item.kind, item.text);
+    }
+
+    finalize(serialized);
     frame.remove();
   }
 
-  function finalize(doc){
-    // store mapping of relative srcs so manual attach can patch later
-    STATE.processedHtml='<!DOCTYPE html>\n'+doc.documentElement.outerHTML;
+  function finalize(serializedHtml){
+    STATE.processedHtml=serializedHtml;
+    if (!STATE.plainCustom){
+      STATE.plainText=htmlToPlainText(serializedHtml);
+      $('plainArea').value=STATE.plainText;
+      $('plainStatus').textContent='Auto-generated plain-text MIME part (edit to customize)';
+    }
     renderPreview();
     renderReport();
     $('downloadBtn').disabled=false;
+    setTab(STATE.activeTab);
+  }
+
+  /* HTML source & Plain-text workspace controls */
+  $('applyHtmlBtn').onclick=async()=>{
+    const raw=$('htmlArea').value;
+    if (!raw.trim()){ toast('Paste or write some HTML first'); return; }
+    memDirty();
+    if (!STATE.fileName) STATE.fileName='email.html';
+    if (!$('subjectInput').value){
+      const m=raw.match(/<title[^>]*>([^<]*)<\/title>/i);
+      if (m && m[1].trim()) $('subjectInput').value=m[1].trim();
+    }
+    await processHtml(raw);
+    markDropLoaded(STATE.fileName);
+    setTab('preview');
+    toast('HTML applied & CSS inlined');
+  };
+  $('plainArea').addEventListener('input',()=>{
+    STATE.plainText=$('plainArea').value;
+    STATE.plainCustom=true;
+    $('plainStatus').textContent='Custom plain-text MIME part';
+    if (STATE.processedHtml) memDirty();
+  });
+  $('regenPlainBtn').onclick=()=>{
+    if (!STATE.processedHtml){ toast('Load HTML first'); return; }
+    STATE.plainCustom=false;
+    STATE.plainText=htmlToPlainText(STATE.processedHtml);
+    $('plainArea').value=STATE.plainText;
+    $('plainStatus').textContent='Auto-generated plain-text MIME part (edit to customize)';
+    memDirty();
+    toast('Plain-text fallback regenerated');
+  };
+
+  /* ───────── Regular file attachments (multipart/mixed) ───────── */
+  $('addFilesBtn').onclick=()=>$('attachFileInput').click();
+  $('attachFileInput').addEventListener('change',async e=>{
+    const picked=[...e.target.files]; e.target.value='';
+    if (!picked.length) return;
+    for (const f of picked){
+      const b64=await blobToB64(f);
+      STATE.files.push({name:f.name, mime:f.type||'application/octet-stream', b64, size:f.size});
+    }
+    memDirty();
+    renderFileAttachments();
+    toast(picked.length+' file'+(picked.length>1?'s':'')+' attached');
+  });
+
+  function renderFileAttachments(){
+    const list=$('fileAttList');
+    if (!STATE.files.length){ list.innerHTML=''; return; }
+    list.innerHTML=STATE.files.map((f,idx)=>
+      '<div class="att-chip">'
+      +'<span class="att-name" title="'+escAttr(f.name)+'">'+escAttr(f.name)+'</span>'
+      +'<span class="att-size">'+escAttr(fmtBytes(f.size))+'</span>'
+      +'<button type="button" data-dl="'+idx+'" title="Save attached file">Save</button>'
+      +'<button type="button" data-rm="'+idx+'" title="Remove attachment">\u00d7</button>'
+      +'</div>'
+    ).join('');
+    list.querySelectorAll('[data-dl]').forEach(btn=>btn.onclick=()=>{
+      const f=STATE.files[+btn.dataset.dl];
+      if (!f) return;
+      const blob=new Blob([b64ToBytes(f.b64)],{type:f.mime||'application/octet-stream'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=f.name; a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    });
+    list.querySelectorAll('[data-rm]').forEach(btn=>btn.onclick=()=>{
+      STATE.files.splice(+btn.dataset.rm,1);
+      memDirty();
+      renderFileAttachments();
+    });
   }
 
   /* manual attach for relative images */
@@ -487,7 +1108,6 @@
       const b64=await blobToB64(f);
       const cid='img'+(STATE.attachments.length+1)+'@ravensuite';
       STATE.attachments.push({cid,mime:f.type||'image/png',b64,name:f.name});
-      // replace all src occurrences of matching relative paths
       for (const match of matches){
         const escd=match.src.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
         html=html.replace(new RegExp('src=(["\\\'])'+escd+'\\1','g'),'src="cid:'+cid+'"');
@@ -514,81 +1134,165 @@
 
   /* ───────── preview & report ───────── */
   function renderPreview(){
-    $('previewEmpty').style.display='none';
+    if (!STATE.processedHtml) return;
     const fr=$('previewFrame');
-    fr.style.display='block';
-    // show with cid: replaced by data for preview only
+    fr.classList.toggle('mobile',STATE.viewport==='mobile');
     let html=STATE.processedHtml;
     for (const a of STATE.attachments){
       html=html.split('cid:'+a.cid).join('data:'+a.mime+';base64,'+a.b64);
     }
     fr.srcdoc=html;
+    if (STATE.activeTab==='preview'){
+      $('previewEmpty').style.display='none';
+      $('previewStage').style.display='flex';
+    }
   }
   function rep(kind,text){ STATE.report.push({kind,text}); }
   function renderReport(){
     $('reportCard').style.display='block';
+    const okC=STATE.report.filter(r=>r.kind==='ok').length;
+    const warnC=STATE.report.filter(r=>r.kind==='warn').length;
+    const badC=STATE.report.filter(r=>r.kind==='bad').length;
+    const badges=[];
+    if (okC) badges.push('<span class="rbadge ok">'+okC+' ok</span>');
+    if (warnC) badges.push('<span class="rbadge warn">'+warnC+' warn</span>');
+    if (badC) badges.push('<span class="rbadge bad">'+badC+' issue'+(badC>1?'s':'')+'</span>');
+    $('reportBadges').innerHTML=badges.join('');
     $('report').innerHTML=STATE.report.map(r=>
       '<div class="report-row '+escAttr(r.kind)+'"><span class="dot"></span><span class="t">'+escAttr(r.text)+'</span></div>').join('');
   }
 
-  /* ───────── EML builder ───────── */
-  function wrap76(b64){ return b64.replace(/(.{76})/g,'$1\r\n'); }
-  function encSubject(s){
+  /* ───────── EML builder (multipart/mixed + alternative + related) ───────── */
+  function wrap76(b64){ return String(b64||'').replace(/[\r\n\s]+/g,'').replace(/(.{76})/g,'$1\r\n').replace(/\r\n$/,''); }
+  function b64encodeUtf8(s){
+    return bytesToB64(new TextEncoder().encode(String(s||'')));
+  }
+  function encHeaderWord(s){
     if (/^[\x20-\x7e]*$/.test(s)) return s;
     return '=?UTF-8?B?'+b64encodeUtf8(s)+'?=';
   }
-  function b64encodeUtf8(s){
-    const bytes=new TextEncoder().encode(s);
-    let bin=''; bytes.forEach(b=>bin+=String.fromCharCode(b));
-    return btoa(bin);
+  function encAddressList(raw){
+    const s=cleanHdr(raw);
+    if (!s || /^[\x20-\x7e]*$/.test(s)) return s;
+    return s.split(',').map(part=>{
+      const p=part.trim();
+      const m=p.match(/^(.*?)(\s*<[^>]+>)$/);
+      if (m){
+        const name=m[1].trim().replace(/^["']|["']$/g,'');
+        return (name?encHeaderWord(name):'')+m[2];
+      }
+      return encHeaderWord(p);
+    }).join(', ');
   }
   const cleanHdr=s=>String(s||'').replace(/[\r\n]+/g,' ').trim();
-  function buildEml({html, attachments, from, to, subject, asDraft}){
-    const B='=_RavenSuite_'+Math.random().toString(36).slice(2);
+  const safeMimeName=s=>cleanHdr(s).replace(/["\\]/g,'_')||'attachment';
+
+  function buildEml({html, plainText, includePlain=true, attachments=[], files=[], from, to, cc, bcc, replyTo, subject, asDraft}){
+    const uid=()=>Math.random().toString(36).slice(2,10);
     const date=new Date().toUTCString().replace('GMT','+0000');
-    const cf=cleanHdr(from), ct=cleanHdr(to), cs=cleanHdr(subject);
+    const cf=encAddressList(from), ct=encAddressList(to), ccc=encAddressList(cc), cbcc=encAddressList(bcc), crt=encAddressList(replyTo);
+    const cs=cleanHdr(subject);
+
+    const htmlPartHdr='Content-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: base64';
+    const htmlPartBody=wrap76(b64encodeUtf8(html||''));
+
+    let richHdr, richBody;
+    if (attachments && attachments.length){
+      const Brel='=_RavenRel_'+uid();
+      richHdr='Content-Type: multipart/related; boundary="'+Brel+'"; type="text/html"';
+      let rb='--'+Brel+'\r\n'+htmlPartHdr+'\r\n\r\n'+htmlPartBody+'\r\n\r\n';
+      for (const a of attachments){
+        const nm=encHeaderWord(safeMimeName(a.name));
+        rb+='--'+Brel+'\r\n'
+          +'Content-Type: '+(a.mime||'image/png')+'; name="'+nm+'"\r\n'
+          +'Content-Transfer-Encoding: base64\r\n'
+          +'Content-ID: <'+cleanHdr(a.cid)+'>\r\n'
+          +'Content-Disposition: inline; filename="'+nm+'"\r\n\r\n'
+          +wrap76(a.b64)+'\r\n\r\n';
+      }
+      rb+='--'+Brel+'--';
+      richBody=rb;
+    } else {
+      richHdr=htmlPartHdr;
+      richBody=htmlPartBody;
+    }
+
+    const plain=(plainText!==undefined && plainText!==null)?String(plainText):htmlToPlainText(html||'');
+    let contentHdr, contentBody;
+    if (includePlain){
+      const Balt='=_RavenAlt_'+uid();
+      contentHdr='Content-Type: multipart/alternative; boundary="'+Balt+'"';
+      contentBody='--'+Balt+'\r\n'
+        +'Content-Type: text/plain; charset="utf-8"\r\n'
+        +'Content-Transfer-Encoding: base64\r\n\r\n'
+        +wrap76(b64encodeUtf8(plain))+'\r\n\r\n'
+        +'--'+Balt+'\r\n'
+        +richHdr+'\r\n\r\n'
+        +richBody+'\r\n\r\n'
+        +'--'+Balt+'--';
+    } else {
+      contentHdr=richHdr;
+      contentBody=richBody;
+    }
+
+    let topContentHdr, topBody;
+    if (files && files.length){
+      const Bmix='=_RavenMix_'+uid();
+      topContentHdr='Content-Type: multipart/mixed; boundary="'+Bmix+'"';
+      let mb='--'+Bmix+'\r\n'+contentHdr+'\r\n\r\n'+contentBody+'\r\n\r\n';
+      for (const f of files){
+        const nm=encHeaderWord(safeMimeName(f.name));
+        mb+='--'+Bmix+'\r\n'
+          +'Content-Type: '+(f.mime||'application/octet-stream')+'; name="'+nm+'"\r\n'
+          +'Content-Transfer-Encoding: base64\r\n'
+          +'Content-Disposition: attachment; filename="'+nm+'"\r\n\r\n'
+          +wrap76(f.b64)+'\r\n\r\n';
+      }
+      mb+='--'+Bmix+'--';
+      topBody='This is a multi-part message in MIME format.\r\n\r\n'+mb+'\r\n';
+    } else if (contentHdr.startsWith('Content-Type: multipart/')){
+      topContentHdr=contentHdr;
+      topBody='This is a multi-part message in MIME format.\r\n\r\n'+contentBody+'\r\n';
+    } else {
+      topContentHdr=contentHdr;
+      topBody=contentBody+'\r\n';
+    }
+
     const head=[
       cf? 'From: '+cf : null,
       ct? 'To: '+ct : null,
-      'Subject: '+encSubject(cs||'(no subject)'),
+      ccc? 'Cc: '+ccc : null,
+      cbcc? 'Bcc: '+cbcc : null,
+      crt? 'Reply-To: '+crt : null,
+      'Subject: '+encHeaderWord(cs||'(no subject)'),
       'Date: '+date,
       'MIME-Version: 1.0',
       asDraft? 'X-Unsent: 1' : null,
-      'Content-Type: multipart/related; boundary="'+B+'"; type="text/html"',
-      '',
-      'This is a multi-part message in MIME format.',
+      topContentHdr,
       '',
     ].filter(x=>x!=null).join('\r\n');
 
-    let body='--'+B+'\r\n'
-      +'Content-Type: text/html; charset="utf-8"\r\n'
-      +'Content-Transfer-Encoding: base64\r\n\r\n'
-      +wrap76(b64encodeUtf8(html))+'\r\n\r\n';
-
-    for (const a of attachments){
-      body+='--'+B+'\r\n'
-        +'Content-Type: '+a.mime+'; name="'+a.name+'"\r\n'
-        +'Content-Transfer-Encoding: base64\r\n'
-        +'Content-ID: <'+a.cid+'>\r\n'
-        +'Content-Disposition: inline; filename="'+a.name+'"\r\n\r\n'
-        +wrap76(a.b64)+'\r\n\r\n';
-    }
-    body+='--'+B+'--\r\n';
-    return head+body;
+    return head+'\r\n'+topBody;
   }
 
   async function saveEml(saveAs=false){
-    if (!STATE.processedHtml){ toast('Upload an HTML file first'); return; }
+    if (!STATE.processedHtml){ toast('Load or paste HTML first'); return; }
     if (STATE.missing.length && !confirm(STATE.missing.length+' image(s) are still missing and will appear broken. Download anyway?')) return;
     const eml=buildEml({
       html:STATE.processedHtml,
+      plainText:$('plainArea').value,
+      includePlain:$('plainAltChk').checked,
       attachments:STATE.attachments,
+      files:STATE.files,
       from:$('fromInput').value.trim(),
       to:$('toInput').value.trim(),
-      subject:$('subjectInput').value.trim()||STATE.fileName?.replace(/\.html?$/i,'')||'Email',
+      cc:$('ccInput').value.trim(),
+      bcc:$('bccInput').value.trim(),
+      replyTo:$('replyToInput').value.trim(),
+      subject:$('subjectInput').value.trim()||STATE.fileName?.replace(/\.(html?|eml)$/i,'')||'Email',
       asDraft:$('draftChk').checked,
     });
-    const name=(STATE.fileName||'email').replace(/\.html?$/i,'')+'.eml';
+    const name=(STATE.fileName||'email').replace(/\.(html?|eml)$/i,'')+'.eml';
     const blob=new Blob([eml],{type:'message/rfc822'});
     if (window.showSaveFilePicker){
       try{
@@ -601,7 +1305,7 @@
         const w=await STATE.saveHandle.createWritable();
         await w.write(blob); await w.close();
         memDone();
-        toast('Saved '+(STATE.saveHandle.name||name)+' — double-click it to open in Outlook');
+        toast('Saved '+(STATE.saveHandle.name||name)+' — double-click it to open in your mail app');
         return;
       }catch(err){
         if (err&&err.name==='AbortError') return;
@@ -613,22 +1317,27 @@
     a.href=URL.createObjectURL(blob);
     a.download=name; a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-    toast('Downloaded '+name+' — double-click it to open in Outlook');
+    toast('Downloaded '+name+' — double-click it to open in your mail app');
   }
   $('downloadBtn').onclick=()=>saveEml(false);
-  ['fromInput','toInput','subjectInput','draftChk'].forEach(id=>$(id).addEventListener('input',()=>{ if(STATE.processedHtml) memDirty(); }));
+  ['fromInput','toInput','ccInput','bccInput','replyToInput','subjectInput','draftChk','plainAltChk'].forEach(id=>$(id).addEventListener('input',()=>{ if(STATE.processedHtml) memDirty(); }));
   document.addEventListener('keydown',e=>{
     const mod=e.metaKey||e.ctrlKey;
     if (!mod) return;
     const k=e.key.toLowerCase();
     if (k==='s'){ e.preventDefault(); saveEml(e.shiftKey); }
-    if (k==='o'){ e.preventDefault(); drop.click(); }
+    if (k==='o'){ e.preventDefault(); openFileDialog(); }
   });
 
   /* re-process when remote-embed toggle changes and a file is loaded */
   $('embedRemoteChk').addEventListener('change',()=>{
-    if (STATE.fileName) toast('Re-upload the file to apply the remote-image setting');
+    if (STATE.rawHtml) processHtml(STATE.rawHtml);
   });
+
+  window.__emailTest = {
+    STATE, parseEml, buildEml, htmlToPlainText, lintEmailHtml,
+    processHtml, loadFromEml, decodeQuotedPrintable, decodeRfc2047
+  };
 })();
 </script>
 </body>

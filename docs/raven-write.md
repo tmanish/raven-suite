@@ -20,7 +20,9 @@ Common workflow:
 
 ## Features
 
-- **High‑fidelity OOXML `.docx` round‑trip** (built directly on `JSZip`, with `mammoth.js` as a fallback): preserves headings, inline formatting, text colours, highlights/shading, font families and sizes, paragraph alignment, hyperlinks, blockquotes, code blocks, interactive checklists, tables (including header rows, colspans, and cell fill colours), resized embedded images, page breaks, page size/orientation/margins, and running headers/footers/page numbers.
+- **High‑fidelity OOXML `.docx` round‑trip** (built directly on `JSZip`, with `mammoth.js` as a fallback): preserves headings, inline formatting, text colours, highlights/shading, font families and sizes, paragraph alignment, hyperlinks, blockquotes, code blocks, interactive checklists, tables (including header rows, colspans, and cell fill colours), resized embedded images, **numbered footnotes** (`word/footnotes.xml`), **margin comments** (`word/comments.xml` + comment ranges), page breaks, page size/orientation/margins, and running headers/footers/page numbers.
+- **Full GitHub‑Flavored Markdown (`.md`) import & export**: opening a `.md` file parses headings, fenced code blocks, aligned pipe tables, blockquotes, interactive `- [x]` / `- [ ]` checklists, nested lists, links, images, inline code, strikethrough, horizontal rules, and `[^1]` footnotes into formatted editable content, and exports back to clean GFM Markdown.
+- **Auto‑updating Table of Contents, Footnotes, and Margin Comments**: insert a live **Table of Contents** block generated from `H1`–`H3` headings (with inline refresh/remove controls), insert auto‑numbered **Footnotes** linked to the bottom notes section, and attach anchored **Margin Comments** (`⌥⌘M` / Comment button) with author attribution, resolve/reopen status, and bidirectional jump navigation.
 - Familiar formatting: bold, italic, underline, strikethrough, superscript/subscript, text colour, and highlight — with 18 fonts including popular web fonts (Inter, Roboto, Open Sans, DM Sans, Lato, Montserrat, Poppins).
 - Paragraph control: alignment (left/centre/right/justify), ordered and unordered lists, checklists (click a box to tick it off), indent/outdent, line spacing, and paragraph styles (headings, quotes, code blocks, body).
 - **Floating contextual Table & Image controls**: click inside any table to insert/delete rows or columns, toggle a header row, shade cells, or delete the table; click any image to drag corner resize handles, snap to 25% / 50% / 75% / 100% width, align left/centre/right, or delete.
@@ -31,7 +33,7 @@ Common workflow:
 
 ## Limitations
 
-- **Advanced Word features do not round‑trip.** Tracked changes, comments, footnotes/endnotes, multi‑section/multi‑column page layouts, floating text boxes, equations (OMML), and embedded OLE objects are not supported.
+- **Advanced Word features do not round‑trip.** Tracked changes (redline insertions/deletions), endnotes, multi‑section/multi‑column page layouts, floating text boxes, equations (OMML), and embedded OLE objects are not supported.
 - **`.docx` export is a real Word file** (OOXML). The separate legacy `.doc` option remains for very old Word versions and is HTML packaged for Word, not a true binary `.doc` (and legacy binary `.doc` files cannot be opened directly — save them as `.docx` first).
 - Checklist boxes are interactive in the editor, `.docx` round‑trip, and HTML export; in PDF/print output they appear in their current checked/unchecked state.
 - **PDF export is render‑based.** Output is generated from the on‑screen layout with running headers, footers, and page numbers stamped onto each page, so very large documents export more slowly and pagination may differ slightly from Word's desktop layout engine.

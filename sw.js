@@ -3,7 +3,7 @@
    entire suite works offline after the first visit. User documents are never
    transmitted over the network and never enter this cache. */
 
-const CACHE_NAME = 'raven-suite-v1';
+const CACHE_NAME = 'raven-suite-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const APP_SHELL = [
 const CDN_HOSTS = new Set([
   'cdnjs.cloudflare.com',
   'cdn.jsdelivr.net',
+  'tessdata.projectnaptha.com',
   'fonts.googleapis.com',
   'fonts.gstatic.com',
 ]);

@@ -83,10 +83,50 @@
   /* ── Layout ── */
   .body-row{display:flex;height:calc(100vh - 52px - 44px);position:relative}
   .sidebar{
-    width:168px;flex-shrink:0;overflow-y:auto;padding:58px 12px 20px;
+    width:176px;flex-shrink:0;overflow-y:auto;padding:58px 12px 20px;
     border-right:1px solid var(--hairline);
   }
   .sidebar.hidden{display:none}
+  .sb-tabs{
+    display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;margin:0 0 12px;
+    border-radius:9px;background:var(--btn-hover);border:1px solid var(--hairline);
+  }
+  .sb-tab{
+    height:24px;border:none;border-radius:6px;background:transparent;color:var(--mist);
+    font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .12s,color .12s;
+  }
+  .sb-tab:hover{color:var(--ink)}
+  .sb-tab.on{background:var(--paper);color:var(--accent-text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .bm-list{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+  .bm-row{
+    display:flex;align-items:center;gap:5px;padding:6px 7px;border-radius:7px;cursor:pointer;
+    font-size:12px;color:var(--ink);transition:background .12s;
+  }
+  .bm-row:hover{background:var(--btn-hover)}
+  .bm-row.active{background:var(--btn-active);color:var(--accent-text);font-weight:600}
+  .bm-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bm-pg{font-size:10.5px;color:var(--mist);font-variant-numeric:tabular-nums;flex-shrink:0}
+  .bm-del{
+    border:none;background:transparent;color:var(--mist);font-size:11px;cursor:pointer;
+    padding:0 2px;opacity:0;transition:opacity .12s;flex-shrink:0;
+  }
+  .bm-row:hover .bm-del{opacity:.8}
+  .bm-del:hover{color:#ff453a;opacity:1}
+  .bm-empty{font-size:11.5px;color:var(--mist);text-align:center;padding:18px 6px;line-height:1.45}
+  .ocr-bar{width:100%;height:7px;border-radius:99px;background:var(--hairline);overflow:hidden;margin:8px 0 4px}
+  .ocr-fill{height:100%;width:0%;background:var(--raven-grad);transition:width .15s}
+  .ocr-box{
+    width:100%;height:130px;margin-top:8px;padding:8px 10px;border-radius:10px;
+    border:1px solid var(--hairline);background:var(--paper);color:var(--ink);
+    font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;outline:none;
+  }
+  .chip-row{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px}
+  .chip-btn{
+    font:inherit;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;
+    border:1px solid var(--hairline);background:var(--btn-hover);color:var(--graphite);cursor:pointer;
+  }
+  .chip-btn:hover{background:var(--btn-active);color:var(--accent-text);border-color:var(--raven-a)}
+  .tb-btn.armed{border-color:var(--raven-a);color:var(--accent-text);background:var(--btn-active)}
   .thumb{
     position:relative;margin:0 0 14px;border-radius:8px;overflow:hidden;cursor:pointer;
     box-shadow:var(--shadow-soft);transition:box-shadow .15s,transform .15s;background:var(--paper);
@@ -276,6 +316,18 @@
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M10.5 16l2-8M13 16h-4"/></svg>
       Numbers
     </button>
+    <button class="tb-btn" id="wmBtn" title="Add or clear watermark">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 8-8 10-8-10z"/><path d="M8.5 13.5l7-3"/></svg>
+      Watermark
+    </button>
+    <button class="tb-btn" id="ocrBtn" title="Recognize text on scanned pages (OCR)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7V5a1 1 0 011-1h2M20 7V5a1 1 0 00-1-1h-2M4 17v2a1 1 0 001 1h2M20 17v2a1 1 0 01-1 1h-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+      OCR
+    </button>
+    <button class="tb-btn" id="metaBtn" title="Document metadata &amp; privacy scrubber">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      Privacy
+    </button>
     <button class="tb-btn" id="rangeBtn" title="Extract a page range as a new PDF">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M8 21H5a2 2 0 01-2-2v-3M16 21h3a2 2 0 002-2v-3"/></svg>
       Extract
@@ -295,6 +347,7 @@
     <button class="tool active" data-tool="select" title="Select / pan (V)"><svg viewBox="0 0 24 24"><path d="M5 3l7 17 2.4-7.2L21 10.5z"/></svg></button>
     <button class="tool" data-tool="highlight" title="Highlighter (H)"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4z"/></svg></button>
     <button class="tool" data-tool="pen" title="Pen (P)"><svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 014 4L8 20l-5 1 1-5z"/><path d="M14.5 5.5l4 4"/></svg></button>
+    <button class="tool" data-tool="arrow" title="Arrow (A)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M11 5h8v8"/></svg></button>
     <button class="tool" data-tool="rect" title="Box (B)"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg></button>
     <button class="tool" data-tool="text" title="Text note (T)"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
     <button class="tool" data-tool="edit" title="Edit text — white out &amp; retype (X)"><svg viewBox="0 0 24 24"><path d="M4 20h7M14 4l6 6L9 21H4v-5z"/><path d="M12.5 6.5l5 5"/></svg></button>
@@ -485,24 +538,159 @@
   </div>
 </div>
 
+<!-- watermark modal -->
+<div class="modal-veil" id="wmVeil">
+  <div class="modal" role="dialog" aria-label="Watermark">
+    <h3>Watermark</h3>
+    <div class="chip-row">
+      <button type="button" class="chip-btn" data-wm-preset="CONFIDENTIAL">CONFIDENTIAL</button>
+      <button type="button" class="chip-btn" data-wm-preset="DRAFT">DRAFT</button>
+      <button type="button" class="chip-btn" data-wm-preset="DO NOT COPY">DO NOT COPY</button>
+      <button type="button" class="chip-btn" data-wm-preset="APPROVED">APPROVED</button>
+      <button type="button" class="chip-btn" data-wm-preset="SAMPLE">SAMPLE</button>
+    </div>
+    <div class="m-row"><label>Text</label><input type="text" id="wmText" value="CONFIDENTIAL" placeholder="Watermark text…"></div>
+    <div class="m-row"><label>Placement</label>
+      <select id="wmLayout">
+        <option value="diag" selected>Diagonal across page (45°)</option>
+        <option value="center">Horizontal center</option>
+        <option value="top">Top header stamp</option>
+        <option value="bottom">Bottom footer stamp</option>
+      </select>
+    </div>
+    <div class="m-row"><label>Size</label>
+      <select id="wmSize">
+        <option value="38">Small</option>
+        <option value="58" selected>Medium</option>
+        <option value="82">Large</option>
+      </select>
+    </div>
+    <div class="m-row"><label>Opacity</label>
+      <input type="range" id="wmOpacity" min="6" max="65" value="18" style="flex:1;accent-color:var(--raven-a)">
+      <span id="wmOpacityVal" style="font-size:12px;min-width:36px;text-align:right">18%</span>
+    </div>
+    <div class="m-row"><label>Color</label>
+      <select id="wmColor">
+        <option value="#3a3a44" selected>Slate gray</option>
+        <option value="#ff453a">Crimson red</option>
+        <option value="#5b4bdb">Raven indigo</option>
+        <option value="#0a84ff">Cobalt blue</option>
+        <option value="#34c759">Emerald green</option>
+      </select>
+    </div>
+    <div class="m-row"><label>Apply to</label>
+      <select id="wmScope">
+        <option value="all" selected>All pages</option>
+        <option value="current">Current page only</option>
+      </select>
+    </div>
+    <div class="m-actions">
+      <button class="m-btn" id="wmClear" style="margin-right:auto">Clear watermarks</button>
+      <button class="m-btn" id="wmCancel">Cancel</button>
+      <button class="m-btn primary" id="wmApply">Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- metadata & privacy scrubber modal -->
+<div class="modal-veil" id="metaVeil">
+  <div class="modal" role="dialog" aria-label="Document metadata and privacy">
+    <h3>Metadata &amp; Privacy Scrubber</h3>
+    <div class="m-row"><label>Title</label><input type="text" id="metaTitle" placeholder="None"></div>
+    <div class="m-row"><label>Author</label><input type="text" id="metaAuthor" placeholder="None"></div>
+    <div class="m-row"><label>Subject</label><input type="text" id="metaSubject" placeholder="None"></div>
+    <div class="m-row"><label>Keywords</label><input type="text" id="metaKeywords" placeholder="None"></div>
+    <div style="font-size:11.5px;color:var(--mist);margin:8px 0;line-height:1.45" id="metaInspectInfo">Producer / Creator info will appear once a PDF is open.</div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--btn-hover);cursor:pointer;font-size:12.5px;color:var(--ink);font-weight:500">
+      <input type="checkbox" id="metaScrubChk" style="accent-color:var(--raven-a);width:15px;height:15px">
+      <span>Strip all metadata, Producer/Creator tags, dates &amp; XMP XML on save</span>
+    </label>
+    <div class="m-actions">
+      <button class="m-btn" id="metaScrubNow" style="margin-right:auto">Scrub all fields</button>
+      <button class="m-btn" id="metaCancel">Cancel</button>
+      <button class="m-btn primary" id="metaApply">Save policy</button>
+    </div>
+  </div>
+</div>
+
+<!-- on-demand OCR modal -->
+<div class="modal-veil" id="ocrVeil">
+  <div class="modal" style="width:min(490px,calc(100vw - 40px))" role="dialog" aria-label="Optical Character Recognition">
+    <h3>Recognize Scanned Text (OCR)</h3>
+    <div class="m-row"><label>Pages</label>
+      <select id="ocrScope">
+        <option value="current" selected>Current page</option>
+        <option value="all">All pages</option>
+      </select>
+    </div>
+    <div class="m-row"><label>Language</label>
+      <select id="ocrLang">
+        <option value="eng" selected>English</option>
+        <option value="spa">Spanish</option>
+        <option value="fra">French</option>
+        <option value="deu">German</option>
+        <option value="por">Portuguese</option>
+        <option value="hin">Hindi</option>
+      </select>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12.5px;color:var(--ink);cursor:pointer">
+      <input type="checkbox" id="ocrEmbedChk" checked style="accent-color:var(--raven-a)">
+      <span>Make scanned pages searchable in Search (⌘F) and exported PDF</span>
+    </label>
+    <div id="ocrProgWrap" style="display:none">
+      <div class="ocr-bar"><div class="ocr-fill" id="ocrFill"></div></div>
+      <div id="ocrStatus" style="font-size:11.5px;color:var(--mist)">Loading local OCR engine…</div>
+    </div>
+    <textarea class="ocr-box" id="ocrOut" placeholder="Recognized text will appear here. OCR runs 100% locally in your browser; the Tesseract.js engine loads on demand when you click Run OCR."></textarea>
+    <div class="m-actions">
+      <button class="m-btn" id="ocrCopyBtn" style="margin-right:4px">Copy text</button>
+      <button class="m-btn" id="ocrTxtBtn" style="margin-right:auto">Download .txt</button>
+      <button class="m-btn" id="ocrClose">Close</button>
+      <button class="m-btn primary" id="ocrRunBtn">Run OCR</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (() => {
-  if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if (location.protocol.startsWith('http')) {
+    const ml = document.createElement('link'); ml.rel = 'manifest'; ml.href = 'manifest.webmanifest'; document.head?.appendChild(ml);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const { PDFDocument, rgb, degrees, StandardFonts } = PDFLib;
+  const { PDFDocument, PDFName, PDFHexString, rgb, degrees, StandardFonts } = PDFLib;
   const $ = id => document.getElementById(id);
   const viewer = $('viewer'), sidebar = $('sidebar');
 
+  // WinAnsi sanitizer so StandardFonts.Helvetica in pdf-lib never crashes on smart quotes, bullets, arrows, or emoji
+  function safePdfText(str){
+    return String(str ?? '')
+      .replace(/[\u2018\u2019\u201A\u2032]/g, "'")
+      .replace(/[\u201C\u201D\u201E\u2033]/g, '"')
+      .replace(/[\u2013\u2014\u2212]/g, '-')
+      .replace(/\u2026/g, '...')
+      .replace(/\u2022/g, '*')
+      .replace(/[\u2713\u2714]/g, 'v')
+      .replace(/[\u2715\u2717\u2718]/g, 'x')
+      .replace(/\u2192/g, '->')
+      .replace(/\u2190/g, '<-')
+      .replace(/\u00A0/g, ' ')
+      .replace(/[^\x09\x0A\x0D\x20-\x7E\xA1-\xFF]/g, '');
+  }
+
+  const emptyMeta = () => ({ title:'', author:'', subject:'', keywords:'', creator:'', producer:'', hasXmp:false, scrub:false, dirty:false });
+
   const S = {
     docs: [],            // {name, bytes, pdfjsDoc, libDoc(lazy)}
-    pages: [],           // {id, docIdx, srcIndex, page(pdfjs proxy), extraRot, el, base, overlay, formLayer, thumbCanvas, rendered, renderScale}
+    pages: [],           // {id, docIdx, srcIndex, page(pdfjs proxy), extraRot, el, base, overlay, formLayer, thumbCanvas, rendered, renderScale, _ocrWords}
     annots: {},          // pageId -> [annot]; coords in native PDF space (bottom-left origin)
     forms: {},           // pageId -> [widgetDescriptor]
     formValues: {},      // fieldKey -> string | boolean
+    bookmarks: [],       // [{id, title, pageId, depth}]
+    sbTab: 'pages',      // 'pages' | 'outline'
+    meta: emptyMeta(),
     selected: null,      // {pageId, idx}
     saveHandle: null,    // FileSystemFileHandle for save-in-place
     tool: 'select', color: '#ffd60a',
@@ -591,9 +779,54 @@
   });
 
   function resetState(){
-    S.docs=[]; S.pages=[]; S.annots={}; S.forms={}; S.formValues={}; S.selected=null; S.saveHandle=null;
-    S.undo=[]; S.redo=[]; S.search={q:'',matches:[],idx:-1};
+    S.docs=[]; S.pages=[]; S.annots={}; S.forms={}; S.formValues={}; S.bookmarks=[]; S.meta=emptyMeta();
+    S.selected=null; S.saveHandle=null; S.undo=[]; S.redo=[]; S.search={q:'',matches:[],idx:-1};
+    $('metaBtn')?.classList.remove('armed');
     sidebar.innerHTML=''; [...viewer.querySelectorAll('.pdfpage')].forEach(n=>n.remove());
+  }
+
+  async function extractOutlineAndMeta(pdfjsDoc, docIdx, pageIds){
+    // 1. Metadata inspection (from primary opened PDF)
+    if (docIdx === 0 && typeof pdfjsDoc.getMetadata === 'function'){
+      try {
+        const md = await pdfjsDoc.getMetadata();
+        const info = md?.info || {};
+        S.meta.title = info.Title ? String(info.Title) : '';
+        S.meta.author = info.Author ? String(info.Author) : '';
+        S.meta.subject = info.Subject ? String(info.Subject) : '';
+        S.meta.keywords = info.Keywords ? String(info.Keywords) : '';
+        S.meta.creator = info.Creator ? String(info.Creator) : '';
+        S.meta.producer = info.Producer ? String(info.Producer) : '';
+        S.meta.hasXmp = !!(md?.metadata);
+      } catch (e) {}
+    }
+    // 2. Bookmarks / Outline tree
+    if (typeof pdfjsDoc.getOutline !== 'function') return;
+    try {
+      const outline = await pdfjsDoc.getOutline();
+      if (!Array.isArray(outline) || !outline.length) return;
+      const walk = async (items, depth) => {
+        for (const it of items) {
+          let pageIdx = -1;
+          try {
+            let dest = it.dest;
+            if (typeof dest === 'string' && typeof pdfjsDoc.getDestination === 'function') {
+              dest = await pdfjsDoc.getDestination(dest);
+            }
+            if (Array.isArray(dest) && dest[0] != null) {
+              if (typeof dest[0] === 'number') pageIdx = dest[0];
+              else if (typeof pdfjsDoc.getPageIndex === 'function') pageIdx = await pdfjsDoc.getPageIndex(dest[0]);
+            }
+          } catch (e) {}
+          const pid = (pageIdx >= 0 && pageIdx < pageIds.length) ? pageIds[pageIdx] : (pageIds[0] || null);
+          if (pid && it.title) {
+            S.bookmarks.push({ id: newId(), title: String(it.title).trim(), pageId: pid, depth: Math.min(4, depth) });
+          }
+          if (Array.isArray(it.items) && it.items.length) await walk(it.items, depth + 1);
+        }
+      };
+      await walk(outline, 0);
+    } catch (e) {}
   }
 
   async function extractFormWidgets(page, pageId, docIdx){
@@ -649,12 +882,15 @@
       const pdfjsDoc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
       const docIdx = S.docs.length;
       S.docs.push({ name:file.name, bytes, pdfjsDoc, libDoc:null });
+      const pageIds = [];
       for (let i=1; i<=pdfjsDoc.numPages; i++){
         const page = await pdfjsDoc.getPage(i);
         const pid = newId();
+        pageIds.push(pid);
         await extractFormWidgets(page, pid, docIdx);
         S.pages.push({ id:pid, docIdx, srcIndex:i-1, page, extraRot:0, rendered:false, renderScale:0 });
       }
+      await extractOutlineAndMeta(pdfjsDoc, docIdx, pageIds);
       toast('Opened ' + file.name);
     }catch(err){
       console.error(err);
@@ -854,35 +1090,104 @@
     }
   }
 
-  let io;
-  function rebuildDOM(){
-    [...viewer.querySelectorAll('.pdfpage')].forEach(n=>n.remove());
-    sidebar.innerHTML='';
-    io?.disconnect();
-    io = new IntersectionObserver(entries => {
-      entries.forEach(en => { if (en.isIntersecting) renderPage(pById(en.target.dataset.id)); });
-    }, { root: viewer, rootMargin: '600px' });
+  function buildSidebarTabs(){
+    const tabs = document.createElement('div');
+    tabs.className = 'sb-tabs';
+    const bPages = document.createElement('button');
+    bPages.className = 'sb-tab' + (S.sbTab === 'pages' ? ' on' : '');
+    bPages.textContent = 'Pages';
+    bPages.onclick = () => { S.sbTab = 'pages'; renderSidebarContent(); };
+    const bOut = document.createElement('button');
+    bOut.className = 'sb-tab' + (S.sbTab === 'outline' ? ' on' : '');
+    bOut.textContent = S.bookmarks.length ? `Outline (${S.bookmarks.length})` : 'Outline';
+    bOut.onclick = () => { S.sbTab = 'outline'; renderSidebarContent(); };
+    tabs.append(bPages, bOut);
+    return tabs;
+  }
+
+  function addBookmarkForCurrentPage(customTitle){
+    if (!S.pages.length) { toast('Open a PDF first'); return null; }
+    const curPg = S.pages[S.currentPage] || S.pages[0];
+    const defaultTitle = customTitle != null ? customTitle : prompt('Bookmark title:', 'Page ' + (S.currentPage + 1));
+    if (!defaultTitle || !defaultTitle.trim()) return null;
+    snapshot();
+    const bm = { id: newId(), title: defaultTitle.trim(), pageId: curPg.id, depth: 0 };
+    S.bookmarks.push(bm);
+    renderSidebarContent();
+    toast('Bookmark added');
+    return bm;
+  }
+
+  function renderSidebarContent(){
+    sidebar.innerHTML = '';
+    if (!S.pages.length) return;
+    sidebar.appendChild(buildSidebarTabs());
+
+    if (S.sbTab === 'outline') {
+      const addBm = document.createElement('button');
+      addBm.className = 'thumb-add';
+      addBm.style.marginBottom = '10px';
+      addBm.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg> + Bookmark page';
+      addBm.onclick = () => addBookmarkForCurrentPage();
+      sidebar.appendChild(addBm);
+
+      const liveIds = new Map(S.pages.map((p, idx) => [p.id, idx]));
+      const validBms = S.bookmarks.filter(b => liveIds.has(b.pageId));
+      if (!validBms.length) {
+        const empty = document.createElement('div');
+        empty.className = 'bm-empty';
+        empty.textContent = 'No bookmarks yet. Click "+ Bookmark page" to add table-of-contents entries that save into the PDF.';
+        sidebar.appendChild(empty);
+        return;
+      }
+      const list = document.createElement('div');
+      list.className = 'bm-list';
+      validBms.forEach(bm => {
+        const pgIdx = liveIds.get(bm.pageId);
+        const row = document.createElement('div');
+        row.className = 'bm-row' + (pgIdx === S.currentPage ? ' active' : '');
+        row.dataset.pageId = bm.pageId;
+        row.style.paddingLeft = (7 + (bm.depth || 0) * 10) + 'px';
+        row.title = bm.title + ' (double-click to rename)';
+        const ttl = document.createElement('span');
+        ttl.className = 'bm-title';
+        ttl.textContent = bm.title;
+        const pg = document.createElement('span');
+        pg.className = 'bm-pg';
+        pg.textContent = pgIdx + 1;
+        const del = document.createElement('button');
+        del.className = 'bm-del';
+        del.textContent = '✕';
+        del.title = 'Remove bookmark';
+        del.onclick = e => {
+          e.stopPropagation();
+          snapshot();
+          S.bookmarks = S.bookmarks.filter(x => x.id !== bm.id);
+          renderSidebarContent();
+        };
+        row.onclick = () => {
+          const target = pById(bm.pageId);
+          target?.el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        row.ondblclick = e => {
+          e.stopPropagation();
+          const next = prompt('Rename bookmark:', bm.title);
+          if (next && next.trim() && next.trim() !== bm.title) {
+            snapshot();
+            bm.title = next.trim();
+            renderSidebarContent();
+          }
+        };
+        row.append(ttl, pg, del);
+        list.appendChild(row);
+      });
+      sidebar.appendChild(list);
+      return;
+    }
 
     S.pages.forEach((p, i) => {
-      const v = vp(p, S.zoom);
-      const el = document.createElement('div');
-      el.className = 'pdfpage' + (S.tool!=='select' ? ' tool-active':'');
-      el.dataset.id = p.id;
-      el.style.width = v.width+'px'; el.style.height = v.height+'px';
-      const base = document.createElement('canvas'); base.className='base';
-      const formLayer = document.createElement('div'); formLayer.className='form-layer';
-      const overlay = document.createElement('canvas'); overlay.className='overlay';
-      el.append(base, formLayer, overlay);
-      viewer.appendChild(el);
-      p.el=el; p.base=base; p.formLayer=formLayer; p.overlay=overlay; p.rendered=false;
-      renderFormLayer(p);
-      bindPointer(p);
-      bindSelectPointer(p);
-      io.observe(el);
-
-      // thumbnail
       const th = document.createElement('div');
-      th.className='thumb'; th.dataset.id=p.id; th.draggable=true;
+      th.className='thumb' + (i === S.currentPage ? ' current' : ''); th.dataset.id=p.id; th.draggable=true;
       const tc = document.createElement('canvas'); th.appendChild(tc);
       const num = document.createElement('div'); num.className='pg-num'; num.textContent=i+1; th.appendChild(num);
       const acts = document.createElement('div'); acts.className='pg-acts';
@@ -936,6 +1241,34 @@
     addBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Insert page';
     addBtn.onclick = openInsertModal;
     sidebar.appendChild(addBtn);
+  }
+
+  let io;
+  function rebuildDOM(){
+    [...viewer.querySelectorAll('.pdfpage')].forEach(n=>n.remove());
+    io?.disconnect();
+    io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) renderPage(pById(en.target.dataset.id)); });
+    }, { root: viewer, rootMargin: '600px' });
+
+    S.pages.forEach(p => {
+      const v = vp(p, S.zoom);
+      const el = document.createElement('div');
+      el.className = 'pdfpage' + (S.tool!=='select' ? ' tool-active':'');
+      el.dataset.id = p.id;
+      el.style.width = v.width+'px'; el.style.height = v.height+'px';
+      const base = document.createElement('canvas'); base.className='base';
+      const formLayer = document.createElement('div'); formLayer.className='form-layer';
+      const overlay = document.createElement('canvas'); overlay.className='overlay';
+      el.append(base, formLayer, overlay);
+      viewer.appendChild(el);
+      p.el=el; p.base=base; p.formLayer=formLayer; p.overlay=overlay; p.rendered=false;
+      renderFormLayer(p);
+      bindPointer(p);
+      bindSelectPointer(p);
+      io.observe(el);
+    });
+    renderSidebarContent();
     trackScroll();
   }
 
@@ -979,9 +1312,18 @@
   /* ───────── overlay drawing & annotation geometry ───────── */
   function annotViewBox(p, a){
     const z = S.zoom;
-    if (a.type==='hl' || a.type==='rect' || a.type==='edit' || a.type==='redact' || a.type==='img'){
+    if (a.type==='hl' || a.type==='rect' || a.type==='arrow' || a.type==='edit' || a.type==='redact' || a.type==='img'){
       const [x1,y1]=toView(p,a.nx1,a.ny1), [x2,y2]=toView(p,a.nx2,a.ny2);
-      return { x:Math.min(x1,x2), y:Math.min(y1,y2), w:Math.abs(x2-x1), h:Math.abs(y2-y1) };
+      const pad = a.type==='arrow' ? 6*z : 0;
+      return { x:Math.min(x1,x2)-pad, y:Math.min(y1,y2)-pad, w:Math.max(8,Math.abs(x2-x1)+pad*2), h:Math.max(8,Math.abs(y2-y1)+pad*2) };
+    }
+    if (a.type==='wm'){
+      const v = vp(p, z);
+      const fs = (a.size || 58) * z;
+      const tw = Math.max(60, String(a.text||'').length * fs * 0.62);
+      const cx = v.width / 2;
+      const cy = a.layout === 'top' ? Math.max(fs, 42*z) : a.layout === 'bottom' ? Math.min(v.height - fs*0.6, v.height - 42*z) : v.height / 2;
+      return { x: cx - tw/2, y: cy - fs*0.7, w: tw, h: fs*1.4 };
     }
     if (a.type==='pen' && a.pts && a.pts.length){
       let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
@@ -1091,6 +1433,35 @@
         const im=new Image(); im.onload=()=>{a._img=im; if(!forBurn) drawOverlay(p);}; im.src=a.dataUrl;
       }
     }
+    else if (a.type==='arrow'){
+      const [x1,y1]=tv(a.nx1,a.ny1), [x2,y2]=tv(a.nx2,a.ny2);
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const head = Math.max(9, 11 * z);
+      ctx.save();
+      ctx.strokeStyle = a.color; ctx.fillStyle = a.color;
+      ctx.lineWidth = 2.4 * z; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    else if (a.type==='wm'){
+      const vv = customScale ? vp(p, customScale) : vp(p, z);
+      const fs = (a.size || 58) * z;
+      const cx = vv.width / 2;
+      const cy = a.layout === 'top' ? Math.max(fs * 0.85, 42 * z) : a.layout === 'bottom' ? Math.min(vv.height - fs * 0.45, vv.height - 36 * z) : vv.height / 2;
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (a.layout === 'diag') ctx.rotate(-Math.PI / 4);
+      ctx.fillStyle = hexA(a.color || '#3a3a44', a.opacity ?? 0.18);
+      ctx.font = '700 ' + fs + 'px -apple-system,Helvetica,Arial,sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(a.text || '', 0, 0);
+      ctx.restore();
+    }
     else if (a.type==='pen'){
       ctx.strokeStyle=a.color; ctx.lineWidth=(a.width||2.2)*z; ctx.lineCap='round'; ctx.lineJoin='round';
       ctx.beginPath();
@@ -1127,16 +1498,28 @@
     return null;
   }
 
-  function hitAnnotAt(p, x, y){
+  function distToSeg(px, py, x1, y1, x2, y2){
+    const dx = x2 - x1, dy = y2 - y1;
+    const len2 = dx * dx + dy * dy;
+    if (len2 < 0.01) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function hitAnnotAt(p, x, y, includeWm = false){
     const list = S.annots[p.id] || [];
     for (let i = list.length - 1; i >= 0; i--){
       const a = list[i];
+      if (a.type === 'wm' && !includeWm) continue;
       if (a.type === 'pen'){
         const hitPt = a.pts.some(pt => {
           const [vx, vy] = toView(p, pt[0], pt[1]);
           return Math.hypot(vx - x, vy - y) <= 10;
         });
         if (hitPt) return i;
+      } else if (a.type === 'arrow'){
+        const [x1, y1] = toView(p, a.nx1, a.ny1), [x2, y2] = toView(p, a.nx2, a.ny2);
+        if (distToSeg(x, y, x1, y1, x2, y2) <= 9) return i;
       } else {
         const b = annotViewBox(p, a);
         if (x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 4) return i;
@@ -1189,6 +1572,10 @@
             a.nx = nx; a.ny = ny;
           } else if (a.type === 'pen'){
             a.pts = act.origViewPts.map(([vx, vy]) => toPdf(p, vx + dx, vy + dy));
+          } else if (a.type === 'arrow' && act.origArrow){
+            const [nx1, ny1] = toPdf(p, act.origArrow.x1 + dx, act.origArrow.y1 + dy);
+            const [nx2, ny2] = toPdf(p, act.origArrow.x2 + dx, act.origArrow.y2 + dy);
+            a.nx1 = nx1; a.ny1 = ny1; a.nx2 = nx2; a.ny2 = ny2;
           } else {
             const [nx1, ny1] = toPdf(p, act.origBox.x + dx, act.origBox.y + dy);
             const [nx2, ny2] = toPdf(p, act.origBox.x + act.origBox.w + dx, act.origBox.y + act.origBox.h + dy);
@@ -1209,6 +1596,11 @@
           } else if (a.type === 'pen'){
             const sx = (x2 - x1) / Math.max(4, b0.w), sy = (y2 - y1) / Math.max(4, b0.h);
             a.pts = act.origViewPts.map(([vx, vy]) => toPdf(p, x1 + (vx - b0.x) * sx, y1 + (vy - b0.y) * sy));
+          } else if (a.type === 'arrow' && act.origArrow){
+            const sx = (x2 - x1) / Math.max(4, b0.w), sy = (y2 - y1) / Math.max(4, b0.h);
+            const [nx1, ny1] = toPdf(p, x1 + (act.origArrow.x1 - b0.x) * sx, y1 + (act.origArrow.y1 - b0.y) * sy);
+            const [nx2, ny2] = toPdf(p, x1 + (act.origArrow.x2 - b0.x) * sx, y1 + (act.origArrow.y2 - b0.y) * sy);
+            a.nx1 = nx1; a.ny1 = ny1; a.nx2 = nx2; a.ny2 = ny2;
           } else {
             const [nx1, ny1] = toPdf(p, x1, y1);
             const [nx2, ny2] = toPdf(p, x2, y2);
@@ -1242,11 +1634,14 @@
         if (h){
           e.preventDefault(); el.setPointerCapture(e.pointerId);
           const a = list[S.selected.idx];
+          const ap1 = a.type === 'arrow' ? toView(p, a.nx1, a.ny1) : null;
+          const ap2 = a.type === 'arrow' ? toView(p, a.nx2, a.ny2) : null;
           act = {
             mode: 'resize', handle: h, idx: S.selected.idx, startX: x, startY: y, snapped: false,
             origBox: annotViewBox(p, a),
             origSize: a.size || 13,
-            origViewPts: a.type === 'pen' ? a.pts.map(pt => toView(p, pt[0], pt[1])) : null
+            origViewPts: a.type === 'pen' ? a.pts.map(pt => toView(p, pt[0], pt[1])) : null,
+            origArrow: a.type === 'arrow' ? { x1: ap1[0], y1: ap1[1], x2: ap2[0], y2: ap2[1] } : null
           };
           return;
         }
@@ -1258,11 +1653,14 @@
         setSelected({ pageId: p.id, idx });
         const a = list[idx];
         const [tvx, tvy] = a.type === 'text' ? toView(p, a.nx, a.ny) : [0, 0];
+        const ap1 = a.type === 'arrow' ? toView(p, a.nx1, a.ny1) : null;
+        const ap2 = a.type === 'arrow' ? toView(p, a.nx2, a.ny2) : null;
         act = {
           mode: 'move', idx, startX: x, startY: y, snapped: false,
           origBox: annotViewBox(p, a),
           origView: { x: tvx, y: tvy },
-          origViewPts: a.type === 'pen' ? a.pts.map(pt => toView(p, pt[0], pt[1])) : null
+          origViewPts: a.type === 'pen' ? a.pts.map(pt => toView(p, pt[0], pt[1])) : null,
+          origArrow: a.type === 'arrow' ? { x1: ap1[0], y1: ap1[1], x2: ap2[0], y2: ap2[1] } : null
         };
       } else if (S.selected){
         setSelected(null);
@@ -1356,7 +1754,7 @@
 
   function eraseAt(p, x, y){
     const list = S.annots[p.id]||[];
-    const idx = hitAnnotAt(p, x, y);
+    const idx = hitAnnotAt(p, x, y, true);
     if (idx>-1){
       snapshot();
       if (S.selected?.pageId===p.id && S.selected.idx===idx) S.selected=null;
@@ -1549,7 +1947,235 @@
       memDone(); toast(`Extracted ${nums.length} page${nums.length>1?'s':''}`);
     }catch(e){ console.error(e); toast('Extract failed — see console'); }
   };
-  [['sigVeil','sigCancel'],['pnVeil','pnCancel'],['rgVeil','rgCancel'],['insVeil','insCancel']].forEach(([v,c])=>{
+
+  /* ───────── watermarks ───────── */
+  $('wmBtn').onclick = () => {
+    if (!S.pages.length){ toast('Open or insert a PDF page first'); return; }
+    $('wmVeil').classList.add('open');
+    setTimeout(() => $('wmText')?.focus(), 40);
+  };
+  $('wmCancel').onclick = () => $('wmVeil').classList.remove('open');
+  $('wmOpacity').addEventListener('input', e => { $('wmOpacityVal').textContent = e.target.value + '%'; });
+  document.querySelectorAll('[data-wm-preset]').forEach(btn => btn.addEventListener('click', () => {
+    $('wmText').value = btn.dataset.wmPreset;
+  }));
+  function applyWatermark(opts){
+    const txt = String(opts.text ?? '').trim();
+    if (!txt){ toast('Enter watermark text first'); return 0; }
+    const targets = opts.scope === 'current'
+      ? [S.pages[S.currentPage] || S.pages[0]].filter(Boolean)
+      : S.pages;
+    if (!targets.length) return 0;
+    snapshot();
+    for (const p of targets){
+      S.annots[p.id] = (S.annots[p.id] || []).filter(a => a.type !== 'wm');
+      S.annots[p.id].push({
+        type: 'wm',
+        text: txt,
+        layout: opts.layout || 'diag',
+        size: parseInt(opts.size || '58', 10) || 58,
+        opacity: Math.max(0.04, Math.min(0.85, Number(opts.opacity ?? 0.18))),
+        color: opts.color || '#3a3a44'
+      });
+      if (p.el) drawOverlay(p);
+    }
+    updateStatus();
+    return targets.length;
+  }
+  function clearWatermarks(){
+    let removed = 0;
+    for (const id in S.annots){
+      removed += (S.annots[id] || []).filter(a => a.type === 'wm').length;
+    }
+    if (!removed){ toast('No watermarks to clear'); return 0; }
+    snapshot();
+    for (const id in S.annots){
+      S.annots[id] = (S.annots[id] || []).filter(a => a.type !== 'wm');
+    }
+    S.pages.forEach(p => p.el && drawOverlay(p));
+    updateStatus();
+    return removed;
+  }
+  $('wmApply').onclick = () => {
+    const n = applyWatermark({
+      text: $('wmText').value,
+      layout: $('wmLayout').value,
+      size: $('wmSize').value,
+      opacity: (parseInt($('wmOpacity').value || '18', 10) || 18) / 100,
+      color: $('wmColor').value,
+      scope: $('wmScope').value
+    });
+    if (n > 0){
+      $('wmVeil').classList.remove('open');
+      toast(`Watermark applied to ${n} page${n > 1 ? 's' : ''}`);
+    }
+  };
+  $('wmClear').onclick = () => {
+    const n = clearWatermarks();
+    $('wmVeil').classList.remove('open');
+    if (n > 0) toast('Cleared watermarks');
+  };
+
+  /* ───────── metadata & privacy scrubber ───────── */
+  function openMetaModal(){
+    if (!S.pages.length){ toast('Open a PDF first'); return; }
+    $('metaTitle').value = S.meta.title || '';
+    $('metaAuthor').value = S.meta.author || '';
+    $('metaSubject').value = S.meta.subject || '';
+    $('metaKeywords').value = S.meta.keywords || '';
+    $('metaScrubChk').checked = !!S.meta.scrub;
+    const parts = [];
+    if (S.meta.creator) parts.push('Creator: ' + S.meta.creator);
+    if (S.meta.producer) parts.push('Producer: ' + S.meta.producer);
+    parts.push('XMP stream: ' + (S.meta.hasXmp ? 'Present' : 'None'));
+    $('metaInspectInfo').textContent = S.meta.scrub
+      ? 'Privacy Scrubber armed: all Info tags, Creator/Producer strings, timestamps & XMP XML will be stripped on Save.'
+      : 'Detected in file · ' + parts.join('  ·  ');
+    $('metaVeil').classList.add('open');
+  }
+  $('metaBtn').onclick = openMetaModal;
+  $('metaCancel').onclick = () => $('metaVeil').classList.remove('open');
+  $('metaScrubNow').onclick = () => {
+    $('metaTitle').value = '';
+    $('metaAuthor').value = '';
+    $('metaSubject').value = '';
+    $('metaKeywords').value = '';
+    $('metaScrubChk').checked = true;
+    S.meta.title = ''; S.meta.author = ''; S.meta.subject = ''; S.meta.keywords = '';
+    S.meta.scrub = true; S.meta.dirty = true;
+    $('metaBtn')?.classList.add('armed');
+    memDirty();
+    $('metaVeil').classList.remove('open');
+    toast('Privacy scrubber armed · metadata & XMP stripped on Save');
+  };
+  $('metaApply').onclick = () => {
+    S.meta.title = $('metaTitle').value.trim();
+    S.meta.author = $('metaAuthor').value.trim();
+    S.meta.subject = $('metaSubject').value.trim();
+    S.meta.keywords = $('metaKeywords').value.trim();
+    S.meta.scrub = !!$('metaScrubChk').checked;
+    S.meta.dirty = true;
+    $('metaBtn')?.classList.toggle('armed', S.meta.scrub);
+    memDirty();
+    $('metaVeil').classList.remove('open');
+    toast(S.meta.scrub ? 'Privacy scrubber armed for Save' : 'Document metadata updated for Save');
+  };
+
+  /* ───────── on-demand client-side OCR (Tesseract.js lazy-loaded) ───────── */
+  let tesseractPromise = null;
+  function ensureTesseract(){
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (tesseractPromise) return tesseractPromise;
+    tesseractPromise = new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+      sc.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('Tesseract unavailable'));
+      sc.onerror = () => { tesseractPromise = null; reject(new Error('Offline or unable to load Tesseract.js CDN')); };
+      (document.head || document.body).appendChild(sc);
+    });
+    return tesseractPromise;
+  }
+
+  async function runOcrOnPages(targetPages, lang = 'eng', embedSearchable = true){
+    if (!targetPages.length) return '';
+    $('ocrProgWrap').style.display = '';
+    $('ocrFill').style.width = '4%';
+    $('ocrStatus').textContent = 'Loading local OCR engine…';
+    const Tess = await ensureTesseract();
+    const outChunks = [];
+    const OCR_SCALE = 2.0;
+    for (let idx = 0; idx < targetPages.length; idx++){
+      const p = targetPages[idx];
+      const pageNum = S.pages.indexOf(p) + 1;
+      $('ocrStatus').textContent = `Rendering page ${pageNum} (${idx + 1} of ${targetPages.length})…`;
+      const vr = vp(p, OCR_SCALE);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(vr.width));
+      c.height = Math.max(1, Math.round(vr.height));
+      const cctx = c.getContext('2d');
+      cctx.fillStyle = '#ffffff';
+      cctx.fillRect(0, 0, c.width, c.height);
+      await p.page.render({ canvasContext: cctx, viewport: vr }).promise;
+      const imgUrl = c.toDataURL('image/png');
+      const res = await Tess.recognize(imgUrl, lang, {
+        logger: m => {
+          if (m && typeof m.progress === 'number'){
+            const overall = ((idx + m.progress) / targetPages.length) * 100;
+            $('ocrFill').style.width = Math.max(6, Math.round(overall)) + '%';
+            $('ocrStatus').textContent = `Page ${pageNum}: ${m.status || 'recognizing'} (${Math.round(m.progress * 100)}%)`;
+          }
+        }
+      });
+      const data = res?.data || {};
+      const txt = String(data.text || '').trim();
+      if (embedSearchable){
+        const words = [];
+        for (const w of (data.words || [])){
+          const wt = String(w.text || '').trim();
+          const bb = w.bbox;
+          if (!wt || !bb) continue;
+          const [nx1, ny1] = vr.convertToPdfPoint(bb.x0, bb.y1);
+          const [nx2, ny2] = vr.convertToPdfPoint(bb.x1, bb.y0);
+          const fs = Math.max(5, Math.abs(bb.y1 - bb.y0) / OCR_SCALE * 0.82);
+          words.push({ text: wt, nx1, ny1, nx2, ny2, fontSize: fs });
+        }
+        p._ocrWords = words;
+        p._ocrText = txt;
+      }
+      outChunks.push(targetPages.length > 1 ? `--- Page ${pageNum} ---\n${txt}` : txt);
+    }
+    $('ocrFill').style.width = '100%';
+    $('ocrStatus').textContent = `Completed OCR on ${targetPages.length} page${targetPages.length > 1 ? 's' : ''}`;
+    const fullText = outChunks.join('\n\n').trim();
+    $('ocrOut').value = fullText;
+    if (embedSearchable && fullText) memDirty();
+    if (searchwrap.classList.contains('open') && searchInput.value.trim()) await runSearch();
+    return fullText;
+  }
+
+  $('ocrBtn').onclick = () => {
+    if (!S.pages.length){ toast('Open a PDF first'); return; }
+    const cur = S.pages[S.currentPage] || S.pages[0];
+    if (cur?._ocrText && !$('ocrOut').value) $('ocrOut').value = cur._ocrText;
+    $('ocrVeil').classList.add('open');
+  };
+  $('ocrClose').onclick = () => $('ocrVeil').classList.remove('open');
+  $('ocrRunBtn').onclick = async () => {
+    if (!S.pages.length) return;
+    const scope = $('ocrScope').value;
+    const lang = $('ocrLang').value || 'eng';
+    const embed = !!$('ocrEmbedChk').checked;
+    const targets = scope === 'all' ? S.pages : [S.pages[S.currentPage] || S.pages[0]].filter(Boolean);
+    $('ocrRunBtn').disabled = true;
+    try {
+      const txt = await runOcrOnPages(targets, lang, embed);
+      toast(txt ? 'OCR complete · text is ready & searchable' : 'OCR finished · no text detected');
+    } catch (err) {
+      console.error(err);
+      $('ocrStatus').textContent = err?.message || 'OCR failed';
+      toast(err?.message || 'OCR failed');
+    } finally {
+      $('ocrRunBtn').disabled = false;
+    }
+  };
+  $('ocrCopyBtn').onclick = async () => {
+    const val = $('ocrOut').value;
+    if (!val){ toast('Run OCR first'); return; }
+    try { await navigator.clipboard.writeText(val); toast('Copied OCR text'); }
+    catch { $('ocrOut').select(); document.execCommand?.('copy'); toast('Copied OCR text'); }
+  };
+  $('ocrTxtBtn').onclick = () => {
+    const val = $('ocrOut').value;
+    if (!val){ toast('Run OCR first'); return; }
+    const base = (S.docs[0]?.name || 'document.pdf').replace(/\.pdf$/i, '');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([val], { type: 'text/plain;charset=utf-8' }));
+    a.download = base + '-ocr.txt';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  [['sigVeil','sigCancel'],['pnVeil','pnCancel'],['rgVeil','rgCancel'],['insVeil','insCancel'],['wmVeil','wmCancel'],['metaVeil','metaCancel'],['ocrVeil','ocrClose']].forEach(([v,c])=>{
     $(v).addEventListener('mousedown',e=>{ if(e.target===$(v)) $(c).click(); });
   });
 
@@ -1557,7 +2183,7 @@
   const hints = {
     select:'Select · click annotation to move/resize, double-click text to edit',
     highlight:'Highlighter · drag over text',
-    pen:'Pen · draw freehand', rect:'Box · drag to draw', text:'Text · click to type',
+    pen:'Pen · draw freehand', arrow:'Arrow · drag from start to tip', rect:'Box · drag to draw', text:'Text · click to type',
     edit:'Edit text · drag over old text, then type replacement',
     redact:'Redact · drag over sensitive content (permanently burned out on Save)',
     image:'Image · drag on a page to place', eraser:'Eraser · click an annotation',
@@ -1614,13 +2240,15 @@
     return JSON.stringify({
       pages: S.pages.map(p => ({ id: p.id, docIdx: p.docIdx, srcIndex: p.srcIndex, extraRot: p.extraRot })),
       annots: S.annots,
-      formValues: S.formValues
+      formValues: S.formValues,
+      bookmarks: S.bookmarks
     }, (k, v) => k === '_img' ? undefined : v);
   }
   async function restoreState(raw){
     const snap = JSON.parse(raw);
     S.annots = snap.annots || {};
     S.formValues = snap.formValues || {};
+    if (Array.isArray(snap.bookmarks)) S.bookmarks = snap.bookmarks;
     S.selected = null;
     const prevKey = S.pages.map(p => `${p.id}:${p.extraRot}`).join(',');
     const nextKey = (snap.pages || []).map(p => `${p.id}:${p.extraRot}`).join(',');
@@ -1643,6 +2271,7 @@
       rebuildDOM();
     } else {
       S.pages.forEach(p => { if (p.el) { renderFormLayer(p); drawOverlay(p); } });
+      if (S.sbTab === 'outline') renderSidebarContent();
     }
     updateStatus();
   }
@@ -1713,6 +2342,12 @@
     S.currentPage=best;
     $('pageJump').value=best+1;
     sidebar.querySelectorAll('.thumb').forEach((t,i)=>t.classList.toggle('current',i===best));
+    if (S.sbTab === 'outline'){
+      const curId = S.pages[best]?.id;
+      sidebar.querySelectorAll('.bm-row').forEach((row, bi) => {
+        row.classList.toggle('current', S.bookmarks[bi]?.pageId === curId);
+      });
+    }
   }
   function trackScroll(){
     syncCurrentPage();
@@ -1741,24 +2376,32 @@
     S.search={q,matches:[],idx:-1};
     if (q){
       for (const p of S.pages){
+        let pageMatches = 0;
         const tc = p._textContent || (p._textContent = await p.page.getTextContent());
         const v1 = vp(p,1);
-        for (const item of tc.items){
-          const txt=item.str.toLowerCase();
+        for (const item of (tc?.items || [])){
+          const txt=(item.str || '').toLowerCase();
           let pos=0,i;
           while((i=txt.indexOf(q,pos))>-1){
             pos=i+q.length;
             const tx=pdfjsLib.Util.transform(v1.transform,item.transform);
             const fh=Math.hypot(tx[2],tx[3]);
-            const iw=item.width*Math.hypot(tx[0],tx[1])/ (item.transform[0]||1) || item.width;
             const frac = item.str.length? (i/item.str.length):0, fracW=item.str.length? (q.length/item.str.length):1;
             const x = tx[4]+ (item.width*(v1.scale||1))*frac;
             const w = (item.width*(v1.scale||1))*fracW;
             const y = tx[5]-fh;
-            // store as native coords via convertToPdfPoint on scale-1 viewport
             const [nx1,ny1]=v1.convertToPdfPoint(x,y);
             const [nx2,ny2]=v1.convertToPdfPoint(x+w,y+fh+2);
             S.search.matches.push({pageId:p.id,nx1,ny1,nx2,ny2});
+            pageMatches++;
+          }
+        }
+        // Fallback / scanned page search over on-demand OCR word boxes
+        if (pageMatches === 0 && Array.isArray(p._ocrWords) && p._ocrWords.length){
+          for (const ow of p._ocrWords){
+            if (ow.text.toLowerCase().includes(q)){
+              S.search.matches.push({ pageId: p.id, nx1: ow.nx1, ny1: ow.ny1, nx2: ow.nx2, ny2: ow.ny2 });
+            }
           }
         }
       }
@@ -1793,7 +2436,7 @@
           const baseKey = prefix + name;
           const ctor = f.constructor?.name || '';
           if (typeof f.setText === 'function' && (baseKey in S.formValues)) {
-            f.setText(String(S.formValues[baseKey] ?? ''));
+            f.setText(safePdfText(S.formValues[baseKey] ?? ''));
             touched = true;
           } else if (typeof f.check === 'function' && typeof f.uncheck === 'function') {
             const matchEntry = Object.entries(S.formValues).find(([k]) => k === baseKey || k.startsWith(baseKey + '#'));
@@ -1803,7 +2446,7 @@
             }
           } else if (typeof f.select === 'function' && (baseKey in S.formValues)) {
             const v = S.formValues[baseKey];
-            if (v) { try { f.select(String(v)); touched = true; } catch (e) {} }
+            if (v) { try { f.select(safePdfText(v)); touched = true; } catch (e) {} }
           }
         }
         if (touched || shouldFlatten) {
@@ -1830,13 +2473,23 @@
           if (val === w.exportVal) copied.drawRectangle({ x: fx + fw*0.28, y: fy + fh*0.28, width: fw*0.44, height: fh*0.44, color: rgb(0.05,0.05,0.08) });
         } else if (val) {
           const fs = Math.max(8, Math.min(12, fh * 0.62));
-          String(val).split('\n').forEach((ln, li) => {
-            copied.drawText(ln, { x: fx + 3, y: fy + fh - fs*(li + 1.05), size: fs, font, color: rgb(0.05,0.05,0.08), maxWidth: Math.max(8, fw - 6) });
+          safePdfText(val).split('\n').forEach((ln, li) => {
+            if (ln) copied.drawText(ln, { x: fx + 3, y: fy + fh - fs*(li + 1.05), size: fs, font, color: rgb(0.05,0.05,0.08), maxWidth: Math.max(8, fw - 6) });
           });
         }
       }
     }
     return (async () => {
+      // Optional invisible searchable OCR text layer on scanned pages
+      if ($('ocrEmbedChk')?.checked !== false && Array.isArray(p._ocrWords) && p._ocrWords.length) {
+        for (const ow of p._ocrWords) {
+          const txt = safePdfText(ow.text).trim();
+          if (!txt) continue;
+          const wx = Math.min(ow.nx1, ow.nx2), wy = Math.min(ow.ny1, ow.ny2);
+          const fs = Math.max(4, ow.fontSize || Math.abs(ow.ny2 - ow.ny1) * 0.82);
+          copied.drawText(txt, { x: wx, y: wy, size: fs, font, color: rgb(0, 0, 0), opacity: 0.001 });
+        }
+      }
       for (const a of (S.annots[p.id] || [])) {
         if (a.type === 'redact') continue;
         const col = a.color ? hex2rgb(a.color) : { r:0, g:0, b:0 };
@@ -1848,7 +2501,8 @@
           else if (a.type==='rect') copied.drawRectangle({x,y,width:w,height:h,borderColor:C,borderWidth:2});
           else if (a.type==='edit'){
             copied.drawRectangle({x,y,width:w,height:h,color:rgb(1,1,1)});
-            if (a.text) copied.drawText(a.text,{x:x+3,y:y+h/2-(a.size||12)*.36,size:a.size||12,font,color:rgb(.07,.07,.07),maxWidth:Math.max(4,w-6)});
+            const et = safePdfText(a.text);
+            if (et) copied.drawText(et,{x:x+3,y:y+h/2-(a.size||12)*.36,size:a.size||12,font,color:rgb(.07,.07,.07),maxWidth:Math.max(4,w-6)});
           } else {
             if (!imgCache.has(a.dataUrl)){
               const bin=Uint8Array.from(atob(a.dataUrl.split(',')[1]),c=>c.charCodeAt(0));
@@ -1857,6 +2511,37 @@
             copied.drawImage(imgCache.get(a.dataUrl),{x,y,width:w,height:h});
           }
         }
+        else if (a.type==='arrow'){
+          const ang = Math.atan2(a.ny2 - a.ny1, a.nx2 - a.nx1);
+          const head = 11;
+          copied.drawLine({ start:{x:a.nx1,y:a.ny1}, end:{x:a.nx2,y:a.ny2}, thickness:2.4, color:C, lineCap:1 });
+          const wx1 = a.nx2 - head * Math.cos(ang - Math.PI / 6), wy1 = a.ny2 - head * Math.sin(ang - Math.PI / 6);
+          const wx2 = a.nx2 - head * Math.cos(ang + Math.PI / 6), wy2 = a.ny2 - head * Math.sin(ang + Math.PI / 6);
+          copied.drawLine({ start:{x:a.nx2,y:a.ny2}, end:{x:wx1,y:wy1}, thickness:2.4, color:C, lineCap:1 });
+          copied.drawLine({ start:{x:a.nx2,y:a.ny2}, end:{x:wx2,y:wy2}, thickness:2.4, color:C, lineCap:1 });
+        }
+        else if (a.type==='wm'){
+          const wt = safePdfText(a.text);
+          if (!wt) continue;
+          const pw = copied.getWidth(), ph = copied.getHeight();
+          const fs = a.size || 58;
+          const tw = font.widthOfTextAtSize(wt, fs), th = fs * 0.72;
+          const cx = pw / 2;
+          const cy = a.layout === 'top' ? Math.min(ph - th, ph - 42) : a.layout === 'bottom' ? Math.max(24, 38) : ph / 2;
+          const deg = a.layout === 'diag' ? 45 : 0;
+          const rad = deg * Math.PI / 180;
+          const dx = (tw / 2) * Math.cos(rad) - (th / 2) * Math.sin(rad);
+          const dy = (tw / 2) * Math.sin(rad) + (th / 2) * Math.cos(rad);
+          copied.drawText(wt, {
+            x: cx - dx,
+            y: cy - dy,
+            size: fs,
+            font,
+            color: C,
+            opacity: a.opacity ?? 0.18,
+            rotate: degrees(deg)
+          });
+        }
         else if (a.type==='pen' && a.pts.length>1){
           for (let i=1;i<a.pts.length;i++){
             copied.drawLine({start:{x:a.pts[i-1][0],y:a.pts[i-1][1]},end:{x:a.pts[i][0],y:a.pts[i][1]},thickness:a.width||2.2,color:C,lineCap:1});
@@ -1864,7 +2549,7 @@
         }
         else if (a.type==='text'){
           const fs=a.size||13;
-          a.text.split('\n').forEach((line,i)=>{
+          safePdfText(a.text).split('\n').forEach((line,i)=>{
             let tx=a.nx;
             if (a.align==='c') tx-=font.widthOfTextAtSize(line,fs)/2;
             else if (a.align==='r') tx-=font.widthOfTextAtSize(line,fs);
@@ -1875,7 +2560,7 @@
     })();
   }
 
-  async function rasterizeRedactedPage(out, p){
+  async function rasterizeRedactedPage(out, p, font){
     const BURN_SCALE = 2.5; // ~180 DPI destructive burn
     const v1 = vp(p, 1);
     const vr = vp(p, BURN_SCALE);
@@ -1939,6 +2624,110 @@
     const pngImg = await out.embedPng(pngBytes);
     const cleanPage = out.addPage([v1.width, v1.height]);
     cleanPage.drawImage(pngImg, { x: 0, y: 0, width: v1.width, height: v1.height });
+
+    // Preserve non-redacted OCR words on scanned redacted pages while physically excluding any OCR word touching a redaction box
+    if (font && $('ocrEmbedChk')?.checked !== false && Array.isArray(p._ocrWords) && p._ocrWords.length) {
+      const redactRects = list.filter(a => a.type === 'redact').map(r => [
+        Math.min(r.nx1, r.nx2) - 2, Math.min(r.ny1, r.ny2) - 2,
+        Math.max(r.nx1, r.nx2) + 2, Math.max(r.ny1, r.ny2) + 2
+      ]);
+      for (const ow of p._ocrWords) {
+        const wx1 = Math.min(ow.nx1, ow.nx2), wy1 = Math.min(ow.ny1, ow.ny2);
+        const wx2 = Math.max(ow.nx1, ow.nx2), wy2 = Math.max(ow.ny1, ow.ny2);
+        const overlapsRedact = redactRects.some(([rx1, ry1, rx2, ry2]) => wx1 < rx2 && wx2 > rx1 && wy1 < ry2 && wy2 > ry1);
+        if (overlapsRedact) continue;
+        const txt = safePdfText(ow.text).trim();
+        if (!txt) continue;
+        cleanPage.drawText(txt, { x: wx1, y: wy1, size: Math.max(4, ow.fontSize || (wy2 - wy1) * 0.82), font, color: rgb(0, 0, 0), opacity: 0.001 });
+      }
+    }
+  }
+
+  function writeBookmarksToPdfDoc(out, pages){
+    if (!out?.catalog || !out?.context || !PDFName || !PDFHexString) return;
+    const outPages = out.getPages();
+    const pidToIdx = new Map();
+    pages.forEach((p, idx) => { if (idx < outPages.length) pidToIdx.set(p.id, idx); });
+    const valid = (S.bookmarks || []).filter(b => b && b.title && pidToIdx.has(b.pageId));
+    if (!valid.length){
+      try { out.catalog.delete?.(PDFName.of('Outlines')); } catch (e) {}
+      return;
+    }
+    const rootNode = { depth: -1, children: [] };
+    const stack = [rootNode];
+    for (const b of valid){
+      const d = Math.max(0, Math.min(4, b.depth || 0));
+      while (stack.length > 1 && stack[stack.length - 1].depth >= d) stack.pop();
+      const node = { title: String(b.title), outIdx: pidToIdx.get(b.pageId), depth: d, children: [], ref: out.context.nextRef() };
+      stack[stack.length - 1].children.push(node);
+      stack.push(node);
+    }
+    const countDesc = n => n.children.reduce((sum, ch) => sum + 1 + countDesc(ch), 0);
+    const rootRef = out.context.nextRef();
+    const assignChildren = (siblings, parentRef) => {
+      siblings.forEach((node, i) => {
+        const pgRef = outPages[node.outIdx]?.ref;
+        const dict = {
+          Title: PDFHexString.fromText(node.title),
+          Parent: parentRef
+        };
+        if (pgRef) dict.Dest = [pgRef, PDFName.of('XYZ'), null, null, null];
+        if (i > 0) dict.Prev = siblings[i - 1].ref;
+        if (i < siblings.length - 1) dict.Next = siblings[i + 1].ref;
+        if (node.children.length) {
+          dict.First = node.children[0].ref;
+          dict.Last = node.children[node.children.length - 1].ref;
+          dict.Count = countDesc(node);
+          assignChildren(node.children, node.ref);
+        }
+        out.context.assign(node.ref, out.context.obj(dict));
+      });
+    };
+    assignChildren(rootNode.children, rootRef);
+    out.context.assign(rootRef, out.context.obj({
+      Type: 'Outlines',
+      First: rootNode.children[0].ref,
+      Last: rootNode.children[rootNode.children.length - 1].ref,
+      Count: countDesc(rootNode)
+    }));
+    out.catalog.set(PDFName.of('Outlines'), rootRef);
+  }
+
+  function applyMetadataPolicyToPdfDoc(out){
+    if (!out) return;
+    if (S.meta.scrub){
+      try {
+        out.setTitle?.('');
+        out.setAuthor?.('');
+        out.setSubject?.('');
+        out.setKeywords?.([]);
+        out.setProducer?.('');
+        out.setCreator?.('');
+        const epoch = new Date(0);
+        out.setCreationDate?.(epoch);
+        out.setModificationDate?.(epoch);
+        if (out.catalog && PDFName) {
+          out.catalog.delete?.(PDFName.of('Metadata'));
+          out.catalog.delete?.(PDFName.of('PieceInfo'));
+        }
+        if (out.context?.trailerInfo?.Info) {
+          const infoObj = out.context.lookup?.(out.context.trailerInfo.Info);
+          infoObj?.dict?.clear?.();
+        }
+      } catch (e) {}
+      return;
+    }
+    if (S.meta.dirty || S.meta.title || S.meta.author || S.meta.subject || S.meta.keywords){
+      try {
+        if (S.meta.title || S.meta.dirty) out.setTitle?.(S.meta.title || '');
+        if (S.meta.author || S.meta.dirty) out.setAuthor?.(S.meta.author || '');
+        if (S.meta.subject || S.meta.dirty) out.setSubject?.(S.meta.subject || '');
+        if (S.meta.keywords || S.meta.dirty) {
+          const kw = S.meta.keywords ? S.meta.keywords.split(',').map(s => s.trim()).filter(Boolean) : [];
+          out.setKeywords?.(kw);
+        }
+      } catch (e) {}
+    }
   }
 
   async function bakePages(pages){
@@ -1969,6 +2758,8 @@
         pg.setRotation(degrees((baseRot + p.extraRot) % 360));
         await drawVectorAnnotsOnPage(pg, p, font, imgCache, out, false);
       }
+      writeBookmarksToPdfDoc(out, pages);
+      applyMetadataPolicyToPdfDoc(out);
       return out;
     }
 
@@ -1983,7 +2774,7 @@
 
     for (const p of pages){
       if (pageHasRedact(p)) {
-        await rasterizeRedactedPage(out, p);
+        await rasterizeRedactedPage(out, p, font);
         continue;
       }
       const src = preparedDocs.get(p.docIdx);
@@ -1993,6 +2784,8 @@
       out.addPage(copied);
       await drawVectorAnnotsOnPage(copied, p, font, imgCache, out, false);
     }
+    writeBookmarksToPdfDoc(out, pages);
+    applyMetadataPolicyToPdfDoc(out);
     return out;
   }
   const hex2rgb=h=>{const n=parseInt((h||'#000000').slice(1),16);return{r:((n>>16)&255)/255,g:((n>>8)&255)/255,b:(n&255)/255};};
@@ -2066,7 +2859,49 @@
     }
     if (mod && e.key.toLowerCase()==='y' && !typing){ e.preventDefault(); doRedo(); return; }
     if (mod && e.key.toLowerCase()==='s'){ e.preventDefault(); savePdf(e.shiftKey); return; }
+    if (mod && e.key.toLowerCase()==='d' && !typing && S.tool==='select' && S.selected){
+      const list = S.annots[S.selected.pageId] || [];
+      const src = list[S.selected.idx];
+      const p = pById(S.selected.pageId);
+      if (src && p){
+        e.preventDefault();
+        snapshot();
+        const copy = JSON.parse(JSON.stringify(src, (k, v) => k === '_img' ? undefined : v));
+        if (copy.type === 'text'){ copy.nx += 14; copy.ny -= 14; }
+        else if (copy.type === 'pen'){ copy.pts = copy.pts.map(([px, py]) => [px + 14, py - 14]); }
+        else if ('nx1' in copy){ copy.nx1 += 14; copy.ny1 -= 14; copy.nx2 += 14; copy.ny2 -= 14; }
+        list.push(copy);
+        setSelected({ pageId: p.id, idx: list.length - 1 });
+        if (p.el) drawOverlay(p);
+        updateStatus();
+        return;
+      }
+    }
     if (typing) return;
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key) && S.tool==='select' && S.selected){
+      const list = S.annots[S.selected.pageId] || [];
+      const a = list[S.selected.idx];
+      const p = pById(S.selected.pageId);
+      if (a && p && a.type !== 'wm'){
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 2;
+        const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+        const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+        snapshot();
+        if (a.type === 'text'){
+          const [vx, vy] = toView(p, a.nx, a.ny);
+          [a.nx, a.ny] = toPdf(p, vx + dx, vy + dy);
+        } else if (a.type === 'pen'){
+          a.pts = a.pts.map(pt => { const [vx, vy] = toView(p, pt[0], pt[1]); return toPdf(p, vx + dx, vy + dy); });
+        } else if ('nx1' in a){
+          const [vx1, vy1] = toView(p, a.nx1, a.ny1), [vx2, vy2] = toView(p, a.nx2, a.ny2);
+          [a.nx1, a.ny1] = toPdf(p, vx1 + dx, vy1 + dy);
+          [a.nx2, a.ny2] = toPdf(p, vx2 + dx, vy2 + dy);
+        }
+        if (p.el) drawOverlay(p);
+        return;
+      }
+    }
     if ((e.key==='Backspace' || e.key==='Delete') && S.tool==='select' && S.selected){
       const list = S.annots[S.selected.pageId] || [];
       if (list[S.selected.idx]) {
@@ -2082,7 +2917,7 @@
       }
     }
     if (e.key==='Escape' && S.selected){ setSelected(null); return; }
-    const map={v:'select',h:'highlight',p:'pen',b:'rect',t:'text',x:'edit',r:'redact',e:'eraser'};
+    const map={v:'select',h:'highlight',p:'pen',a:'arrow',b:'rect',t:'text',x:'edit',r:'redact',e:'eraser'};
     const k=e.key.toLowerCase();
     if (map[k]) setTool(map[k]);
     if (k==='i'){ setTool('image'); if(!S.pendingImage) $('imgInput').click(); }
@@ -2092,7 +2927,12 @@
     if (e.key==='-'){ $('zoomRange').value=+$('zoomRange').value-10; $('zoomRange').dispatchEvent(new Event('input')); }
   });
 
-  window.__pdfTest = { S, setTool, snapshot, doUndo, doRedo, bakePages, createSyntheticPage, extractFormWidgets, annotViewBox, hitAnnotAt, hitSelectHandle };
+  window.__pdfTest = {
+    S, setTool, snapshot, doUndo, doRedo, bakePages, createSyntheticPage, extractFormWidgets,
+    extractOutlineAndMeta, addBookmarkForCurrentPage, applyWatermark, clearWatermarks,
+    runOcrOnPages, runSearch, safePdfText, writeBookmarksToPdfDoc, applyMetadataPolicyToPdfDoc,
+    annotViewBox, hitAnnotAt, hitSelectHandle
+  };
 })();
 </script>
 </body>

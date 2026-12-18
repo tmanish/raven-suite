@@ -1,6 +1,6 @@
 # Raven Email
 
-An HTML‑to‑EML email builder in a single HTML file — turn an HTML design into a properly‑formed email file, with inlined CSS and embedded images, entirely in your browser.
+An HTML and `.eml` email workstation in a single HTML file: build properly packaged `.eml` messages from HTML (with inlined CSS, embedded CID images, plain‑text MIME fallbacks, and file attachments), or open and unpack existing `.eml` files directly in your browser.
 
 → Open the app: [`../raven-email.html`](../raven-email.html)
 
@@ -21,13 +21,13 @@ Common workflow:
 
 ## Features
 
+- **Open and unpack existing `.eml` files.** Full RFC 822 / MIME multipart parser (`multipart/mixed`, `multipart/related`, `multipart/alternative`, RFC 2047 `=?UTF-8?B?...?=` and `=?UTF-8?Q?...?=` encoded headers, `quoted‑printable` UTF‑8 and `base64` decoding) restores `From`, `To`, `Cc`, `Bcc`, `Reply‑To`, `Subject`, `X‑Unsent` draft state, inline `cid:` images, plain‑text fallback, and downloadable file attachments for inspection or re‑editing.
 - **Real CSS inlining via the CSS Object Model.** Styles are resolved in true cascade order; existing inline styles win, and `@media` queries and pseudo‑classes are preserved in a retained `<style>` block (since they can't be inlined).
-- **CID image embedding.** `data:` URI images are converted into inline MIME attachments referenced by Content‑ID — because some clients (notably Outlook) won't render `data:` URIs directly. Relative image paths are matched and fixed by filename.
-- **Optional remote‑image download** to embed externally‑hosted images.
-- Live preview and a colour‑coded report of what was changed.
-- Editable From / To / Subject headers, with Subject auto‑filled from `<title>`.
-- An `X‑Unsent` draft toggle (opens as a composable draft in supporting clients).
-- **Save‑in‑place** (**⌘/Ctrl+S** writes directly to a saved `.eml` file handle via the File System Access API; **⇧⌘/Ctrl+S** *Save As*, **⌘/Ctrl+O** open HTML, with download fallback) plus an unsaved‑changes tab‑close guard.
+- **Email client CSS & deliverability compatibility linter.** Audits your HTML for Outlook Desktop, Gmail, and Apple Mail hazards including Flexbox/Grid layout, CSS positioning, inline `<svg>`, `<img>` tags missing `alt` or explicit `width`, CSS background images missing fallback colours, and Gmail's **102 KB** HTML clipping threshold.
+- **Plain‑text MIME fallback (`multipart/alternative`) & File Attachments (`multipart/mixed`).** Automatically generates a clean `text/plain` companion part (preserving headings, expanded link URLs, lists, and image alt text, editable in the **Plain text** tab) and lets you attach regular files (PDFs, `.ics` invites, archives, images) alongside inline CID graphics.
+- **CID image embedding & optional remote‑image download.** `data:` URI images convert into inline MIME attachments referenced by Content‑ID so Outlook renders them cleanly; relative image paths can be matched and attached by filename.
+- **Desktop / Mobile (375 px) live preview, Plain‑text editor, and HTML source tab** (paste raw HTML directly without creating a file first), plus From / To / Cc / Bcc / Reply‑To / Subject headers and `X‑Unsent` draft toggle.
+- **Save‑in‑place** (**⌘/Ctrl+S** writes directly to an opened or saved `.eml` file handle via the File System Access API; **⇧⌘/Ctrl+S** *Save As*, **⌘/Ctrl+O** open `.html` or `.eml`, with download fallback) plus an unsaved‑changes tab‑close guard.
 - Light and dark themes.
 
 ## Limitations
@@ -55,8 +55,8 @@ Common workflow:
 
 | | Formats |
 |---|---|
-| **Input** | HTML email (uploaded or pasted) |
-| **Export** | `.eml` (RFC 822 / MIME; opens in Outlook, Apple Mail, Thunderbird, etc.) |
+| **Input** | `.html` / `.htm` (uploaded or pasted), `.eml` (RFC 822 / MIME unpack & edit) |
+| **Export** | `.eml` (RFC 822 / MIME with `multipart/mixed`, `multipart/alternative`, and `multipart/related`), individual extracted attachments |
 
 ## License & usage clause
 

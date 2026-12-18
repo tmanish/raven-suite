@@ -24,7 +24,9 @@ Common workflow:
 - **Virtualized high‑capacity grid** supporting up to **20,000 rows × 100 columns** per sheet at 60 fps, with multi‑sheet tabs and **Freeze Panes** (top row, first column, or both).
 - **Formula engine with 50+ functions**, recursive‑descent parser, **cross‑sheet references** (`Sheet2!A1`, `'Q4 Data'!A1:B10`), and circular‑reference (`#CYCLE`) detection across sheets — including **VLOOKUP, INDEX, MATCH, IFERROR, SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS, MEDIAN, SMALL/LARGE, SUBSTITUTE, FIND/SEARCH, TEXTJOIN, RAND/RANDBETWEEN**.
 - **Relative, absolute, and mixed references** (`A1`, `$A$1`, `$A1`, `A$1`) that shift automatically when inserting/deleting rows or columns, copying and pasting cells internally, renaming sheet tabs, or dragging the **corner fill handle** (which also extrapolates numeric and numbered‑label series).
-- **Zero‑dependency inline SVG charts** (floating, draggable, resizable **Bar, Line, and Pie** cards with hover tooltips that update live as formulas recalculate).
+- **Workbook Named Ranges & Find/Replace (`⌘/Ctrl+F`)**: define reusable workbook‑level names (such as `TaxRate` or `Revenue` pointing to `Sheet1!$B$2:$B$50`) directly inside formulas (`=SUM(Revenue)*TaxRate`) with SheetJS `.xlsx` `Workbook.Names` round‑trip, and search or replace across displayed values or raw formulas in the active sheet or all sheets.
+- **Merge Cells, Text Wrap, and Data Validation dropdowns**: merge and unmerge rectangular cell ranges (`ws['!merges']` preserved on `.xlsx` open and save), toggle multi‑line text wrapping, and attach dropdown validation lists (`Pending, Approved, Paid`) with an inline cell picker and optional strict invalid‑entry rejection.
+- **Pivot Summary Builder & standalone Chart SVG/PNG export**: generate cross‑tabulated summary sheets (`Row × Column` grouped by `SUM`, `COUNT`, `AVERAGE`, `MIN`, or `MAX` with row, column, and grand totals), and export any floating **Bar, Line, or Pie** chart card directly as a standalone `.svg` or 2× `.png` image.
 - **Column Auto‑Filter** (searchable distinct‑value checklists on header cells) and **Conditional Formatting** rules (greater than, less than, equals, contains text, and automatic color scales).
 - Cell styling (12 fonts, bold/italic/underline, text & fill colours, alignment, number/currency/percent formatting), column resizing, and range sort.
 - **Save‑in‑place** (**⌘/Ctrl+S** writes back to an opened/saved local `.xlsx` or `.csv` via the File System Access API; **⇧⌘/Ctrl+S** *Save As*, with clean download fallback) plus an unsaved‑changes tab‑close guard.
@@ -33,9 +35,9 @@ Common workflow:
 ## Limitations
 
 - **A practical subset of Excel's functions** (50+ common ones), not the full library. Approximate‑match VLOOKUP/MATCH assume sorted data, as in Excel.
-- **No pivot tables**, array/spill formulas, named ranges, or data‑validation dropdowns.
-- Charts are native Raven Sheets floating SVG overlays; they are not written into exported `.xlsx` drawing XML (nor imported from Excel chart objects).
-- On `.xlsx` import, cell values, formulas, and column widths come through (up to 20,000 × 100 per sheet); workbook macros (VBA), embedded pivot tables, and complex Excel cell styles do not round‑trip.
+- **Dynamic array/spill formulas are not supported**, and pivot summaries generate clean static cross‑tabulated summary sheets rather than live Excel PivotCache XML objects.
+- Charts are native Raven Sheets floating SVG overlays (exportable directly to standalone `.svg` and 2× `.png`); they are not written into exported `.xlsx` drawing XML (nor imported from Excel chart objects).
+- On `.xlsx` import, cell values, formulas, merged cell ranges, workbook named ranges, and column widths come through (up to 20,000 × 100 per sheet); workbook macros (VBA), Excel PivotCaches, and complex Excel cell styles do not round‑trip.
 
 ## Technology
 

@@ -66,10 +66,10 @@ Per‑app libraries (all open source — see [License](#license)):
 | App | Libraries (version) | CDN |
 |-----|---------------------|-----|
 | Raven Write | mammoth.js 1.6.0, html2pdf.js 0.10.1, JSZip 3.10.1 *(on demand)* | cdnjs |
-| Raven PDF | pdf.js 3.11.174, pdf‑lib 1.17.1 | cdnjs |
+| Raven PDF | pdf.js 3.11.174, pdf‑lib 1.17.1, Tesseract.js 5.1.1 *(on demand)* | cdnjs / jsDelivr |
 | Raven Sheets | SheetJS (xlsx) 0.18.5 | cdnjs |
 | Raven Slides | JSZip 3.10.1, PptxGenJS 3.12.0, pdf‑lib 1.17.1 *(on demand)* | cdnjs |
-| Raven Email | *(none — pure browser APIs)* | — |
+| Raven Email | *(none; pure browser APIs)* | none |
 | Raven Figgy | JSZip 3.10.1, polygon‑clipping 0.15.7, pdf‑lib 1.17.1 *(on demand)* | cdnjs / jsDelivr |
 
 Web fonts (Google Fonts): Raven Write loads Inter, Roboto, Open Sans, DM Sans, Lato, Montserrat, and Poppins; Raven Sheets, Raven Slides, and Raven Figgy load Inter, Roboto, Open Sans, Lato, Montserrat, and Poppins (the landing page loads Inter). Raven PDF and Raven Email use the system font stack only.
@@ -173,6 +173,7 @@ The third‑party libraries and fonts the apps load remain under **their own lic
 |-----------|-----------------------------------|
 | pdf.js | Apache‑2.0 |
 | pdf‑lib | MIT |
+| Tesseract.js *(loaded on demand for OCR)* | Apache‑2.0 |
 | mammoth.js | BSD‑2‑Clause |
 | html2pdf.js | MIT |
 | SheetJS (xlsx, community edition) | Apache‑2.0 |
