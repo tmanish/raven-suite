@@ -42,7 +42,7 @@ There is nothing to install.
 
 To publish the whole suite as a website, drop the files onto any static host — GitHub Pages, Netlify, Vercel, Cloudflare Pages, or an S3 bucket. No server‑side code is required. When you enable GitHub Pages, the included `index.html` becomes the home page, with the six tools sitting alongside it.
 
-> **First load needs internet.** Most apps pull their libraries (and, in four cases, web fonts) from public CDNs the first time they open. After that the browser caches them. For fully offline or air‑gapped use, see [Offline & self‑hosting](#offline--self-hosting).
+> **First load needs internet — then works offline.** Most apps pull their libraries (and, in four cases, web fonts) from public CDNs the first time they open. When served over HTTPS (such as GitHub Pages or `localhost`), the included progressive web app (`manifest.webmanifest` + `sw.js`) caches the app shells, libraries, and fonts so the entire suite can be installed like a native desktop app and launched completely offline. For air‑gapped `file://` use, see [Offline & self‑hosting](#offline--self-hosting).
 
 ---
 
@@ -81,10 +81,10 @@ Web fonts (Google Fonts): Raven Write loads Inter, Roboto, Open Sans, DM Sans, L
 This is the part that matters most for a tool people trust with their files.
 
 - **No backend.** There is no server that receives your data. There are no accounts, no logins, no cookies, and no analytics or telemetry of any kind.
-- **Your files stay on your machine.** Opening a document reads it locally through the browser's File API. Exports are generated in the browser and saved with a normal download. Nothing is transmitted.
+- **Your files stay on your machine.** Opening a document reads it locally through the browser's File API (or the File System Access API on supporting Chromium browsers, letting **⌘/Ctrl+S** save directly back to the file you opened on disk and **⇧⌘/Ctrl+S** *Save As*, with automatic download fallbacks everywhere else). Nothing is transmitted.
 - **The only network traffic is loading code.** On first open, the apps fetch their JavaScript libraries (and, for Write, Sheets, Slides, and Figgy, fonts) from public CDNs. Those CDNs see your IP address and which library you requested — exactly as they would for any website that uses a CDN — but never anything about your documents.
 - **Raven Email is the most self‑contained:** it loads **no** external scripts or fonts at all. It only ever touches the network if you explicitly use its optional "download remote images" feature, which fetches the image URLs that you yourself put in the email.
-- **No persistent local storage.** None of the apps write to `localStorage` or `IndexedDB`. Closing the tab clears in‑memory state, so **export your work to keep it.**
+- **No persistent document storage.** None of the apps write to `localStorage` or `IndexedDB` (the optional service worker caches only static app code and libraries, never your documents). An unsaved‑changes prompt warns you before accidentally closing a dirty tab, and closing the tab clears in‑memory state — **save or export your work to keep it.**
 - **Treat untrusted documents with care.** Raven Write, Raven Email, and Raven Figgy render content you give them (HTML, email markup, SVG) inside your browser tab. As with any tool, only open files from sources you trust.
 
 If you need a hard guarantee of zero outbound requests, self‑host the libraries (next section) and use the apps from `file://` or an offline host.
@@ -126,6 +126,8 @@ See each app's **Limitations** section for full detail.
 ├── CONTRIBUTING.md      ← how to help
 ├── robots.txt           ← allows standard search; blocks AI scrapers
 ├── ai.txt               ← AI training & scraping opt-out
+├── manifest.webmanifest ← optional installable PWA manifest (HTTPS / localhost)
+├── sw.js                ← offline service worker (caches app code & libs only)
 ├── index.html           ← landing page (the home page on GitHub Pages)
 ├── raven-write.html
 ├── raven-pdf.html

@@ -27,6 +27,7 @@ Common workflow:
 - Live preview and a colour‑coded report of what was changed.
 - Editable From / To / Subject headers, with Subject auto‑filled from `<title>`.
 - An `X‑Unsent` draft toggle (opens as a composable draft in supporting clients).
+- **Save‑in‑place** (**⌘/Ctrl+S** writes directly to a saved `.eml` file handle via the File System Access API; **⇧⌘/Ctrl+S** *Save As*, **⌘/Ctrl+O** open HTML, with download fallback) plus an unsaved‑changes tab‑close guard.
 - Light and dark themes.
 
 ## Limitations

@@ -21,24 +21,22 @@ Common workflow:
 
 ## Features
 
-- Slide thumbnail rail with reordering, plus five built‑in layouts.
-- Text boxes with formatting, shapes, image insert, slide backgrounds, and z‑order (bring forward / send back).
-- Per‑slide speaker notes.
-- Undo / redo.
-- Full‑screen Present mode (F5).
-- Imports real `.pptx` decks and exports standard `.pptx`.
-- Light and dark themes.
-
-- Font choice from 13 options including the most popular web fonts (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins) alongside classic system fonts.
-- PDF export: one page per slide at the slide's exact size, rendered crisply at 2×.
+- Slide thumbnail rail with drag reordering, duplicate/delete, and five built‑in layouts.
+- **6 one‑click cohesive Deck Themes** (*Raven Studio, Obsidian, Editorial Paper, Nordic Slate, Emerald Pitch, Midnight Indigo*) that restyle slide backgrounds, section headers, typography, accent shapes, and tables across the deck while maintaining contrast.
+- **Stage multi‑select, smart snap guides, rotation, and Align / Distribute**: `Shift+click` or drag a marquee rectangle to select multiple elements; move, duplicate (`⌘/Ctrl+D`), copy/paste, or delete together; align to slide edges/centres or distribute evenly; drag the top rotation handle (`Shift` snaps to 15°) with rotation preserved across `.pptx` import/export and PDF export.
+- **Editable slide tables**: insert via the grid picker, double‑click cells to edit (`Tab` / `Shift+Tab` moves between cells), add/remove rows and columns, style cell fills and text colours, and round‑trip tables through `.pptx` import (`<a:tbl>`), `.pptx` export (`PptxGenJS`), Present mode, and 2× PDF export.
+- Text boxes (13 system and Google Fonts, bold/italic/underline, lists, colours, alignment), shapes, images, slide backgrounds, and z‑order (bring forward / send backward).
+- **Full‑screen Present mode (`F5`) & synchronized pop‑out Presenter View (`⇧F5` / Presenter button)**: companion window displays the current slide, up‑next slide preview, resizable speaker notes, elapsed presentation timer (pause/reset) + wall clock, and bidirectional slide controls.
+- **Save‑in‑place** (**⌘/Ctrl+S** writes directly back to an opened/saved `.pptx` on supporting browsers; **⇧⌘/Ctrl+S** *Save As*, with download fallback) plus an unsaved‑changes tab‑close guard.
+- Crisp 2× canvas‑rendered PDF export, undo / redo, and light and dark themes.
 
 ## Limitations
 
-- **`.pptx` import covers common content** — text, basic shapes, images, and notes. Animations, slide transitions, embedded audio/video, SmartArt, charts, and complex master‑slide effects are not fully supported.
-- **Export fidelity is bounded by the export library.** Decks are written through PptxGenJS, so exported files reflect its feature set; very elaborate visual effects may render differently in PowerPoint.
-- No real‑time collaboration and no cross‑session autosave (export to save).
-
-- **PDF export is rasterized.** Each slide becomes a high‑resolution image on a PDF page, not selectable text. All 13 fonts, including the web fonts, render exactly as on screen.
+- **`.pptx` import covers common content** — text, basic shapes, rotated elements, editable tables (`<a:tbl>`), images, backgrounds, and speaker notes. Animations, slide transitions, embedded audio/video, SmartArt, charts, and complex master‑slide inheritance are not supported.
+- **Export fidelity is bounded by PptxGenJS.** Very elaborate custom gradients or master‑slide effects may render differently in PowerPoint.
+- **Presenter View uses a browser pop‑up window**; allow pop‑ups for the site if your browser blocks the companion window on first click.
+- **PDF export is rasterized.** Each slide becomes a high‑resolution 2× image on a PDF page, not selectable text. All 13 fonts and tables render identically to the stage.
+- No real‑time collaboration and no `localStorage`/`IndexedDB` persistence (save or export to keep work).
 
 ## Technology
 

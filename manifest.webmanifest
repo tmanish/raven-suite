@@ -1,0 +1,32 @@
+{
+  "name": "Raven Suite — Privacy-First Browser Tools",
+  "short_name": "Raven Suite",
+  "description": "Six free, open-source single-file web apps: word processor, PDF studio, spreadsheet, presentations, email builder, and vector/UI design tool.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9ebf0",
+  "theme_color": "#5b4bdb",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTIiIHJ5PSIxMiIgZmlsbD0id2hpdGUiLz4KICA8dGV4dCB4PSIzMiIgeT0iNDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSInSW50ZXInLCAnT3BlbiBTYW5zJywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyOSI+UjwvdGV4dD4KPC9zdmc+Cg==",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./raven-suite-social-card.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Raven Write", "short_name": "Write", "url": "./raven-write.html" },
+    { "name": "Raven PDF", "short_name": "PDF", "url": "./raven-pdf.html" },
+    { "name": "Raven Sheets", "short_name": "Sheets", "url": "./raven-sheets.html" },
+    { "name": "Raven Slides", "short_name": "Slides", "url": "./raven-slides.html" },
+    { "name": "Raven Email", "short_name": "Email", "url": "./raven-email.html" },
+    { "name": "Raven Figgy", "short_name": "Figgy", "url": "./raven-figgy.html" }
+  ]
+}

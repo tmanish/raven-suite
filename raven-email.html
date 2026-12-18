@@ -274,15 +274,33 @@
 
   /* ───────── state ───────── */
   const STATE = {
-    fileName:null, processedHtml:null,
+    fileName:null, processedHtml:null, saveHandle:null,
     attachments:[],          // {cid, mime, b64, name}
     missing:[],              // relative srcs awaiting manual attach
     report:[],
   };
 
+  window.addEventListener('beforeunload', e=>{
+    if (memTag && memTag.classList.contains('dirty')){ e.preventDefault(); e.returnValue=''; }
+  });
+  if (location.protocol.startsWith('http') && 'serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+
   /* ───────── upload ───────── */
   const drop=$('drop');
-  drop.onclick=()=>$('htmlInput').click();
+  drop.onclick=async()=>{
+    if (window.showOpenFilePicker){
+      try{
+        const [fh]=await window.showOpenFilePicker({types:[{description:'HTML Email',accept:{'text/html':['.html','.htm']}}]});
+        const f=await fh.getFile();
+        STATE.saveHandle=null;
+        await handleFile(f);
+        return;
+      }catch(err){ if (err&&err.name==='AbortError') return; }
+    }
+    $('htmlInput').click();
+  };
   ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
   ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
   drop.addEventListener('drop',e=>{
@@ -559,7 +577,7 @@
     return head+body;
   }
 
-  $('downloadBtn').onclick=()=>{
+  async function saveEml(saveAs=false){
     if (!STATE.processedHtml){ toast('Upload an HTML file first'); return; }
     if (STATE.missing.length && !confirm(STATE.missing.length+' image(s) are still missing and will appear broken. Download anyway?')) return;
     const eml=buildEml({
@@ -570,13 +588,42 @@
       subject:$('subjectInput').value.trim()||STATE.fileName?.replace(/\.html?$/i,'')||'Email',
       asDraft:$('draftChk').checked,
     });
-    memDone(); const name=(STATE.fileName||'email').replace(/\.html?$/i,'')+'.eml';
+    const name=(STATE.fileName||'email').replace(/\.html?$/i,'')+'.eml';
+    const blob=new Blob([eml],{type:'message/rfc822'});
+    if (window.showSaveFilePicker){
+      try{
+        if (!STATE.saveHandle || saveAs){
+          STATE.saveHandle=await window.showSaveFilePicker({
+            suggestedName:name,
+            types:[{description:'EML Email Message',accept:{'message/rfc822':['.eml']}}]
+          });
+        }
+        const w=await STATE.saveHandle.createWritable();
+        await w.write(blob); await w.close();
+        memDone();
+        toast('Saved '+(STATE.saveHandle.name||name)+' — double-click it to open in Outlook');
+        return;
+      }catch(err){
+        if (err&&err.name==='AbortError') return;
+        STATE.saveHandle=null;
+      }
+    }
+    memDone();
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([eml],{type:'message/rfc822'}));
+    a.href=URL.createObjectURL(blob);
     a.download=name; a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),2000);
     toast('Downloaded '+name+' — double-click it to open in Outlook');
-  };
+  }
+  $('downloadBtn').onclick=()=>saveEml(false);
+  ['fromInput','toInput','subjectInput','draftChk'].forEach(id=>$(id).addEventListener('input',()=>{ if(STATE.processedHtml) memDirty(); }));
+  document.addEventListener('keydown',e=>{
+    const mod=e.metaKey||e.ctrlKey;
+    if (!mod) return;
+    const k=e.key.toLowerCase();
+    if (k==='s'){ e.preventDefault(); saveEml(e.shiftKey); }
+    if (k==='o'){ e.preventDefault(); drop.click(); }
+  });
 
   /* re-process when remote-embed toggle changes and a file is loaded */
   $('embedRemoteChk').addEventListener('change',()=>{

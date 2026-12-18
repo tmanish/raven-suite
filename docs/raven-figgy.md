@@ -31,18 +31,21 @@ Common workflow:
 - Layer tree with reorder, show/hide, lock, rename, and group/ungroup.
 - Multiple pages.
 
-**Styling (design panel)**
+**Styling (design panel & developer handoff)**
 - Position, size, rotation, and corner radius.
-- Fills (solid and linear gradient), strokes, opacity.
+- Fills (solid and linear gradient) with **Eyedropper (`I`)** sampling (uses the native `EyeDropper` API where supported, with color‑picker fallback), strokes, opacity.
 - Effects: drop shadow, inner shadow, and layer blur.
 - Full text properties (family, size, weight, line height, letter spacing, alignment, colour).
+- **One‑click Copy CSS & Copy SVG**: inspect and copy production CSS (including Flexbox rules for Auto Layout frames, gradients, borders, border‑radius, shadows, blur, opacity, and transforms) or clean standalone SVG markup for any selected layer.
 
-**Layout & composition**
+**Vectors, layout & composition**
+- **Editable Vector SVG Import**: open or drag‑and‑drop `.svg` files onto the stage to convert `<rect>`, `<circle>`, `<ellipse>`, `<line>`, `<polygon>`, `<polyline>`, `<path>`, `<text>`, `<image>`, `<g>` groups, 2D affine transforms, `<linearGradient>`, and `<style>` rules into real, individually editable Figgy layers.
+- **Cubic Bézier Pen tool (`P`) & Direct Vector Edit mode**: click for corner anchors or click‑drag for smooth cubic tangent handles with a live rubber‑band curve preview; double‑click any `path` layer to drag anchors and Bézier handles directly (`Alt+click` toggles smooth/corner, `Delete` removes an anchor).
 - **Auto layout** — see below.
 - Alignment, distribution, and "tidy up" grid arrangement.
 - Constraints (pin/scale on frame resize) for layers in non‑auto‑layout frames.
-- Components and instances, with detach.
-- Boolean operations: union, subtract, intersect, exclude (and flatten).
+- **Live Components & Instance Overrides**: editing a main component propagates live to all of its instances across pages, while each instance supports per‑instance text and fill overrides (double‑click an instance's text on canvas or edit in the Design panel, with *Reset overrides*, *Go to main component*, and *Detach instance*).
+- **Curved Boolean operations**: union, subtract, intersect, exclude (and flatten) across shapes and curved/arc SVG paths (`M, L, H, V, C, S, Q, T, A, Z`).
 
 **Prototyping**
 - Click → navigate interactions between frames, with instant or dissolve transitions.
@@ -50,8 +53,8 @@ Common workflow:
 - Export a **self‑contained interactive prototype** as a standalone `.html` file.
 
 **Files & general**
-- Save / open the native **`.figgy`** format (JSON; round‑trips perfectly).
-- Export: whole page (SVG/PNG) and per-selection — select any frame, layer, or multiple layers and export as PNG, JPG, SVG, or PDF, at 1×–4× scale (raster formats).
+- **Save‑in‑place** for the native **`.figgy`** format (JSON; round‑trips perfectly — **⌘/Ctrl+S** writes directly back to an opened/saved `.figgy` file via the File System Access API, **⇧⌘/Ctrl+S** *Save As*, with download fallback) plus stage drag‑and‑drop (`.figgy`, `.svg`, `.fig`, images) and an unsaved‑changes tab‑close guard.
+- Export: whole page (SVG/PNG) and per‑selection — select any frame, layer, or multiple layers and export as PNG, JPG, SVG, or PDF at 1×–4× scale, or **Copy CSS / Copy SVG** directly to the clipboard.
 - Undo / redo, copy / paste / duplicate, and a full set of keyboard shortcuts.
 - Light and dark themes.
 
@@ -72,24 +75,22 @@ Auto layout behaves like the equivalent feature in mainstream design tools:
 
 | Action | Shortcut |
 |---|---|
-| Tools | `V` move · `F` frame · `R` rectangle · `O` ellipse · `L` line · `P` pen · `T` text · `H` hand |
+| Tools | `V` move · `F` frame · `R` rectangle · `O` ellipse · `L` line · `P` pen · `T` text · `I` eyedropper · `H` hand |
 | Toggle auto layout | `⇧A` |
 | Group / ungroup | `⌘/Ctrl+G` · `⌘/Ctrl+⇧G` |
 | Duplicate | `⌘/Ctrl+D` |
 | Undo / redo | `⌘/Ctrl+Z` · `⌘/Ctrl+⇧Z` |
-| Save `.figgy` | `⌘/Ctrl+S` |
+| Open / Save / Save As | `⌘/Ctrl+O` · `⌘/Ctrl+S` · `⇧⌘/Ctrl+S` |
 | Present | toolbar **Present** button |
 
 ## Limitations
 
-- **`.fig` (Figma) import/export is not supported.** The `.fig` format is a proprietary, undocumented binary container that cannot be decoded or written reliably in a browser. Opening a `.fig` extracts and shows any embedded preview image and explains the situation. **SVG is the bridge** to and from Figma: export SVG from Figma and open it here, or export SVG here and place it into Figma. The native **`.figgy`** (JSON) format round‑trips perfectly.
-- **SVG import places the artwork as an image layer**, rendered faithfully but not converted into individually editable vector nodes.
-- **The pen tool draws straight segments** (no Bézier curve handles).
-- **Components snapshot their contents when created** — editing the main component does not retroactively update existing instances in this version.
-- **Boolean operations** support rectangles, ellipses, polygons, stars, and simple paths.
+- **`.fig` (Figma) binary import/export is not supported.** The `.fig` format is a proprietary, undocumented binary container that cannot be decoded or written reliably in a browser. Opening a `.fig` extracts and shows any embedded preview image and explains the situation. **SVG is the lossless vector bridge** to and from Figma: export SVG from Figma and open/drop it here as editable vector layers, or export/copy SVG here and paste it straight into Figma. The native **`.figgy`** (JSON) format round‑trips perfectly.
+- **Complex SVG features** such as SVG `<filter>` effects, `<mask>`/`<clipPath>` hierarchies, `<radialGradient>`, SMIL animations, and `<foreignObject>` are simplified or skipped during editable vector import (if an SVG contains no vector primitives it can execute, it falls back cleanly to an image layer).
+- **Boolean operations** tessellate curves into high‑density polygons before clipping, so the resulting combined path uses fine linear segments rather than refitted Bézier curves.
 - Scaling a multi‑selection that contains rotated children is approximate.
 - Prototype transitions are limited to instant and dissolve.
-- No real‑time collaboration; no cross‑session autosave (save a `.figgy` to keep work).
+- No real‑time collaboration and no `localStorage`/`IndexedDB` persistence (save a `.figgy` to keep work).
 
 ## Technology
 
@@ -112,8 +113,8 @@ Auto layout behaves like the equivalent feature in mainstream design tools:
 
 | | Formats |
 |---|---|
-| **Open** | `.figgy` (native, full round‑trip), `.svg` (placed as image), `.fig` (embedded preview only) |
-| **Export** | `.figgy`, `.svg`, `.png`, `.jpg` (selection), `.pdf` (selection), interactive prototype `.html` |
+| **Open** | `.figgy` (native, full round‑trip), `.svg` (editable vector layers), `.fig` (embedded preview only) |
+| **Export** | `.figgy`, `.svg` / Copy SVG, Copy CSS, `.png`, `.jpg` (selection), `.pdf` (selection), interactive prototype `.html` |
 
 ## License & usage clause
 

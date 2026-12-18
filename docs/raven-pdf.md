@@ -22,26 +22,24 @@ Common workflow:
 
 ## Features
 
-- Open, merge, split, and save PDFs.
-- Page operations: reorder (drag), rotate, delete, and extract, with a live thumbnail rail.
-- Annotation tools: select, highlight, pen/freehand, rectangle, text, image, white‑out / redact, and eraser, each with a colour palette.
-- Signatures: draw with mouse or finger, or type your name in a script style, in black or blue ink — then place, move, and resize it like a stamp; it is embedded in the exported PDF.
-- Page numbers: applied to all pages with a choice of six positions, three styles (`1`, `1 of N`, `Page 1 of N`), a margin (Small/Medium/Large), and a starting number; running it again replaces the previous set.
-- Extract a page range (`1-3, 5, 8-10`) as a new PDF — annotations included, original untouched.
-- Annotations are positioned in true PDF page coordinates, so they stay correct through rotation.
-- Text search, zoom (50–300%) and fit‑to‑width, lazy page rendering for responsiveness, and undo.
-- Export bakes all annotations into a standard PDF.
-- Light and dark themes.
+- Open, merge, split, insert pages (**blank pages** or **image‑to‑PDF pages**), and save PDFs.
+- **Interactive PDF form filling (AcroForms)**: fill text inputs, multiline fields, checkboxes, radio groups, and dropdown menus directly on the page; save with live editable form fields preserved (single‑PDF exports) or toggle **Flatten** in the status bar to bake filled values permanently into static page graphics.
+- **Selectable, movable, resizable, and editable annotations**: in `Select` (`V`) mode, click any placed highlight, box, pen stroke, text note, white‑out box, image, or signature to move it, drag its corner handles to resize, recolour it from the palette, double‑click text/white‑out notes to edit, or press `Delete` to remove.
+- **True destructive Redact tool (`R`)**: mark sensitive regions for redaction; on save, any redacted page is rasterized at high DPI with opaque black masks burned in and placed onto a brand‑new PDF page object — physically omitting the underlying PDF text streams, vector paths, and hidden bytes for that page.
+- Page operations: reorder (drag), rotate, delete, insert blank/image pages, and extract single pages or page ranges (`1-3, 5, 8-10`), with **full Undo / Redo** (`⌘/Ctrl+Z`, `⇧⌘/Ctrl+Z`) across page operations, form edits, and annotations.
+- Signatures (`S`): draw or type in black or blue ink, then place, move, and resize anywhere on the page.
+- Page numbers: six positions, three styles (`1`, `1 of N`, `Page 1 of N`), configurable margin and starting number.
+- **Save‑in‑place** (**⌘/Ctrl+S** saves directly back to the opened local PDF on supporting browsers; **⇧⌘/Ctrl+S** *Save As*, with download fallback) plus an unsaved‑changes tab‑close guard.
+- Text search, zoom (50–300%) and fit‑to‑width, lazy page rendering, and light and dark themes.
 
 ## Limitations
 
-- **"Edit text" is white‑out‑and‑overlay, not true content editing.** You cover existing text and place new text on top; the original text stream is not re‑flowed or replaced.
+- **"Edit text" (`X`) is white‑out‑and‑overlay, not underlying paragraph reflow.** Use **Redact (`R`)** (not white‑out) whenever underlying sensitive text must be permanently destroyed rather than covered.
+- **Redacted pages become raster images.** Because true redaction replaces the page's content stream with a burned high‑DPI image to guarantee zero hidden text bytes remain, text on *redacted* pages is no longer selectable after saving (unredacted pages in the same document stay crisp vector PDFs).
 - **No OCR.** Scanned/image‑only PDFs display as images; their text is not made searchable or selectable.
-- **No interactive form filling** (AcroForm field editing).
-- **Signatures are drawn images, not cryptographic digital signatures.** They look and print like an ink signature but carry no certificate; use dedicated signing services where legally certified e‑signatures are required.
-- Page numbers on pages that were *rotated in the source file* can bake in sideways (same behaviour as text notes) — rare, and visible in the preview before you export.
+- **XFA dynamic forms are not supported.** Standard AcroForm fields (text, checkboxes, radio buttons, dropdowns) work; proprietary Adobe LiveCycle / XFA XML forms do not.
+- **Signatures are drawn images, not cryptographic digital signatures.** They look and print like an ink signature but carry no X.509 certificate; use dedicated signing services where legally certified PKI e‑signatures are required.
 - Very large or high‑resolution PDFs are bounded by your browser's available memory.
-- Exported annotations are flattened into the page content.
 
 ## Technology
 

@@ -21,20 +21,21 @@ Common workflow:
 
 ## Features
 
-- Default grid of 60 rows × 26 columns per sheet (expands up to 1,000 × 64 on import and grows when inserting rows/columns), with multi‑sheet tabs.
-- A formula engine with 50+ functions, a recursive‑descent parser, and circular‑reference detection — including the Excel staples **VLOOKUP, INDEX, MATCH, IFERROR, SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS, MEDIAN, SMALL/LARGE, SUBSTITUTE, FIND/SEARCH, TEXTJOIN, RAND/RANDBETWEEN**.
-- Cell styling, insert/delete of rows and columns (with reference remapping), column resizing, and range sort.
-- Undo / redo and TSV copy/paste (interoperates with Excel, Google Sheets, etc.).
-- Open and export common spreadsheet formats.
-- Light and dark themes.
+- **Virtualized high‑capacity grid** supporting up to **20,000 rows × 100 columns** per sheet at 60 fps, with multi‑sheet tabs and **Freeze Panes** (top row, first column, or both).
+- **Formula engine with 50+ functions**, recursive‑descent parser, **cross‑sheet references** (`Sheet2!A1`, `'Q4 Data'!A1:B10`), and circular‑reference (`#CYCLE`) detection across sheets — including **VLOOKUP, INDEX, MATCH, IFERROR, SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS, MEDIAN, SMALL/LARGE, SUBSTITUTE, FIND/SEARCH, TEXTJOIN, RAND/RANDBETWEEN**.
+- **Relative, absolute, and mixed references** (`A1`, `$A$1`, `$A1`, `A$1`) that shift automatically when inserting/deleting rows or columns, copying and pasting cells internally, renaming sheet tabs, or dragging the **corner fill handle** (which also extrapolates numeric and numbered‑label series).
+- **Zero‑dependency inline SVG charts** (floating, draggable, resizable **Bar, Line, and Pie** cards with hover tooltips that update live as formulas recalculate).
+- **Column Auto‑Filter** (searchable distinct‑value checklists on header cells) and **Conditional Formatting** rules (greater than, less than, equals, contains text, and automatic color scales).
+- Cell styling (12 fonts, bold/italic/underline, text & fill colours, alignment, number/currency/percent formatting), column resizing, and range sort.
+- **Save‑in‑place** (**⌘/Ctrl+S** writes back to an opened/saved local `.xlsx` or `.csv` via the File System Access API; **⇧⌘/Ctrl+S** *Save As*, with clean download fallback) plus an unsaved‑changes tab‑close guard.
+- Undo / redo, TSV copy/paste with Excel and Google Sheets, and light and dark themes.
 
 ## Limitations
 
 - **A practical subset of Excel's functions** (50+ common ones), not the full library. Approximate‑match VLOOKUP/MATCH assume sorted data, as in Excel.
-- **No charts and no pivot tables.**
-- Advanced features such as array/spill formulas, named ranges, data validation, and conditional formatting are limited or unavailable.
-- On import, values and supported formulas come through; complex workbook formatting, macros (VBA), and unusual function calls may not survive the round trip.
-- The grid is a fixed size per sheet and is intended for everyday spreadsheets rather than very large datasets.
+- **No pivot tables**, array/spill formulas, named ranges, or data‑validation dropdowns.
+- Charts are native Raven Sheets floating SVG overlays; they are not written into exported `.xlsx` drawing XML (nor imported from Excel chart objects).
+- On `.xlsx` import, cell values, formulas, and column widths come through (up to 20,000 × 100 per sheet); workbook macros (VBA), embedded pivot tables, and complex Excel cell styles do not round‑trip.
 
 ## Technology
 

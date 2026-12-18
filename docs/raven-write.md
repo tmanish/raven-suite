@@ -20,26 +20,22 @@ Common workflow:
 
 ## Features
 
-- Familiar formatting: bold, italic, underline, strikethrough, superscript/subscript, text colour, and highlight — with 18 fonts including the most popular web fonts (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins).
-- Paragraph control: alignment (left/centre/right/justify), ordered and unordered lists, checklists (click a box to tick it off), indent/outdent, line spacing, and paragraph styles (headings, quotes, body).
-- Insert links, images, tables (with a grid picker), horizontal rules, page breaks, and the current date.
-- Find & replace (⌘/Ctrl+F), and change case (UPPERCASE, lowercase, Title Case, Sentence case) on any selection.
-- Document outline: a panel listing your headings — click one to jump to it; it updates as you type.
-- Undo / redo, zoom (50–200%), and a live word / character / reading‑time count.
-- Page setup: Letter, A4, Legal, A5, and Tabloid; portrait or landscape; adjustable margins — reflected live on the page and in print/PDF output.
-- Smart paste (cleans up pasted formatting) and a spellcheck toggle.
-- Light and dark themes.
-
-- Nothing is stored in the browser: the status indicator tells you when the current version has not been downloaded, and clicking it opens the export menu. ⌘/Ctrl+S also opens the export menu.
+- **High‑fidelity OOXML `.docx` round‑trip** (built directly on `JSZip`, with `mammoth.js` as a fallback): preserves headings, inline formatting, text colours, highlights/shading, font families and sizes, paragraph alignment, hyperlinks, blockquotes, code blocks, interactive checklists, tables (including header rows, colspans, and cell fill colours), resized embedded images, page breaks, page size/orientation/margins, and running headers/footers/page numbers.
+- Familiar formatting: bold, italic, underline, strikethrough, superscript/subscript, text colour, and highlight — with 18 fonts including popular web fonts (Inter, Roboto, Open Sans, DM Sans, Lato, Montserrat, Poppins).
+- Paragraph control: alignment (left/centre/right/justify), ordered and unordered lists, checklists (click a box to tick it off), indent/outdent, line spacing, and paragraph styles (headings, quotes, code blocks, body).
+- **Floating contextual Table & Image controls**: click inside any table to insert/delete rows or columns, toggle a header row, shade cells, or delete the table; click any image to drag corner resize handles, snap to 25% / 50% / 75% / 100% width, align left/centre/right, or delete.
+- **Page setup, running headers & footers, page numbers, and visual page‑break guides**: Letter, A4, Legal, A5, and Tabloid in portrait or landscape with custom margins, inline editable header/footer strips, page numbering (top‑right, bottom‑centre, bottom‑right) exported into both `.docx` (`PAGE`/`NUMPAGES` fields) and PDF, plus live multi‑page dashed break guides as your document grows.
+- Find & replace (⌘/Ctrl+F), change case (UPPERCASE, lowercase, Title Case, Sentence case), and a live heading **Document outline** panel.
+- **Save‑in‑place** (**⌘/Ctrl+S** writes directly back to an opened/saved `.docx`, `.html`, `.md`, or `.txt` file on supporting browsers; **⇧⌘/Ctrl+S** *Save As*, with export popover fallback) plus an unsaved‑changes tab‑close guard.
+- Smart paste sanitization, spellcheck toggle, undo / redo, zoom (50–200%), live word / character / reading‑time counts, and light and dark themes.
 
 ## Limitations
 
-- **`.docx` import is best‑effort.** Text, basic formatting, lists, tables, and images come through; tracked changes, comments, footnotes/endnotes, headers/footers, complex multi‑column layouts, and embedded objects may not.
-- **`.docx` export is a real Word file** (OOXML) with headings, fonts, colours, highlights, alignment, lists, checklists, tables, links, embedded images, page size/margins, and page breaks. The legacy `.docx` / `.doc` option remains for very old Word versions and is HTML packaged for Word, not a true binary `.doc`.
-- Checklist boxes are interactive in the editor and in HTML export; in PDF/print output they appear in their current checked/unchecked state.
-- **PDF export is render‑based.** Output is generated from the on‑screen layout, so very large documents export more slowly and pagination may differ slightly from the browser's own print dialog.
-- Document layout is HTML‑based and will not be byte‑identical to Microsoft Word's layout engine.
-- No real‑time collaboration and no cross‑session autosave (export to save).
+- **Advanced Word features do not round‑trip.** Tracked changes, comments, footnotes/endnotes, multi‑section/multi‑column page layouts, floating text boxes, equations (OMML), and embedded OLE objects are not supported.
+- **`.docx` export is a real Word file** (OOXML). The separate legacy `.doc` option remains for very old Word versions and is HTML packaged for Word, not a true binary `.doc` (and legacy binary `.doc` files cannot be opened directly — save them as `.docx` first).
+- Checklist boxes are interactive in the editor, `.docx` round‑trip, and HTML export; in PDF/print output they appear in their current checked/unchecked state.
+- **PDF export is render‑based.** Output is generated from the on‑screen layout with running headers, footers, and page numbers stamped onto each page, so very large documents export more slowly and pagination may differ slightly from Word's desktop layout engine.
+- No real‑time collaboration and no `localStorage`/`IndexedDB` persistence (save or export to keep work).
 
 ## Technology
 
