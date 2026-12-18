@@ -1,54 +1,11 @@
-# robots.txt — disallow all crawling and scraping
+# robots.txt — allow standard search engines; disallow AI training and scraping crawlers
 # Note: this is advisory. Compliant crawlers honor it; malicious scrapers ignore it.
 
-# ----- Default: block everything -----
+# ----- Default: allow standard search indexing -----
 User-agent: *
-Disallow: /
+Allow: /
 
-# ----- Search engines (explicit) -----
-User-agent: Googlebot
-Disallow: /
-
-User-agent: Googlebot-Image
-Disallow: /
-
-User-agent: Storebot-Google
-Disallow: /
-
-User-agent: Google-Extended
-Disallow: /
-
-User-agent: Bingbot
-Disallow: /
-
-User-agent: msnbot
-Disallow: /
-
-User-agent: Slurp
-Disallow: /
-
-User-agent: DuckDuckBot
-Disallow: /
-
-User-agent: Baiduspider
-Disallow: /
-
-User-agent: YandexBot
-Disallow: /
-
-User-agent: Sogou
-Disallow: /
-
-User-agent: Exabot
-Disallow: /
-
-User-agent: facebookexternalhit
-Disallow: /
-
-User-agent: ia_archiver
-Disallow: /
-
-# ----- AI / LLM crawlers and agents (explicit) -----
+# ----- AI / LLM training, inference, and scraping crawlers (explicit opt-out) -----
 User-agent: GPTBot
 Disallow: /
 
@@ -76,7 +33,7 @@ Disallow: /
 User-agent: Google-Extended
 Disallow: /
 
-User-agent: Applebot
+User-agent: GoogleOther
 Disallow: /
 
 User-agent: Applebot-Extended
@@ -146,9 +103,6 @@ User-agent: Andibot
 Disallow: /
 
 User-agent: DuckAssistBot
-Disallow: /
-
-User-agent: GoogleOther
 Disallow: /
 
 User-agent: ICC-Crawler

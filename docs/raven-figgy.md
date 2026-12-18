@@ -104,7 +104,7 @@ Auto layout behaves like the equivalent feature in mainstream design tools:
 
 - Fully client‑side. Files you open are read locally and never uploaded; SVG/PNG/JPG/PDF/`.figgy`/prototype exports are generated in the browser and downloaded directly.
 - No backend, accounts, cookies, telemetry, or analytics.
-- The only network activity is loading the two libraries (and the fonts) from public CDNs on first open. Opening a `.fig` does **not** make any network request — it unzips the local file. To run offline, vendor the libraries and fonts locally and update the `<script>`/`<link>` tags.
+- The only network activity is loading the two libraries (and the fonts) from public CDNs on first open, plus `pdf‑lib` on demand the first time you export a PDF. Opening a `.fig` does **not** make any network request — it unzips the local file. To run offline, vendor the libraries and fonts locally and update the `<script>`/`<link>` tags (and the `ensurePdfLib` URL).
 - No `localStorage` is used.
 - Imported SVG is rendered in your browser tab; only open content you trust.
 
@@ -113,8 +113,8 @@ Auto layout behaves like the equivalent feature in mainstream design tools:
 | | Formats |
 |---|---|
 | **Open** | `.figgy` (native, full round‑trip), `.svg` (placed as image), `.fig` (embedded preview only) |
-| **Export** | `.figgy`, `.svg`, `.png`, interactive prototype `.html` |
+| **Export** | `.figgy`, `.svg`, `.png`, `.jpg` (selection), `.pdf` (selection), interactive prototype `.html` |
 
 ## License & usage clause
 
-Original code: **GPL-3.0** (see the repository [`LICENSE`](../LICENSE)). polygon‑clipping is MIT and JSZip is dual MIT/GPL‑3.0 (see the README license table). Provided **as is, without warranty**; save `.figgy` files regularly and keep backups. Not affiliated with, endorsed by, or connected to Figma Inc.; "Figma" and "FigJam" are trademarks of Figma Inc., used here only descriptively to indicate interoperability intent and scope.
+Original code: **GPL-3.0** (see the repository [`LICENSE`](../LICENSE)). polygon‑clipping and pdf‑lib are MIT, and JSZip is dual MIT/GPL‑3.0 (see the README license table). Provided **as is, without warranty**; save `.figgy` files regularly and keep backups. Not affiliated with, endorsed by, or connected to Figma Inc.; "Figma" and "FigJam" are trademarks of Figma Inc., used here only descriptively to indicate interoperability intent and scope.

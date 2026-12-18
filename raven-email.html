@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Raven Email — Raven Suite</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTIiIHJ5PSIxMiIgZmlsbD0id2hpdGUiLz4KICA8dGV4dCB4PSIzMiIgeT0iNDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSInSW50ZXInLCAnT3BlbiBTYW5zJywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyOSI+UjwvdGV4dD4KPC9zdmc+Cg==">
 <style>
@@ -295,6 +296,7 @@
 
   async function handleFile(f){
     try{
+      memDirty();
       const raw=await f.text();
       STATE.fileName=f.name;
       if (!$('subjectInput').value){
@@ -326,6 +328,12 @@
     // 1. strip scripts / dangerous bits
     let removed=0;
     doc.querySelectorAll('script,iframe,object,embed,form,video,audio,link[rel="preload"],meta[http-equiv="refresh"]').forEach(n=>{n.remove();removed++;});
+    doc.querySelectorAll('*').forEach(el=>{
+      [...el.attributes].forEach(attr=>{
+        if (/^on/i.test(attr.name)) { el.removeAttribute(attr.name); removed++; }
+        else if ((attr.name==='href'||attr.name==='src') && /^\s*javascript:/i.test(attr.value)) { el.removeAttribute(attr.name); removed++; }
+      });
+    });
     if (removed) rep('warn',removed+' script/embed element'+(removed>1?'s':'')+' removed — email clients don\u2019t allow them.');
 
     // external stylesheets: can't fetch reliably
@@ -417,7 +425,7 @@
           }catch{ remoteKept++; }
         } else remoteKept++;
       } else if (src && !src.startsWith('cid:')){
-        STATE.missing.push({src, el:null, base:src.split('/').pop()});
+        if (!STATE.missing.some(m=>m.src===src)) STATE.missing.push({src, el:null, base:src.split('/').pop().split(/[?#]/)[0]});
       }
     }
     if (dataEmbedded) rep('ok',dataEmbedded+' data-URI image'+(dataEmbedded>1?'s':'')+' converted to inline attachments (Outlook can\u2019t show raw data URIs — this fixes that).');
@@ -456,15 +464,17 @@
     let fixed=0;
     let html=STATE.processedHtml;
     for (const f of files){
-      const match=STATE.missing.find(m=>m.base.toLowerCase()===f.name.toLowerCase());
-      if (!match) continue;
+      const matches=STATE.missing.filter(m=>m.base.toLowerCase()===f.name.toLowerCase());
+      if (!matches.length) continue;
       const b64=await blobToB64(f);
       const cid='img'+(STATE.attachments.length+1)+'@ravensuite';
       STATE.attachments.push({cid,mime:f.type||'image/png',b64,name:f.name});
-      // replace all src occurrences of that relative path
-      const escd=match.src.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      html=html.replace(new RegExp('src=(["\\\'])'+escd+'\\1','g'),'src="cid:'+cid+'"');
-      STATE.missing=STATE.missing.filter(m=>m!==match);
+      // replace all src occurrences of matching relative paths
+      for (const match of matches){
+        const escd=match.src.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+        html=html.replace(new RegExp('src=(["\\\'])'+escd+'\\1','g'),'src="cid:'+cid+'"');
+      }
+      STATE.missing=STATE.missing.filter(m=>!matches.includes(m));
       fixed++;
     }
     STATE.processedHtml=html;
@@ -500,7 +510,7 @@
   function renderReport(){
     $('reportCard').style.display='block';
     $('report').innerHTML=STATE.report.map(r=>
-      '<div class="report-row '+r.kind+'"><span class="dot"></span><span class="t">'+r.text+'</span></div>').join('');
+      '<div class="report-row '+escAttr(r.kind)+'"><span class="dot"></span><span class="t">'+escAttr(r.text)+'</span></div>').join('');
   }
 
   /* ───────── EML builder ───────── */
@@ -514,13 +524,15 @@
     let bin=''; bytes.forEach(b=>bin+=String.fromCharCode(b));
     return btoa(bin);
   }
+  const cleanHdr=s=>String(s||'').replace(/[\r\n]+/g,' ').trim();
   function buildEml({html, attachments, from, to, subject, asDraft}){
     const B='=_RavenSuite_'+Math.random().toString(36).slice(2);
     const date=new Date().toUTCString().replace('GMT','+0000');
+    const cf=cleanHdr(from), ct=cleanHdr(to), cs=cleanHdr(subject);
     const head=[
-      from? 'From: '+from : null,
-      to? 'To: '+to : null,
-      'Subject: '+encSubject(subject||'(no subject)'),
+      cf? 'From: '+cf : null,
+      ct? 'To: '+ct : null,
+      'Subject: '+encSubject(cs||'(no subject)'),
       'Date: '+date,
       'MIME-Version: 1.0',
       asDraft? 'X-Unsent: 1' : null,

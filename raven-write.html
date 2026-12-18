@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Raven Write — Raven Suite</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTIiIHJ5PSIxMiIgZmlsbD0id2hpdGUiLz4KICA8dGV4dCB4PSIzMiIgeT0iNDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSInSW50ZXInLCAnT3BlbiBTYW5zJywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzBmMTcyOSI+UjwvdGV4dD4KPC9zdmc+Cg==">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -194,7 +195,7 @@
     border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);cursor:pointer;
   }
   .page ul.checklist li.checked{color:#9a9aa6;text-decoration:line-through;text-decoration-color:#c2c2cc}
-  body.dark .page ul.checklist li::before{background:#26262e;border-color:#5a5a66}
+  [data-theme="dark"] .page ul.checklist li::before{background:#26262e;border-color:#5a5a66}
   /* ---- document outline ---- */
   .outline{
     position:fixed;left:14px;top:112px;bottom:46px;width:224px;z-index:40;overflow:auto;
@@ -211,7 +212,7 @@
   .outline .oi.l2{padding-left:22px}
   .outline .oi.l3{padding-left:34px;font-size:12px;color:#71717f}
   .outline .oi-empty{font-size:12px;color:#9a9aa6;padding:4px 10px;line-height:1.5}
-  body.dark .outline{background:rgba(29,29,37,.7);border-color:rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  [data-theme="dark"] .outline{background:rgba(29,29,37,.7);border-color:rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.5)}
   @media(max-width:1120px){.outline{display:none!important}}
   .statusbar{
     position:fixed;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;
@@ -437,7 +438,7 @@
         <li>Export to <b>Word, HTML, Markdown, or PDF</b> from the Export menu.</li>
       </ul>
       <blockquote>The quill is dead. Long live the raven.</blockquote>
-      <p>Select all of this and delete it when you're ready to write something real. Your work autosaves as you type.</p>
+      <p>Select all of this and delete it when you're ready to write something real. Nothing is stored in the browser — export your work before closing the tab.</p>
     </div>
   </div>
 </main>
@@ -741,7 +742,9 @@
   /* ── link / image / hr ── */
   $('linkBtn').onclick=()=>{
     const url=prompt('Link URL:','https://');
-    if(url&&url!=='https://') exec('createLink',url);
+    if(!url||url==='https://') return;
+    if(/^\s*(javascript|data|vbscript):/i.test(url)){ toast('Unsupported link URL'); return; }
+    exec('createLink',url.trim());
   };
   $('imgBtn').onclick=()=>{
     const input=document.createElement('input');
@@ -934,9 +937,26 @@
           case 'PRE':out+='\n```\n'+n.innerText.trim()+'\n```\n\n';break;
           case 'CODE':out+='`'+inner()+'`';break;
           case 'A':out+='['+inner()+']('+(n.href||'')+')';break;
-          case 'HR':out+='\n---\n\n';break;
-          case 'UL':n.querySelectorAll(':scope>li').forEach(li=>{out+='- '+li.innerText.trim()+'\n';});out+='\n';break;
+          case 'HR':out+=n.classList.contains('pb')?'\n\n---\n\n':'\n---\n\n';break;
+          case 'UL':{
+            const isCheck=n.classList.contains('checklist');
+            n.querySelectorAll(':scope>li').forEach(li=>{
+              const mark=isCheck?(li.classList.contains('checked')?'- [x] ':'- [ ] '):'- ';
+              out+=mark+li.innerText.trim()+'\n';
+            });
+            out+='\n';break;
+          }
           case 'OL':[...n.querySelectorAll(':scope>li')].forEach((li,i)=>{out+=(i+1)+'. '+li.innerText.trim()+'\n';});out+='\n';break;
+          case 'TABLE':{
+            const rows=[...n.querySelectorAll('tr')];
+            rows.forEach((tr,ri)=>{
+              const cells=[...tr.querySelectorAll(':scope>th,:scope>td')].map(c=>c.innerText.replace(/\s+/g,' ').trim().replace(/\|/g,'\\|'));
+              if(!cells.length) return;
+              out+='| '+cells.join(' | ')+' |\n';
+              if(ri===0) out+='| '+cells.map(()=>'---').join(' | ')+' |\n';
+            });
+            out+='\n';break;
+          }
           case 'IMG':out+='![image]('+(n.src.slice(0,60))+'…)';break;
           default:walk(n,ctx);
         }
@@ -1205,7 +1225,7 @@
     if(kind==='txt'){download(title+'.txt',new Blob([page.innerText],{type:'text/plain'}));}
     if(kind==='md'){download(title+'.md',new Blob([htmlToMd(page)],{type:'text/markdown'}));}
     if(kind==='html'){
-      const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:-apple-system,Segoe UI,sans-serif;max-width:720px;margin:60px auto;line-height:1.6;padding:0 24px;color:#111}blockquote{border-left:3px solid #7b5cf0;padding-left:16px;color:#666;font-style:italic}td,th{border:1px solid #ddd;padding:8px 12px}table{border-collapse:collapse}pre{background:#f4f4f6;padding:14px;border-radius:8px;overflow:auto}ul.checklist{list-style:none;padding-left:6px}ul.checklist li{position:relative;padding-left:30px;margin:4px 0}ul.checklist li::before{content:"";position:absolute;left:2px;top:.28em;width:16px;height:16px;border:1.6px solid #9a9aa6;border-radius:5px;box-sizing:border-box}ul.checklist li.checked::before{background:#7b5cf0;border-color:transparent}ul.checklist li.checked::after{content:"";position:absolute;left:5.5px;top:calc(.28em + 3.5px);width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg)}ul.checklist li.checked{color:#9a9aa6;text-decoration:line-through}</style></head><body>${body}</body></html>`;
+      const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escX(title)}</title><style>body{font-family:-apple-system,Segoe UI,sans-serif;max-width:720px;margin:60px auto;line-height:1.6;padding:0 24px;color:#111}blockquote{border-left:3px solid #7b5cf0;padding-left:16px;color:#666;font-style:italic}td,th{border:1px solid #ddd;padding:8px 12px}table{border-collapse:collapse}pre{background:#f4f4f6;padding:14px;border-radius:8px;overflow:auto}ul.checklist{list-style:none;padding-left:6px}ul.checklist li{position:relative;padding-left:30px;margin:4px 0}ul.checklist li::before{content:"";position:absolute;left:2px;top:.28em;width:16px;height:16px;border:1.6px solid #9a9aa6;border-radius:5px;box-sizing:border-box}ul.checklist li.checked::before{background:#7b5cf0;border-color:transparent}ul.checklist li.checked::after{content:"";position:absolute;left:5.5px;top:calc(.28em + 3.5px);width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg)}ul.checklist li.checked{color:#9a9aa6;text-decoration:line-through}</style></head><body>${body}</body></html>`;
       download(title+'.html',new Blob([html],{type:'text/html'}));
     }
     if(kind==='pdf'){
@@ -1232,13 +1252,37 @@
     if(kind==='doc'){
       const [pw,ph]=pageDims(); const [mt,mr,mb,ml]=PAGE.margins;
       const docCSS=`@page{size:${pw}in ${ph}in;margin:${mt}in ${mr}in ${mb}in ${ml}in}body{font-family:Calibri,'Segoe UI',Arial,sans-serif;font-size:11pt;line-height:1.5;color:#111}h1{font-size:20pt}h2{font-size:16pt}h3{font-size:13pt}blockquote{border-left:3pt solid #7b5cf0;padding-left:14pt;color:#666;font-style:italic}td,th{border:1pt solid #ccc;padding:6pt 10pt}table{border-collapse:collapse}pre{background:#f4f4f6;padding:10pt;font-family:Consolas,monospace;font-size:10pt}ul.checklist{list-style:none;padding-left:6pt}ul.checklist li.checked{color:#9a9aa6;text-decoration:line-through}`;
-      const docHtml=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${title}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--><style>${docCSS}</style></head><body>${body}</body></html>`;
+      const docHtml=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${escX(title)}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--><style>${docCSS}</style></head><body>${body}</body></html>`;
       download(title+'.doc',new Blob(['\ufeff'+docHtml],{type:'application/msword'}));
     }
     if(kind==='docx'){ exportDocx(title, body); return; }
     markExported();
     toast('Exported “'+title+'”');
   });
+
+  /* ── sanitize imported / pasted HTML in an inert Document ── */
+  function sanitizeFragment(rawHtml, stripStyles){
+    const doc=new DOMParser().parseFromString(rawHtml,'text/html');
+    doc.querySelectorAll('script,style,meta,link,iframe,object,embed,base,form').forEach(n=>n.remove());
+    doc.querySelectorAll('o\\:p,xml').forEach(n=>n.remove());
+    doc.body.querySelectorAll('*').forEach(n=>{
+      [...n.attributes].forEach(a=>{
+        if(/^on/i.test(a.name)) n.removeAttribute(a.name);
+        else if((a.name==='href'||a.name==='src')&&/^\s*(javascript|vbscript):/i.test(a.value)) n.removeAttribute(a.name);
+      });
+      if(stripStyles){
+        n.removeAttribute('class'); n.removeAttribute('id');
+        const keep=['font-weight','font-style','text-decoration','color','background-color','text-align','font-size','font-family','line-height'];
+        if(n.style){
+          const saved={};
+          keep.forEach(p=>{const v=n.style.getPropertyValue(p);if(v)saved[p]=v;});
+          n.removeAttribute('style');
+          Object.entries(saved).forEach(([p,v])=>n.style.setProperty(p,v));
+        }
+      }
+    });
+    return doc.body.innerHTML;
+  }
 
   /* ── open files ── */
   $('openBtn').onclick=()=>$('openInput').click();
@@ -1249,7 +1293,7 @@
     const setDoc=(html,title)=>{
       page.innerHTML=html||'<p><br></p>';
       $('docTitle').value=title;
-      updateCounts(); markDirty(); page.focus();
+      updateCounts(); markDirty(); refreshOutline(); page.focus();
       toast('Opened “'+name+'”');
     };
     const baseName=name.replace(/\.[^.]+$/,'');
@@ -1258,25 +1302,17 @@
       if(ext==='docx'){
         const buf=await f.arrayBuffer();
         const res=await mammoth.convertToHtml({arrayBuffer:buf});
-        setDoc(res.value,baseName);
+        setDoc(sanitizeFragment(res.value,false),baseName);
       }else if(ext==='doc'){
         const txt=await f.text();
         if(/<html|<body|<p[ >]/i.test(txt)){
-          const tmp=document.createElement('div');
-          const m=txt.match(/<body[^>]*>([\s\S]*)<\/body>/i);
-          tmp.innerHTML=m?m[1]:txt;
-          tmp.querySelectorAll('script,style,meta,link,xml,o\\:p').forEach(n=>n.remove());
-          setDoc(tmp.innerHTML,baseName);
+          setDoc(sanitizeFragment(txt,false),baseName);
         }else{
           toast('Legacy binary .doc isn\u2019t supported — save it as .docx and try again');
         }
       }else if(ext==='html'||ext==='htm'){
         const txt=await f.text();
-        const tmp=document.createElement('div');
-        const m=txt.match(/<body[^>]*>([\s\S]*)<\/body>/i);
-        tmp.innerHTML=m?m[1]:txt;
-        tmp.querySelectorAll('script,style,meta,link').forEach(n=>n.remove());
-        setDoc(tmp.innerHTML,baseName);
+        setDoc(sanitizeFragment(txt,false),baseName);
       }else{ // txt / md
         const txt=await f.text();
         setDoc(txt.split(/\n/).map(l=>'<p>'+(esc(l)||'<br>')+'</p>').join(''),baseName);
@@ -1322,21 +1358,8 @@
     const html=e.clipboardData.getData('text/html');
     if(html){
       e.preventDefault();
-      const tmp=document.createElement('div');
-      tmp.innerHTML=html;
-      tmp.querySelectorAll('script,style,meta,link').forEach(n=>n.remove());
-      tmp.querySelectorAll('*').forEach(n=>{
-        n.removeAttribute('class'); n.removeAttribute('id');
-        const keep=['font-weight','font-style','text-decoration','color','background-color','text-align','font-size','font-family','line-height'];
-        if(n.style){
-          const saved={};
-          keep.forEach(p=>{const v=n.style.getPropertyValue(p);if(v)saved[p]=v;});
-          n.removeAttribute('style');
-          Object.entries(saved).forEach(([p,v])=>n.style.setProperty(p,v));
-        }
-      });
-      document.execCommand('insertHTML',false,tmp.innerHTML);
-      markDirty();updateCounts();
+      document.execCommand('insertHTML',false,sanitizeFragment(html,true));
+      markDirty();updateCounts();refreshOutline();
     }
   });
 

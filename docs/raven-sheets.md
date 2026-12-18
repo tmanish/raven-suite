@@ -21,7 +21,7 @@ Common workflow:
 
 ## Features
 
-- Grid of 60 rows × 26 columns per sheet, with multi‑sheet tabs.
+- Default grid of 60 rows × 26 columns per sheet (expands up to 1,000 × 64 on import and grows when inserting rows/columns), with multi‑sheet tabs.
 - A formula engine with 50+ functions, a recursive‑descent parser, and circular‑reference detection — including the Excel staples **VLOOKUP, INDEX, MATCH, IFERROR, SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS, MEDIAN, SMALL/LARGE, SUBSTITUTE, FIND/SEARCH, TEXTJOIN, RAND/RANDBETWEEN**.
 - Cell styling, insert/delete of rows and columns (with reference remapping), column resizing, and range sort.
 - Undo / redo and TSV copy/paste (interoperates with Excel, Google Sheets, etc.).
@@ -46,7 +46,7 @@ Common workflow:
 
 - Fully client‑side. Spreadsheets you open are read locally and never uploaded; exports are produced in the browser and downloaded directly.
 - No backend, accounts, cookies, telemetry, or analytics.
-- The only network activity is loading the SheetJS library from a public CDN on first open. To run offline, vendor it locally and update the `<script>` tag.
+- The only network activity is loading the SheetJS library and the Google Fonts stylesheet from public CDNs on first open. To run offline, vendor them locally and update the `<script>`/`<link>` tags.
 - No `localStorage` is used.
 
 ## File support

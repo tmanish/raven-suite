@@ -17,7 +17,7 @@ Common workflow:
 - Add speaker notes per slide.
 - Reorder slides in the thumbnail rail.
 - Present full‑screen with F5.
-- Import or export `.pptx`.
+- Import or export `.pptx`, or export slides as `.pdf`.
 
 ## Features
 
@@ -44,13 +44,14 @@ Common workflow:
 
 - **PptxGenJS 3.12.0** — generates `.pptx` files for export.
 - **JSZip 3.10.1** — unpacks the Office Open XML (`.pptx`) container on import.
-- System font stack (no external fonts loaded).
+- **pdf‑lib 1.17.1** *(loaded on demand)* — packages 2× rendered slides into a PDF.
+- Web fonts (Google Fonts): Inter, Roboto, Open Sans, Lato, Montserrat, and Poppins, alongside classic system fonts.
 
 ## Security & privacy
 
 - Fully client‑side. Decks you open are read locally and never uploaded; exports are produced in the browser and downloaded directly.
 - No backend, accounts, cookies, telemetry, or analytics.
-- The only network activity is loading the two libraries from a public CDN on first open. To run offline, vendor them locally and update the `<script>` tags.
+- The only network activity is loading the libraries and Google Fonts from public CDNs on first open (plus `pdf‑lib` on demand when exporting PDF). To run offline, vendor them locally and update the `<script>`/`<link>` tags (and the `ensurePdfLib` URL).
 - No `localStorage` is used.
 
 ## File support
@@ -58,8 +59,8 @@ Common workflow:
 | | Formats |
 |---|---|
 | **Open** | `.pptx` |
-| **Export** | `.pptx` |
+| **Export** | `.pptx`, `.pdf` |
 
 ## License & usage clause
 
-Original code: **GPL-3.0** (see the repository [`LICENSE`](../LICENSE)). PptxGenJS is MIT and JSZip is dual MIT/GPL‑3.0 (see the README license table). Provided **as is, without warranty**; verify imported and exported decks and keep backups. Not affiliated with or endorsed by Microsoft; "PowerPoint" is a trademark of Microsoft Corporation, used here only to describe compatibility.
+Original code: **GPL-3.0** (see the repository [`LICENSE`](../LICENSE)). PptxGenJS and pdf‑lib are MIT, and JSZip is dual MIT/GPL‑3.0 (see the README license table). Provided **as is, without warranty**; verify imported and exported decks and keep backups. Not affiliated with or endorsed by Microsoft; "PowerPoint" is a trademark of Microsoft Corporation, used here only to describe compatibility.

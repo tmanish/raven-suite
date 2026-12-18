@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Raven Sheets — Raven Suite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto:ital,wght@0,400;0,700;1,400&family=Open+Sans:ital,wght@0,400;0,700;1,400&family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,700;1,400&family=Poppins:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -415,9 +416,12 @@
         else if ('<>='.includes(peek())){op=src[i++];}
         else break;
         const b=parseConcat();
-        const na=num(a), nb=num(b);
+        if (typeof a==='string'&&a.startsWith('#')) return a;
+        if (typeof b==='string'&&b.startsWith('#')) return b;
+        const toN=x=>typeof x==='number'?x:(typeof x==='boolean'?(x?1:0):(typeof x==='string'&&x.trim()!==''&&!isNaN(x)?parseFloat(x):NaN));
+        const na=toN(a), nb=toN(b);
         const cmp=(typeof a==='string'||typeof b==='string')&&(isNaN(na)||isNaN(nb))
-          ? String(a).localeCompare(String(b)) : na-nb;
+          ? String(a).toLowerCase().localeCompare(String(b).toLowerCase()) : na-nb;
         a = op==='='?cmp===0 : op==='<>'?cmp!==0 : op==='>'?cmp>0 : op==='<'?cmp<0 : op==='>='?cmp>=0 : cmp<=0;
         skip();
       }
@@ -479,19 +483,19 @@
         // function call
         if (peek()==='('){
           i++;
-          const args=[];
+          const args=[], fnName=id.toUpperCase(), safeArgs=(fnName==='IF'||fnName==='IFERROR');
           skip();
           if (peek()===')'){ i++; }
           else{
             while(true){
-              args.push(parseArg());
+              args.push(safeArgs ? parseSafeArg() : parseArg());
               skip();
               if (peek()===','||peek()===';'){ i++; continue; }
               if (peek()===')'){ i++; break; }
               throw 'paren';
             }
           }
-          return callFn(id.toUpperCase(), args);
+          return callFn(fnName, args);
         }
         const up=id.toUpperCase();
         if (up==='TRUE') return true;
@@ -518,6 +522,24 @@
       // an argument may be a range or expression
       return parseExpr();
     }
+    function skipToArgEnd(){
+      let depth=0;
+      while(!eof()){
+        const ch=src[i];
+        if (ch==='"'){ i++; while(!eof()&&src[i]!=='"') i++; if(!eof()) i++; continue; }
+        if (ch==='('){ depth++; i++; continue; }
+        if (ch===')'){ if (depth===0) break; depth--; i++; continue; }
+        if ((ch===','||ch===';')&&depth===0) break;
+        i++;
+      }
+    }
+    function parseSafeArg(){
+      try{
+        const v=parseExpr();
+        return (typeof v==='number' && !isFinite(v)) ? '#DIV/0' : v;
+      }
+      catch(e){ skipToArgEnd(); return '#ERROR'; }
+    }
     const v=parseExpr();
     if (v && v.range) return '#VALUE';
     return typeof v==='number' && !isFinite(v) ? '#DIV/0' : v;
@@ -542,7 +564,10 @@
       case 'MAX': { const n=nums(args); return n.length? Math.max(...n):0; }
       case 'COUNT': return nums(args).length;
       case 'COUNTA': return flat(args).filter(v=>v!==''&&v!=null).length;
-      case 'IF': return (args[0]===true||num(args[0])!==0)? (args.length>1?args[1]:true) : (args.length>2?args[2]:false);
+      case 'IF': {
+        if (typeof args[0]==='string' && args[0].startsWith('#')) return args[0];
+        return (args[0]===true||num(args[0])!==0)? (args.length>1?args[1]:true) : (args.length>2?args[2]:false);
+      }
       case 'AND': return flat(args).every(v=>v===true||num(v)!==0);
       case 'OR': return flat(args).some(v=>v===true||num(v)!==0);
       case 'NOT': return !(args[0]===true||num(args[0])!==0);
@@ -559,8 +584,8 @@
       case 'UPPER': return str(args[0]).toUpperCase();
       case 'LOWER': return str(args[0]).toLowerCase();
       case 'TRIM': return str(args[0]).trim();
-      case 'LEFT': return str(args[0]).slice(0,args.length>1?num(args[1]):1);
-      case 'RIGHT': return str(args[0]).slice(-(args.length>1?num(args[1]):1));
+      case 'LEFT': return str(args[0]).slice(0,Math.max(0,args.length>1?num(args[1]):1));
+      case 'RIGHT': { const k=Math.max(0,args.length>1?num(args[1]):1); return k===0?'':str(args[0]).slice(-k); }
       case 'MID': return str(args[0]).substr(num(args[1])-1, num(args[2]));
       case 'TODAY': { const d=new Date(); return d.toLocaleDateString(); }
       case 'NOW': return new Date().toLocaleString();
@@ -793,7 +818,7 @@
     $('cellRef').textContent = a===b? a : a+':'+b;
     $('selInfo').textContent = a===b? a : a+':'+b+'  ·  '+((n.r2-n.r1+1)*(n.c2-n.c1+1))+' cells';
     const cur=sh().cells[key(Sel.anchorR,Sel.anchorC)];
-    if (document.activeElement!==$('fxInput')) $('fxInput').value=cur? String(cur.v): '';
+    if (document.activeElement!==$('fxInput')){ $('fxInput').value=cur? String(cur.v): ''; fxDirty=false; }
     $('fmtSel').value=cur?.s?.fmt||'general';
     updateStats();
     syncToolStates();
@@ -851,7 +876,7 @@
   }
 
   /* ───────── editing ───────── */
-  let editor=null, editorPos=null;
+  let editor=null, editorPos=null, fxDirty=false;
   function openEditor(r,c,initial){
     commitEditor();
     const td=cellEls[r][c];
@@ -875,6 +900,10 @@
     });
   }
   function commitEditor(){
+    if (fxDirty){
+      fxDirty=false;
+      setCell(Sel.anchorR, Sel.anchorC, $('fxInput').value);
+    }
     if (!editor || !editorPos) return;
     setCell(editorPos.r, editorPos.c, editor.value);
     editor.remove(); editor=null; editorPos=null;
@@ -889,9 +918,13 @@
   }
 
   /* formula bar */
+  $('fxInput').addEventListener('input', ()=>{ fxDirty=true; });
   $('fxInput').addEventListener('keydown', e=>{
-    if (e.key==='Enter'){ e.preventDefault(); setCell(Sel.anchorR,Sel.anchorC,e.target.value); move(1,0); }
-    if (e.key==='Escape'){ e.target.blur(); paintSelection(); }
+    if (e.key==='Enter'){ e.preventDefault(); fxDirty=false; setCell(Sel.anchorR,Sel.anchorC,e.target.value); move(1,0); }
+    if (e.key==='Escape'){ fxDirty=false; e.target.blur(); paintSelection(); }
+  });
+  $('fxInput').addEventListener('blur', ()=>{
+    if (fxDirty){ fxDirty=false; setCell(Sel.anchorR,Sel.anchorC,$('fxInput').value); paintSelection(); }
   });
 
   /* keyboard navigation */
@@ -1091,7 +1124,7 @@
         t.appendChild(x);
       }
       t.onclick=()=>{ commitEditor(); WB.active=i; buildTabs(); buildGrid(); recalcAll(); selectAll(0,0,0,0); };
-      t.ondblclick=()=>{ const nn=prompt('Sheet name:',s.name); if (nn){ s.name=nn.trim()||s.name; buildTabs(); } };
+      t.ondblclick=()=>{ const nn=prompt('Sheet name:',s.name); if (nn && nn.trim() && nn.trim()!==s.name){ snapshot(); s.name=nn.trim(); buildTabs(); } };
       bar.appendChild(t);
     });
     const add=document.createElement('button');
@@ -1192,6 +1225,7 @@
   function exportXlsx(){
     try{
       XLSX.writeFile(buildXlsxWb(), ($('docTitle').value.trim()||'spreadsheet')+'.xlsx');
+      memDone();
       toast('Exported workbook');
     }catch(e){ console.error(e); toast('Export failed'); }
   }

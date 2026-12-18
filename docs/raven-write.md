@@ -16,7 +16,7 @@ Common workflow:
 - Format with the toolbar or standard shortcuts (⌘/Ctrl+B, I, U).
 - Press ⌘/Ctrl+F for find & replace.
 - Set the paper size and margins in **Page setup** before printing or exporting to PDF (Letter/A4/Legal/A5/Tabloid, portrait or landscape, margins Small 0.5" / Medium 1" / Large 1.5" or custom).
-- Export to `.docx`‑friendly HTML, Markdown, plain text, or PDF, or print directly.
+- Export to a real Word document (`.docx`), Word‑compatible `.doc`, HTML, Markdown, plain text, or PDF, or print directly.
 
 ## Features
 
@@ -46,13 +46,14 @@ Common workflow:
 - Editing via the browser's native `contenteditable` rich‑text surface.
 - **mammoth.js 1.6.0** — converts uploaded `.docx` files to HTML for editing.
 - **html2pdf.js 0.10.1** — renders the document to PDF for export.
-- Web fonts (Google Fonts): Roboto, Open Sans, DM Sans.
+- **JSZip 3.10.1** *(loaded on demand)* — packages Office Open XML (`.docx`) exports.
+- Web fonts (Google Fonts): Inter, Roboto, Open Sans, DM Sans, Lato, Montserrat, and Poppins.
 
 ## Security & privacy
 
 - Fully client‑side. Documents you open are read locally and never uploaded; exports are produced in the browser and downloaded directly.
 - No backend, accounts, cookies, telemetry, or analytics.
-- The only network activity is loading the two libraries and the fonts from public CDNs on first open. To run offline, vendor those files locally and update the `<script>`/`<link>` tags.
+- The only network activity is loading the libraries and the fonts from public CDNs on first open (plus JSZip on demand when exporting `.docx`). To run offline, vendor those files locally and update the `<script>`/`<link>` tags (and the `ensureJSZip` URL).
 - No `localStorage` is used — closing the tab discards unsaved work.
 - Pasted or imported HTML is rendered in your browser tab; only open content you trust.
 
@@ -61,7 +62,7 @@ Common workflow:
 | | Formats |
 |---|---|
 | **Open** | `.docx`, `.doc`*, `.html`, `.txt`, `.md` |
-| **Export** | `.doc`* (Word‑compatible HTML), `.html`, `.md`, `.txt`, PDF, Print |
+| **Export** | `.docx` (OOXML), `.doc`* (Word‑compatible HTML), `.html`, `.md`, `.txt`, PDF, Print |
 
 \* `.doc` here means HTML packaged for Word compatibility, not the legacy binary format.
 

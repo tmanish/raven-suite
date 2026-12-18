@@ -42,7 +42,7 @@ There is nothing to install.
 
 To publish the whole suite as a website, drop the files onto any static host — GitHub Pages, Netlify, Vercel, Cloudflare Pages, or an S3 bucket. No server‑side code is required. When you enable GitHub Pages, the included `index.html` becomes the home page, with the six tools sitting alongside it.
 
-> **First load needs internet.** Most apps pull their libraries (and, in two cases, web fonts) from public CDNs the first time they open. After that the browser caches them. For fully offline or air‑gapped use, see [Offline & self‑hosting](#offline--self-hosting).
+> **First load needs internet.** Most apps pull their libraries (and, in four cases, web fonts) from public CDNs the first time they open. After that the browser caches them. For fully offline or air‑gapped use, see [Offline & self‑hosting](#offline--self-hosting).
 
 ---
 
@@ -65,14 +65,14 @@ Per‑app libraries (all open source — see [License](#license)):
 
 | App | Libraries (version) | CDN |
 |-----|---------------------|-----|
-| Raven Write | mammoth.js 1.6.0, html2pdf.js 0.10.1 | cdnjs |
+| Raven Write | mammoth.js 1.6.0, html2pdf.js 0.10.1, JSZip 3.10.1 *(on demand)* | cdnjs |
 | Raven PDF | pdf.js 3.11.174, pdf‑lib 1.17.1 | cdnjs |
 | Raven Sheets | SheetJS (xlsx) 0.18.5 | cdnjs |
-| Raven Slides | JSZip 3.10.1, PptxGenJS 3.12.0 | cdnjs |
+| Raven Slides | JSZip 3.10.1, PptxGenJS 3.12.0, pdf‑lib 1.17.1 *(on demand)* | cdnjs |
 | Raven Email | *(none — pure browser APIs)* | — |
-| Raven Figgy | JSZip 3.10.1, polygon‑clipping 0.15.7 | cdnjs / jsDelivr |
+| Raven Figgy | JSZip 3.10.1, polygon‑clipping 0.15.7, pdf‑lib 1.17.1 *(on demand)* | cdnjs / jsDelivr |
 
-Web fonts (Google Fonts): Raven Write loads Roboto, Open Sans, and DM Sans; Raven Figgy loads Inter and Roboto. The other apps use the system font stack.
+Web fonts (Google Fonts): Raven Write loads Inter, Roboto, Open Sans, DM Sans, Lato, Montserrat, and Poppins; Raven Sheets, Raven Slides, and Raven Figgy load Inter, Roboto, Open Sans, Lato, Montserrat, and Poppins (the landing page loads Inter). Raven PDF and Raven Email use the system font stack only.
 
 ---
 
@@ -82,7 +82,7 @@ This is the part that matters most for a tool people trust with their files.
 
 - **No backend.** There is no server that receives your data. There are no accounts, no logins, no cookies, and no analytics or telemetry of any kind.
 - **Your files stay on your machine.** Opening a document reads it locally through the browser's File API. Exports are generated in the browser and saved with a normal download. Nothing is transmitted.
-- **The only network traffic is loading code.** On first open, the apps fetch their JavaScript libraries (and, for Write and Figgy, fonts) from public CDNs. Those CDNs see your IP address and which library you requested — exactly as they would for any website that uses a CDN — but never anything about your documents.
+- **The only network traffic is loading code.** On first open, the apps fetch their JavaScript libraries (and, for Write, Sheets, Slides, and Figgy, fonts) from public CDNs. Those CDNs see your IP address and which library you requested — exactly as they would for any website that uses a CDN — but never anything about your documents.
 - **Raven Email is the most self‑contained:** it loads **no** external scripts or fonts at all. It only ever touches the network if you explicitly use its optional "download remote images" feature, which fetches the image URLs that you yourself put in the email.
 - **No persistent local storage.** None of the apps write to `localStorage` or `IndexedDB`. Closing the tab clears in‑memory state, so **export your work to keep it.**
 - **Treat untrusted documents with care.** Raven Write, Raven Email, and Raven Figgy render content you give them (HTML, email markup, SVG) inside your browser tab. As with any tool, only open files from sources you trust.
@@ -111,7 +111,7 @@ Each tool's docs list its specifics. The recurring theme is open vs. proprietary
 - **Closed, undocumented binary formats are not faithfully supported**, by design and honesty:
   - **`.fig`** (Figma) — proprietary binary; Raven Figgy reads any embedded preview and uses **SVG** as the bridge to and from Figma. Its native `.figgy` (JSON) round‑trips perfectly.
   - **`.msg`** (Outlook) — proprietary binary; Raven Email produces `.eml`, which Outlook opens natively (then *Save As → .msg* inside Outlook).
-  - **True binary `.doc`** — Raven Write's `.doc` export is HTML wrapped for Word compatibility, not the legacy binary format.
+  - **True binary `.doc`** — Raven Write exports real OOXML `.docx` files; its legacy `.doc` export option is HTML wrapped for Word compatibility, not the legacy binary format.
 
 See each app's **Limitations** section for full detail.
 
@@ -124,6 +124,8 @@ See each app's **Limitations** section for full detail.
 ├── README.md            ← this file
 ├── LICENSE              ← GPL-3.0 (your code)
 ├── CONTRIBUTING.md      ← how to help
+├── robots.txt           ← allows standard search; blocks AI scrapers
+├── ai.txt               ← AI training & scraping opt-out
 ├── index.html           ← landing page (the home page on GitHub Pages)
 ├── raven-write.html
 ├── raven-pdf.html
@@ -131,6 +133,8 @@ See each app's **Limitations** section for full detail.
 ├── raven-slides.html
 ├── raven-email.html
 ├── raven-figgy.html
+├── raven-suite-social-card.png
+├── raven-suite-social-card-light.png
 ├── .github/
 │   └── ISSUE_TEMPLATE/
 │       ├── bug_report.md
@@ -159,7 +163,7 @@ See each app's **Limitations** section for full detail.
 
 The original Raven Suite code is released under the **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](LICENSE). You are free to use, modify, host, and redistribute it, but **any copy or modified version you distribute must also be released as open source under the GPL-3.0**. This is deliberate: it keeps every improvement available to the next person, so the tools stay free and open for everyone.
 
-Copyright © 2026 \ Manish Todkari. *(Replace with your name. For GPL projects the copyright line lives here in the README; the `LICENSE` file holds the standard, unmodified license text.)*
+Copyright © 2026 Manish Todkari.
 
 The third‑party libraries and fonts the apps load remain under **their own licenses**. All of them (MIT, BSD, and Apache‑2.0) are compatible with the GPL-3.0, so there is no conflict in distributing the suite under GPL-3.0:
 
@@ -177,6 +181,9 @@ The third‑party libraries and fonts the apps load remain under **their own lic
 | Roboto | Apache‑2.0 |
 | Open Sans | SIL Open Font License 1.1 |
 | DM Sans | SIL Open Font License 1.1 |
+| Lato | SIL Open Font License 1.1 |
+| Montserrat | SIL Open Font License 1.1 |
+| Poppins | SIL Open Font License 1.1 |
 
 > These are the licenses at the time of writing. **Verify the current license of each dependency before redistributing**, as upstream projects and versions can change. If you self‑host the libraries, include their license files as required.
 

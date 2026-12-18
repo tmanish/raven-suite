@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Raven Slides — Raven Suite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto:ital,wght@0,400;0,700;1,400&family=Open+Sans:ital,wght@0,400;0,700;1,400&family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,700;1,400&family=Poppins:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -567,6 +568,21 @@
       node.classList.add('editing');
       const t=node.querySelector('.txt');
       t.contentEditable=true; t.focus();
+      if (!t._pasteBound){
+        t._pasteBound=true;
+        t.addEventListener('paste', ev=>{
+          const h=ev.clipboardData?.getData('text/html');
+          if (h){
+            ev.preventDefault();
+            const doc=new DOMParser().parseFromString(h,'text/html');
+            doc.querySelectorAll('script,style,meta,link,iframe,object,embed').forEach(x=>x.remove());
+            doc.body.querySelectorAll('*').forEach(x=>{
+              [...x.attributes].forEach(a=>{ if(/^on/i.test(a.name)||(a.name==='href'||a.name==='src')&&/^\s*javascript:/i.test(a.value)) x.removeAttribute(a.name); });
+            });
+            document.execCommand('insertHTML',false,doc.body.innerHTML);
+          }
+        });
+      }
       document.execCommand('selectAll',false,null);
       node.querySelectorAll('.handle').forEach(h=>h.remove());
     });
@@ -575,7 +591,10 @@
     stage.querySelectorAll('.el.editing').forEach(n=>{
       const e=slide().els.find(x=>x.id===n.dataset.id);
       const t=n.querySelector('.txt');
-      if (e&&t){ e.html=t.innerHTML; }
+      if (e&&t){
+        if (e.html!==t.innerHTML) memDirty();
+        e.html=t.innerHTML;
+      }
       t.contentEditable=false;
       n.classList.remove('editing');
     });
@@ -636,8 +655,15 @@
     rd.onload=()=>{
       const im=new Image();
       im.onload=()=>{
-        const maxW=420, w=Math.min(maxW,im.width), h=w*im.height/im.width;
-        addEl(mkImg(rd.result,(SLIDE_W-w)/2,(SLIDE_H-h)/2,Math.round(w),Math.round(h)));
+        const maxW=420, w=Math.min(maxW,im.width||300), h=w*(im.height||200)/(im.width||300);
+        let src=rd.result;
+        if (!/^data:image\/(png|jpe?g|gif);/i.test(src)){
+          const cv=document.createElement('canvas');
+          cv.width=im.naturalWidth||im.width||300; cv.height=im.naturalHeight||im.height||200;
+          cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+          src=cv.toDataURL('image/png');
+        }
+        addEl(mkImg(src,(SLIDE_W-w)/2,(SLIDE_H-h)/2,Math.round(w),Math.round(h)));
       };
       im.src=rd.result;
     };
@@ -649,15 +675,31 @@
 
   document.querySelectorAll('[data-tcmd]').forEach(b=>b.onclick=()=>{
     const t=editingNode();
-    if (t){ document.execCommand(b.dataset.tcmd); return; }
-    withSel(e=>{ if (e.type==='text'&&b.dataset.tcmd==='bold') e.bold=!e.bold;
-      else if (e.type==='text') e.html=`<${b.dataset.tcmd[0]}>` + e.html + `</${b.dataset.tcmd[0]}>`; });
+    if (t){ document.execCommand(b.dataset.tcmd); memDirty(); return; }
+    withSel(e=>{
+      if (e.type!=='text') return;
+      if (b.dataset.tcmd==='bold') e.bold=!e.bold;
+      else {
+        const tg=b.dataset.tcmd[0];
+        const re=new RegExp('^<'+tg+'>([\\s\\S]*)</'+tg+'>$','i');
+        e.html=re.test(e.html)? e.html.replace(re,'$1') : `<${tg}>${e.html}</${tg}>`;
+      }
+    });
   });
   document.querySelectorAll('[data-talign]').forEach(b=>b.onclick=()=>withSel(e=>{ if (e.type==='text') e.align=b.dataset.talign; }));
   $('bulletBtn').onclick=()=>{
     const t=editingNode();
-    if (t){ document.execCommand('insertUnorderedList'); return; }
-    withSel(e=>{ if (e.type==='text') e.html='<ul><li>'+e.html.replace(/<br\s*\/?>/g,'</li><li>')+'</li></ul>'; });
+    if (t){ document.execCommand('insertUnorderedList'); memDirty(); return; }
+    withSel(e=>{
+      if (e.type!=='text') return;
+      if (/^\s*<ul>[\s\S]*<\/ul>\s*$/i.test(e.html)){
+        const doc=new DOMParser().parseFromString(e.html,'text/html');
+        const items=[...doc.querySelectorAll('li')].map(li=>li.innerHTML);
+        e.html=items.length? items.join('<br>') : e.html;
+      } else {
+        e.html='<ul><li>'+e.html.replace(/<br\s*\/?>/gi,'</li><li>')+'</li></ul>';
+      }
+    });
   };
   $('fontSize').addEventListener('change',e=>withSel(el=>{ if (el.type==='text') el.size=+e.target.value||18; }));
   $('fontSel').addEventListener('change',e=>withSel(el=>{ if (el.type==='text') el.font=e.target.value; }));
@@ -685,7 +727,7 @@
     if (e&&e.type==='text'){ $('fontSize').value=e.size; }
   }
 
-  $('notes').addEventListener('input',e=>{ slide().notes=e.target.value; });
+  $('notes').addEventListener('input',e=>{ memDirty(); slide().notes=e.target.value; });
 
   /* layout menu */
   let openPop=null;
@@ -718,10 +760,11 @@
     const e2=selEl();
     if (e2&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
       e.preventDefault();
+      snapshot();
       const d=e.shiftKey?10:1;
       if (e.key==='ArrowUp')e2.y-=d; if (e.key==='ArrowDown')e2.y+=d;
       if (e.key==='ArrowLeft')e2.x-=d; if (e.key==='ArrowRight')e2.x+=d;
-      renderStage(); drawSelection();
+      renderStage(); renderSidebar(); drawSelection();
       return;
     }
     if (!selEl()&&!typing){
@@ -786,7 +829,7 @@
       if (tag==='LI') ns.bullet=true;
       const cs=node.style;
       if (cs&&cs.color) ns.color=rgb2hex(cs.color);
-      if (node.getAttribute&&node.getAttribute('color')) ns.color=node.getAttribute('color');
+      if (node.getAttribute&&node.getAttribute('color')) ns.color=rgb2hex(node.getAttribute('color'));
       if (cs&&cs.fontSize){ const m=parseFloat(cs.fontSize); if (m) ns.size=m; }
       const isBlock=['DIV','P','LI','UL','OL','BR'].includes(tag);
       if (tag==='BR'){ if (runs.length) runs[runs.length-1].options.breakLine=true; else runs.push({text:'',options:{breakLine:true}}); return; }
